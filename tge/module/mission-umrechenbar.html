@@ -395,10 +395,10 @@ table.vgl.links td{text-align:left!important}
     </div>
     <div class="card">
       <h3>Der Decoder</h3>
-      <p class="sub">Stell selbst ein, was du umrechnen willst. Der Decoder zeigt dir die ganze Rechnung.</p>
+      <p class="sub">Wähl die Einheiten aus. Der Decoder rechnet dir ein Beispiel vor – mit seiner eigenen Zahl. Deine Aufgaben musst du selbst knacken.</p>
       <div class="row"><span style="min-width:44px">von</span><div class="chips" id="decVon" style="margin:0"></div></div>
       <div class="row" style="margin-top:8px"><span style="min-width:44px">nach</span><div class="chips" id="decNach" style="margin:0"></div></div>
-      <div class="trow" style="margin-top:12px"><input class="tin" id="decWert" inputmode="decimal" value="3" aria-label="Wert"><span class="tunit" id="decEinh">km/s</span><button class="btn" id="decGo">Entschlüsseln ▶</button></div>
+      <div class="trow" style="margin-top:12px"><span class="tin" id="decWert" style="display:inline-flex;align-items:center;width:auto;min-width:90px">3</span><span class="tunit" id="decEinh">km/s</span><button class="btn" id="decGo">Entschlüsseln ▶</button><button class="btn ghost" id="decNeu">🎲 Andere Zahl</button></div>
       <div id="decOut" style="margin-top:10px"></div>
     </div>
     <div class="card">
@@ -753,7 +753,7 @@ function aufgabe(host,task,mode,cb){
   if(task.kind==='num') html+=`<div class="trow"><input class="tin" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="?" aria-label="Antwort"><span class="tunit">${task.unit}</span><button class="btn go">Prüfen</button></div>`;
   else html+=`<div class="opts">${task.options.map((o,i)=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('')}</div>`;
   html+=`<div class="fb" aria-live="polite"></div>`;
-  if(mode==='ueben') html+=`<div class="tools"><button class="btn ghost tip">💡 Tipp</button><button class="btn ghost sol">👀 Lösungsweg</button></div><div class="tipbox" hidden></div>`;
+  if(mode==='ueben') html+=`<div class="tools"><button class="btn ghost tip">💡 Tipp</button></div><div class="tipbox" hidden></div>`;
   html+=`<div class="steps" hidden></div>`;
   c.innerHTML=html;host.appendChild(c);
   const fb=c.querySelector('.fb'),st=c.querySelector('.steps');
@@ -794,7 +794,6 @@ function aufgabe(host,task,mode,cb){
   }
   if(mode==='ueben'){
     c.querySelector('.tip').addEventListener('click',()=>{const t=c.querySelector('.tipbox');t.hidden=false;t.innerHTML='💡 '+task.tip});
-    c.querySelector('.sol').addEventListener('click',()=>{sol=true;zeigeWeg()});
   }
   return c;
 }
@@ -994,13 +993,13 @@ function decChips(){
   $('#decEinh').textContent=decVon;
 }
 function decRechne(){
-  const v=parse($('#decWert').value),o=$('#decOut');
+  const v=parse($('#decWert').textContent),o=$('#decOut');
   if(!isFinite(v)){o.innerHTML='<p>Gib erst eine Zahl ein.</p>';return}
   if(decVon===decNach){o.innerHTML='<p>Gleiche Einheit – keine Tarnung, nichts zu tun. 😎</p>';return}
   o.innerHTML='<div class="kettebox">'+rechBlock(v,decVon,decNach)+'</div>';
 }
 $('#decGo').addEventListener('click',decRechne);
-$('#decWert').addEventListener('keydown',e=>{if(e.key==='Enter')decRechne()});
+$('#decNeu').addEventListener('click',()=>{let v;do{v=pick([2,3,4,5,6,8,10,12,15,20,0.5,1.5,2.5])}while(fmt(v)===$('#decWert').textContent);$('#decWert').textContent=fmt(v);$('#decOut').innerHTML=''});
 decChips();
 
 /* ---------- Station 4: Training ---------- */
