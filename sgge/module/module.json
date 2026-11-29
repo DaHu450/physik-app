@@ -5,6 +5,19 @@
   },
   "module": [
     {
+      "id": "mission-umrechenbar",
+      "art": "mission",
+      "titel": "Mission: Umrechenbar",
+      "untertitel": "Länge · Zeit · km/h ↔ m/s",
+      "datei": "mission-umrechenbar.html",
+      "klassen": [
+        "51"
+      ],
+      "freigegeben": false,
+      "farbe": "#14181F",
+      "icon": "tacho"
+    },
+    {
       "id": "bad-einstein",
       "titel": "1:0 für Bad Einstein",
       "untertitel": "Wie schnell war Opa wirklich?",

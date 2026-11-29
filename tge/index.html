@@ -117,6 +117,23 @@ dialog::backdrop{background:rgba(15,25,40,.45)}
 #neuBanner .btn.green{background:var(--green);border-color:var(--green)}
 #neuBanner .btn.ghost{background:transparent;color:#fff}
 .mbar .btn.neu{background:#FFD66B;color:#15253A;border-color:#FFD66B}
+/* Agentenzentrale (Sondermodule mit "art":"mission") */
+#zentrale{background:#0A0D12;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 4px);border-radius:18px;border-left:6px solid #E5383B;padding:14px 16px 16px;margin-bottom:26px;color:#E8EDF3}
+.zk-kopf{display:flex;justify-content:space-between;align-items:center;font:800 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;color:#E5383B;margin-bottom:10px}
+.zk-kopf span:last-child{font-size:22px;letter-spacing:0}
+.zk-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mission{position:relative;text-align:left;background:#161E29;border:2px solid #E5383B;border-radius:12px;padding:14px 46px 14px 16px;color:#E8EDF3;display:flex;flex-direction:column;gap:3px;min-height:120px;animation:zpuls 2.4s ease-in-out infinite}
+@keyframes zpuls{50%{box-shadow:0 0 0 2px rgba(229,56,59,.5),0 0 22px rgba(229,56,59,.35)}}
+.mission:active{transform:scale(.99)}
+.mi-nr{font:800 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;color:#E5383B}
+.mi-titel{font:800 24px var(--f-display);color:#fff;line-height:1.1}
+.mi-sub{color:#9DAABA;font-size:15px}
+.mi-bar{display:block;height:8px;border-radius:4px;background:#2a2016;overflow:hidden;margin-top:8px}
+.mi-bar i{display:block;height:100%;background:linear-gradient(90deg,#7a4a12,#F2A33A)}
+.mi-stand{font:600 13px ui-monospace,Menlo,Consolas,monospace;color:#9DAABA;margin-top:2px}
+.mi-go{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:22px;color:#E5383B}
+.mission.gesperrt{filter:grayscale(.8);opacity:.7;animation:none}
+@media (prefers-reduced-motion:reduce){.mission{animation:none}}
 </style>
 </head>
 <body>
@@ -171,6 +188,7 @@ dialog::backdrop{background:rgba(15,25,40,.45)}
   <div class="status" id="status"></div>
   <div id="installHint2" class="msg warn" hidden style="margin-bottom:16px"><b>Tipp:</b> Leg die App auf den Home-Bildschirm (Safari → Teilen → „Zum Home-Bildschirm"). Dann läuft sie auch ohne Internet.</div>
   <div id="fbList"></div>
+  <div id="zentrale" hidden></div>
   <div class="grid" id="tiles"></div>
   <div class="fuss">
     <span id="standInfo"></span>
@@ -270,6 +288,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 let lehrerFrei = false;
 const lehrerWunsch = new URLSearchParams(location.search).has('lehrer');
 try { lehrerFrei = lehrerWunsch && sessionStorage.getItem('tgeapp:lf') === '1'; } catch (e) {}
+window.lehrerFreiAktiv = lehrerFrei; /* für Module: Lehrer-Testansicht erkennen */
 if (lehrerWunsch && !lehrerFrei) {
   const hx = (s) => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0, c; i < s.length; i++) { c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); };
   const tor = document.createElement('div');
@@ -335,6 +354,24 @@ function fortschritt(id) {
   return { punkte: s.punkte || 0, n, k, anteil: n ? k / n : 0 };
 }
 function rmFuer(id) { return daten.rueckmeldungen.filter((r) => id ? r.module && r.module[id] : r.gesamt); }
+function zentraleZeigen(ms) {
+  const z = $('#zentrale'); if (!z) return;
+  z.hidden = !ms.length; if (!ms.length) { z.innerHTML = ''; return; }
+  z.innerHTML = '<div class="zk-kopf"><span>AGENTENZENTRALE // STRENG GEHEIM</span><span aria-hidden="true">🕶️</span></div><div class="zk-liste"></div>';
+  const liste = z.querySelector('.zk-liste');
+  ms.forEach((m, k) => {
+    const f = fortschritt(m.id), hatFb = rmFuer(m.id).length > 0, gesperrt = m.gesperrt && !lehrerFrei;
+    const b = document.createElement('button'); b.className = 'mission';
+    b.innerHTML = `<span class="mi-nr">MISSION ${String(k + 1).padStart(2, '0')}</span><span class="mi-titel">${esc(m.titel)}</span><span class="mi-sub">${esc(m.untertitel || '')}</span>` +
+      (gesperrt ? '<span class="mi-stand">🔒 Noch gesperrt</span>'
+        : f ? `<span class="mi-bar"><i style="width:${Math.round(f.anteil * 100)}%"></i></span><span class="mi-stand">${f.k} von ${f.n} Aufträgen · ${f.punkte} Punkte</span>`
+        : '<span class="mi-stand">Neue Mission – das Briefing wartet</span>') +
+      (hatFb ? '<span class="mi-stand">💬 Rückmeldung</span>' : '') + '<span class="mi-go" aria-hidden="true">▶</span>';
+    if (gesperrt) { b.classList.add('gesperrt'); b.onclick = () => toast(m.gesperrtText || 'Diese Mission ist noch gesperrt.'); }
+    else b.onclick = () => oeffneModul(m);
+    liste.appendChild(b);
+  });
+}
 function startHome() {
   zeige('home');
   if ($('#klName')) $('#klName').textContent = (cfg.klassen && cfg.klassen[klassenId()]) || '';
@@ -347,9 +384,11 @@ function startHome() {
   const fb = daten.rueckmeldungen.filter((r) => r.gesamt).slice(-3).reverse();
   $('#fbList').innerHTML = fb.map((r) => `<div class="feedback-card"><h2>💬 Rückmeldung</h2><div class="when">${zeit(r.datum)}</div><p>${esc(r.gesamt)}</p></div>`).join('');
 
-  const mods = meineModule();
+  const alle = meineModule();
+  zentraleZeigen(alle.filter((m) => m.art === 'mission'));
+  const mods = alle.filter((m) => m.art !== 'mission');
   const box = $('#tiles');
-  if (!mods.length) { box.innerHTML = '<div class="empty">Noch nichts freigeschaltet. Schau später nochmal rein.</div>'; return; }
+  if (!mods.length) { box.innerHTML = alle.length ? '' : '<div class="empty">Noch nichts freigeschaltet. Schau später nochmal rein.</div>'; return; }
   box.innerHTML = '';
   mods.forEach((m) => {
     const f = fortschritt(m.id), ico = ICONS[m.icon] || '', hatFb = rmFuer(m.id).length > 0;

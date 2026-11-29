@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission: Umrechenbar</title>
+<style>
+:root{
+  --bg:#0A0D12; --card:#121821; --card2:#18202B; --rand:#2C3846; --text:#E8EDF3; --sub:#9DAABA;
+  --rot:#E5383B; --rotdunkel:#B1161B; --stahl:#5C6B7D; --gold:#F2C94C;
+  --laenge:#B1161B; --zeit:#B1161B; --tempo:#B1161B; --training:#B1161B; --blitz:#B1161B; --exit:#B1161B;
+  --ok:#3FB950; --bad:#FF6B6B;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);
+  background-image:radial-gradient(ellipse at 50% -10%,#1d2633 0%,transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px);
+  min-height:100vh;font-size:17px;line-height:1.45}
+.wrap{max-width:920px;margin:0 auto;padding:0 14px 60px}
+/* Zündschnur */
+.lunte{position:relative;height:6px;margin:0 -14px 14px;background:#2a2016;overflow:visible}
+.lunte .brennt{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#7a4a12,#F2A33A);transform-origin:right;animation:abbrennen 9s linear infinite}
+.lunte .funke{position:absolute;top:-9px;left:0;font-size:20px;animation:funke 9s linear infinite;filter:drop-shadow(0 0 6px #ffb347)}
+@keyframes abbrennen{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes funke{from{left:-6px}to{left:calc(100% - 14px)}}
+header.top{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+.logo{font-size:34px;font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1.05}
+.logo .m{color:var(--rot)}
+.slogan{color:var(--sub);font-size:14px;flex:1;min-width:200px;font-family:var(--mono)}
+.pill{background:transparent;border:2px solid var(--rot);color:var(--text);border-radius:6px;padding:7px 12px;font-weight:800;white-space:nowrap;font-family:var(--mono)}
+/* Briefing */
+.briefing{position:fixed;inset:0;background:rgba(5,7,10,.96);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.briefing .akte{max-width:560px;width:100%;background:#E9E2CF;color:#1b1b1b;border-radius:6px;padding:22px 22px 18px;font-family:var(--mono);
+  box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative;transform:rotate(-1deg)}
+.akte .stempel{position:absolute;top:14px;right:14px;border:3px solid #B1161B;color:#B1161B;padding:2px 8px;font-weight:900;transform:rotate(8deg);letter-spacing:2px}
+.akte h2{margin:0 0 12px;font-size:20px;letter-spacing:2px}
+.akte p{margin:8px 0;font-size:16px}
+.akte .tipp{min-height:150px}
+.akte .cursor{display:inline-block;width:9px;height:17px;background:#1b1b1b;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.selbst{color:#B1161B;font-weight:900;margin-top:10px;min-height:22px}
+.akte .glut{position:absolute;inset:0;pointer-events:none;border-radius:6px}
+.akte.brennt{-webkit-mask-composite:source-in;mask-composite:intersect;animation:flacker .12s infinite alternate}
+@keyframes flacker{from{filter:drop-shadow(0 0 10px rgba(255,140,30,.55))}to{filter:drop-shadow(0 0 18px rgba(255,90,20,.75))}}
+.funke2{position:fixed;width:4px;height:4px;border-radius:50%;background:#FFD166;box-shadow:0 0 6px 2px #FF8C1A;pointer-events:none;z-index:70;
+  animation:funkflug 1.1s ease-out forwards}
+@keyframes funkflug{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.rauch{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(120,120,120,.35);filter:blur(6px);pointer-events:none;z-index:69;
+  animation:rauchauf 1.6s ease-out forwards}
+@keyframes rauchauf{to{transform:translate(var(--dx),-110px) scale(3);opacity:0}}
+.briefing.weg{animation:weg .6s forwards}
+@keyframes weg{to{opacity:0}}
+/* Navigation */
+nav.stations{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+
+.tile{border:1px solid var(--rand);border-left:5px solid var(--rot);border-radius:8px;padding:10px 12px;text-align:left;color:var(--text);cursor:pointer;min-height:86px;
+  background:linear-gradient(160deg,#161e29,#10151d);font:inherit;position:relative;transition:transform .1s,border-color .2s}
+.tile:active{transform:translateY(2px)}
+.tile .code{font-family:var(--mono);font-size:12px;color:var(--rot);letter-spacing:2px;display:block}
+.tile .nm{font-weight:800;font-size:16px;display:block;margin-top:2px}
+.tile .pr{font-size:12.5px;color:var(--sub);font-family:var(--mono)}
+.tile .em{position:absolute;right:10px;bottom:8px;font-size:22px;opacity:.85}
+.tile.aktiv{border-color:var(--rot);box-shadow:0 0 0 2px var(--rot),0 0 18px rgba(229,56,59,.35)}
+.tile .haken{position:absolute;top:8px;right:8px;border:2px solid var(--ok);color:var(--ok);font-family:var(--mono);font-size:11px;font-weight:900;padding:1px 5px;transform:rotate(6deg);letter-spacing:1px;border-radius:3px}
+@media (max-width:620px){nav.stations{grid-template-columns:repeat(2,1fr)}.logo{font-size:27px}.tile .em{display:none}.tile .haken{top:auto;bottom:6px;right:6px}.tile .pr{display:block;padding-right:58px}}
+.tile.gesperrt,.tile.finale{grid-column:1/-1}
+.tile.gesperrt{border-left-color:var(--stahl);background:repeating-linear-gradient(135deg,#10151d 0 14px,#141b24 14px 28px)}
+.tile.gesperrt .code{color:var(--stahl)} .tile.gesperrt .nm{color:var(--sub)}
+.tile.finale{animation:puls 1.8s ease-in-out infinite}
+@keyframes puls{50%{box-shadow:0 0 0 2px var(--rot),0 0 22px rgba(229,56,59,.55)}}
+.zugang{text-align:center;padding:10px 0}
+.zv{display:inline-block;font-family:var(--mono);font-weight:900;font-size:26px;letter-spacing:4px;color:var(--rot);border:4px solid var(--rot);padding:6px 16px;transform:rotate(-3deg);margin:6px 0 14px;animation:blink 1.2s steps(1) 3}
+.rech{font-family:var(--mono);font-size:18px;line-height:2.5;margin:4px 0;overflow-x:auto}
+.rech .fr{font-size:17px;line-height:1.3}
+s.kz{color:var(--rot);text-decoration:line-through;text-decoration-thickness:2px}
+.eins{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;border:1px dashed var(--gold);border-radius:6px;padding:2px 4px 0}
+.eins small{font-size:12px;color:var(--gold);line-height:1.2}
+.opt .fr{font-size:16px}
+.opt{white-space:nowrap}
+.opts{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.kette{display:flex;align-items:flex-end;flex-wrap:wrap;row-gap:10px;font-family:var(--mono);margin:8px 0}
+.kbox{border:2px solid var(--stahl);background:#0D131B;border-radius:8px;padding:6px 10px;font-size:19px;font-weight:700;white-space:nowrap}
+.kbox.ziel{border-color:var(--ok);color:#fff}
+.kette{padding-top:44px}
+.kpf{display:inline-flex;flex-direction:column;align-items:center;width:100px;margin:0 -22px;transform:translateY(-36px);position:relative;z-index:1;pointer-events:none}
+.kpf b{font-size:18px;line-height:1.2;white-space:nowrap;background:var(--card);padding:0 4px;border-radius:4px}
+.kpf .runter{display:none;font-style:normal}
+@media (max-width:560px){
+  .kette{flex-direction:column;align-items:flex-start;padding-top:0;row-gap:0}
+  .kpf{transform:none;margin:4px 0 4px 18px;width:auto}
+  .kpf svg{display:none}
+  .kpf .runter{display:inline}
+  .kpf b{background:none;font-size:19px}
+}
+.warum{margin:4px 0 0;padding-left:20px;color:var(--sub);font-size:15px}
+.kettebox{animation:rein .35s}
+.szene{position:relative;height:250px;border-radius:10px;overflow:hidden;border:1px solid var(--rand);margin-bottom:12px;
+  background:radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 33% 9%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 71% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 86% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 55% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 38%,#fff 50%,transparent 51%),radial-gradient(circle at 85% 15%,#f2e6b8 0 14px,transparent 15px),linear-gradient(#040811,#0c1730 70%,#18213a)}
+.kegel{position:absolute;bottom:0;width:170px;height:320px;transform-origin:50% 100%;background:linear-gradient(to top,rgba(255,240,180,.32),rgba(255,240,180,0));clip-path:polygon(46% 100%,54% 100%,100% 0,0 0);animation:schwenk 6s ease-in-out infinite alternate}
+.kegel.k1{left:2%}.kegel.k2{right:2%;animation-delay:-3s;animation-duration:7s}
+@keyframes schwenk{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+.skyline{position:absolute;left:0;right:0;bottom:0;height:90px;background:#070b12;
+  clip-path:polygon(0 100%,0 45%,7% 45%,7% 25%,13% 25%,13% 55%,19% 55%,19% 10%,26% 10%,26% 50%,31% 50%,31% 35%,36% 35%,36% 100%,64% 100%,64% 30%,70% 30%,70% 5%,76% 5%,76% 45%,82% 45%,82% 20%,89% 20%,89% 50%,94% 50%,94% 35%,100% 35%,100% 100%)}
+.dach{position:absolute;bottom:0;left:50%;width:170px;height:50px;margin-left:-85px;background:#1b2330;border-top:3px solid #5C6B7D;display:flex;align-items:center;justify-content:center}
+.dach span{width:34px;height:34px;border:3px solid #F2C94C;border-radius:50%;color:#F2C94C;font:900 18px var(--mono);display:flex;align-items:center;justify-content:center;opacity:.8}
+.crew{position:absolute;left:50%;top:0;width:120px;margin-left:-60px;height:200px;transition:transform 1.6s cubic-bezier(.2,.8,.3,1)}
+.crew.weg{transform:translate(520px,-30px)}
+.crew.abflug,.agent.abflug{transition:transform 2s ease-in;transform:translate(560px,-320px) rotate(-8deg)}
+.heli{position:absolute;top:2px;left:50%;margin-left:-30px;font-size:56px;line-height:1;transform:scaleX(-1);animation:bob 1.1s ease-in-out infinite alternate}
+@keyframes bob{to{top:8px}}
+.leiter{position:absolute;top:58px;left:50%;margin-left:-14px;transform-origin:top;transform:scaleY(0);transition:transform 1s ease-out}
+.crew.leiter-unten .leiter{transform:scaleY(1)}
+.agent{position:absolute;left:50%;margin-left:-17px;font-size:30px;line-height:1;transition:top .7s cubic-bezier(.3,1.5,.6,1)}
+.agent.anbord{opacity:0;transition:top .7s,opacity .4s .5s}
+.agent.abflug.anbord{opacity:0}
+.hoehe{position:absolute;right:10px;bottom:56px;font:800 14px var(--mono);color:var(--gold);text-shadow:0 0 6px #000}
+.funktext{position:absolute;left:10px;top:10px;font:700 13px var(--mono);color:#cfe3f7;max-width:55%;text-shadow:0 0 6px #000}
+.ansage{position:absolute;left:0;right:0;top:42%;text-align:center;font:900 54px var(--mono);color:#fff;text-shadow:0 0 18px var(--rot);pointer-events:none}
+.ansage.puff{animation:puff .6s ease-out}
+@keyframes puff{from{transform:scale(2.2);opacity:0}40%{opacity:1}to{transform:scale(1)}}
+.szene.alarm .kegel{background:linear-gradient(to top,rgba(255,60,60,.5),rgba(255,60,60,0));animation-duration:.9s}
+.szene.alarm::after{content:"🚨 ENTDECKT!";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 30px var(--mono);color:#fff;background:rgba(229,56,59,.28);animation:alarmweg 1.4s forwards}
+@keyframes alarmweg{0%,20%,40%{opacity:1}10%,30%{opacity:.3}100%{opacity:0}}
+.ausweis{max-width:440px;margin:14px auto;background:linear-gradient(135deg,#ECE5D2,#d6ccb0);color:#1b1b1b;border-radius:12px;padding:14px 16px 18px;font-family:var(--mono);position:relative;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:ausweisRein .9s cubic-bezier(.2,1.4,.5,1)}
+@keyframes ausweisRein{from{transform:translateY(50px) rotate(-10deg) scale(.5);opacity:0}}
+.aw-kopf{font-size:12px;letter-spacing:2px;border-bottom:2px solid #B1161B;padding-bottom:6px;margin-bottom:10px;color:#B1161B;font-weight:900}
+.aw-body{display:flex;gap:14px;align-items:center;font-size:14.5px;line-height:1.5}
+.aw-foto{font-size:50px;background:#1b1b1b;border-radius:8px;min-width:78px;height:96px;display:flex;align-items:center;justify-content:center}
+.aw-titel{font-weight:900;font-size:17px;margin-bottom:2px;color:#B1161B}
+.aw-stempel{position:absolute;right:14px;bottom:10px;border:3px solid #2B8A3E;color:#2B8A3E;padding:1px 8px;font-weight:900;transform:rotate(-12deg);letter-spacing:2px;opacity:.85}
+section.st{display:none}
+section.st.on{display:block;animation:rein .3s ease}
+@keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--rand);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:22px;letter-spacing:1px;text-transform:uppercase}
+.card h2 .nr{font-family:var(--mono);color:var(--rot);font-size:14px;display:block;letter-spacing:3px}
+.card h3{margin:0 0 8px;font-size:18px;text-transform:uppercase;letter-spacing:1px}
+.sub{color:var(--sub)}
+.merke{background:#221C0B;border:1px solid var(--gold);border-left:5px solid var(--gold);color:#F1E6BF;border-radius:8px;padding:12px 14px;margin:12px 0}
+.merke b{color:var(--gold)}
+.btn{font:inherit;font-weight:800;border-radius:8px;border:2px solid var(--rot);background:var(--rot);color:#fff;
+  min-height:46px;padding:8px 16px;cursor:pointer;letter-spacing:.5px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--stahl)}
+.btn.farbe{border-color:var(--rot);background:var(--rot)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* Aufgaben */
+.task{border:1px dashed var(--stahl);border-radius:8px;padding:12px;margin:10px 0;background:var(--card2)}
+.task.erledigt{border:1px solid var(--ok);background:#10231A}
+.tq{font-size:20px;font-weight:700;margin-bottom:8px;font-family:var(--mono)}
+.trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tin{font-family:var(--mono);font-size:22px;width:170px;min-height:50px;border:2px solid var(--stahl);border-radius:8px;padding:6px 10px;background:#0B1017;color:#fff}
+.tin:focus{outline:none;border-color:var(--rot);box-shadow:0 0 0 3px rgba(229,56,59,.35)}
+.tin:disabled{opacity:.7}
+.tunit{font-size:20px;font-weight:700;font-family:var(--mono)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.opt{background:#0F151D;color:var(--text);border-color:var(--stahl);font-size:18px;min-height:54px;font-family:var(--mono)}
+.opt.richtig{background:#1E6B33;border-color:var(--ok);color:#fff;opacity:1}
+.opt.falsch{background:#3A1214;border-color:var(--bad);color:var(--bad)}
+.fb{min-height:24px;margin-top:8px;font-weight:700;font-family:var(--mono)}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools .btn{min-height:44px;font-size:15px}
+.steps{background:#0D131B;border:1px solid var(--rand);border-radius:8px;padding:10px 14px;margin-top:10px}
+.steps ol{margin:6px 0 0;padding-left:22px}
+.steps li{margin:3px 0}
+.tipbox{background:#0F1E2E;border:1px solid #2F5277;border-radius:8px;padding:8px 12px;margin-top:8px;color:#CFE3F7}
+/* Treppe */
+.treppe{display:flex;align-items:flex-end;gap:4px;height:230px;margin:12px 0 4px;position:relative}
+.stufe{flex:1;border-radius:4px 4px 0 0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
+  color:#fff;padding-top:6px;cursor:pointer;transition:all .15s;border:1px solid #3a4756;font:inherit;font-weight:800}
+.stufe.an{background:var(--rot)!important;border-color:#ff8a8c;box-shadow:0 0 16px rgba(229,56,59,.5)}
+.stufe .u{font-size:22px;font-family:var(--mono)}
+.stufe .z{font-size:14px;background:#0A0D12;color:#fff;border-radius:4px;padding:2px 6px;margin-top:6px;max-width:95%;overflow-wrap:anywhere;text-align:center;font-family:var(--mono)}
+.faktoren{display:flex;gap:4px;margin-bottom:6px}
+.faktoren span{flex:1;text-align:center;font-weight:800;color:var(--rot);font-size:15px;font-family:var(--mono)}
+.gross{font-size:26px;font-weight:900;text-align:center;margin:8px 0;font-family:var(--mono)}
+/* Uhr */
+.uhrbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.zeitwerte{display:grid;grid-template-columns:auto auto;gap:4px 14px;font-size:19px;font-family:var(--mono)}
+.zeitwerte b{color:var(--rot)}
+input[type=range]{width:100%;height:44px;accent-color:#E5383B}
+/* Tempo */
+.bruch{font-size:20px;line-height:1.9;font-family:var(--mono)}
+.bruch .schritt{display:none;padding:4px 10px;border-left:4px solid var(--rot);margin:6px 0;background:#0D131B;border-radius:0 8px 8px 0}
+.bruch .schritt.zeig{display:block;animation:entschl .45s steps(6)}
+@keyframes entschl{0%{opacity:.2;letter-spacing:4px;filter:blur(2px)}100%{opacity:1;letter-spacing:0;filter:none}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;font-size:18px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.bahn{position:relative;height:84px;border-radius:6px;margin:12px 0 4px;overflow:hidden;border:1px solid var(--rand);
+  background:repeating-linear-gradient(90deg,#1b232e 0,#1b232e calc(10% - 2px),#5C6B7D calc(10% - 2px),#5C6B7D 10%);}
+.bahn .mitte{position:absolute;left:0;right:0;top:40px;height:3px;background:repeating-linear-gradient(90deg,#F2C94C 0 22px,transparent 22px 40px)}
+.flitzer{position:absolute;top:12px;font-size:44px;line-height:1;transform:scaleX(-1);will-change:left}
+.skala{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);font-family:var(--mono)}
+.tempowerte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tempowerte div{background:#0D131B;border:1px solid var(--rand);border-radius:8px;padding:8px;text-align:center;color:var(--sub);font-family:var(--mono)}
+.tempowerte b{display:block;font-size:22px;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:inherit;border:1px solid var(--stahl);border-radius:6px;background:#0F151D;color:var(--text);padding:6px 12px;min-height:44px;cursor:pointer;font-weight:700}
+.chip.an{background:var(--rot);border-color:var(--rot);color:#fff}
+.karte{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;margin:10px 0;text-align:center}
+.einh{border-radius:6px;padding:12px 6px;color:#fff;font-weight:900;font-size:20px;font-family:var(--mono);background:#0D131B!important;border:2px solid var(--rot)}
+.pfeile{font-size:14px;font-weight:800;line-height:1.5;font-family:var(--mono)}
+.pfeile .h{color:var(--ok)} .pfeile .r{color:var(--bad)}
+/* Blitz */
+.zeitleiste{height:10px;background:#2a2016;border-radius:99px;overflow:visible;margin:12px 0;position:relative}
+.zeitleiste div{height:100%;background:linear-gradient(90deg,#7a4a12,#F2A33A);width:100%;transition:width .2s linear;border-radius:99px;position:relative}
+.zeitleiste.lunt div::after{content:"💥";position:absolute;right:-10px;top:-9px;font-size:18px;filter:drop-shadow(0 0 6px #ffb347)}
+.blitzkopf{display:flex;justify-content:space-between;font-weight:800;font-size:18px;font-family:var(--mono)}
+.combo{color:var(--gold)}
+.flash-ok{animation:fok .35s}.flash-bad{animation:fbad .35s}
+@keyframes fok{0%{box-shadow:inset 0 0 0 3px var(--ok)}100%{box-shadow:none}}
+@keyframes fbad{0%{box-shadow:inset 0 0 0 3px var(--bad);transform:translateX(-4px)}50%{transform:translateX(4px)}100%{box-shadow:none;transform:none}}
+.ergebnis{font-size:48px;font-weight:900;text-align:center;font-family:var(--mono)}
+/* Stempel bei Erfolg */
+.stempelgross{position:fixed;left:50%;top:40%;z-index:60;pointer-events:none;border:6px solid var(--rot);color:var(--rot);background:rgba(10,13,18,.85);
+  font-family:var(--mono);font-weight:900;font-size:34px;letter-spacing:4px;padding:8px 20px;border-radius:6px;white-space:nowrap;
+  animation:stempel 1.6s ease forwards}
+@keyframes stempel{0%{transform:translate(-50%,-50%) rotate(-12deg) scale(2.4);opacity:0}18%{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.statzeile{display:flex;gap:14px;flex-wrap:wrap;color:var(--sub);font-weight:700;margin:6px 0;font-family:var(--mono);font-size:15px}
+table.vgl{border-collapse:collapse;width:100%;font-size:16px;font-family:var(--mono)}
+table.vgl td{padding:6px 8px;border-bottom:1px solid var(--rand)}
+table.vgl td:nth-child(n+2){text-align:right;font-weight:700}
+table.vgl.links td{text-align:left!important}
+</style>
+</head>
+<body>
+<div class="briefing" id="briefing" role="dialog" aria-label="Briefing">
+  <div class="akte">
+    <div class="stempel">GEHEIM</div>
+    <h2>BRIEFING // AGENT:IN</h2>
+    <div class="tipp" id="briefText"></div>
+    <div class="selbst" id="selbst"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="annehmen">Auftrag annehmen</button></div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="lunte" aria-hidden="true"><div class="brennt"></div><div class="funke">✨</div></div>
+  <header class="top">
+    <div class="logo"><span class="m">Mission:</span><br>Umrechenbar</div>
+    <div class="slogan">STRENG GEHEIM // Länge · Zeit · km/h ↔ m/s<br>Agent:in, Ihr Einsatz beginnt jetzt.</div>
+    <div class="pill" id="punkte">0 / 47 ⭐</div>
+  </header>
+
+  <nav class="stations" id="nav"></nav>
+
+  <!-- 1 LÄNGE -->
+  <section class="st" id="st-laenge">
+    <div class="card">
+      <h2><span class="nr">AUFTRAG 01</span>Operation Treppe</h2>
+      <p class="sub">Tipp eine Stufe an. Die Strecke bleibt immer gleich lang – nur Zahl und Einheit ändern sich.</p>
+      <div class="row">
+        <span>Startwert:</span>
+        <button class="chip" data-start="2.5">2,5 km</button>
+        <button class="chip" data-start="0.35">0,35 km</button>
+        <button class="chip" data-start="12">12 km</button>
+      </div>
+      <div class="treppe" id="treppe"></div>
+      <div class="faktoren"><span>·1000 ↘</span><span>·10 ↘</span><span>·10 ↘</span><span>·10 ↘</span><span></span></div>
+      <div class="gross" id="treppeSatz"></div>
+      <div class="merke">
+        <b>Merke:</b> Treppe <b>runter</b> zur kleineren Einheit → Zahl wird <b>größer</b> (mal).<br>
+        Treppe <b>hoch</b> zur größeren Einheit → Zahl wird <b>kleiner</b> (geteilt).<br>
+        km → m ist eine <b>Riesenstufe</b>: ·1000. Danach immer ·10 (m → dm → cm → mm).
+        <br><b>Sauber aufschreiben – einfach einsetzen:</b>
+        <div class="rech">2,5 km = 2,5 · 1 km = 2,5 · 1000 m = 2500 m</div>
+        <div class="rech">340 cm = 340 · 1 cm = 340 · <span class="fr"><span>1</span><span>100</span></span> m = <span class="fr"><span>340</span><span>100</span></span> m = 3,4 m</div>
+      </div>
+      <p class="sub">Schnell-Check: Ein Zimmer ist 4 m lang. Sind das 400 cm oder 0,04 cm? Logisch: viele kleine Zentimeter passen rein → 400 cm.</p>
+    </div>
+    <div class="card">
+      <h3>Einsatzziele (4)</h3>
+      <div id="mini-laenge"></div>
+    </div>
+  </section>
+
+  <!-- 2 ZEIT -->
+  <section class="st" id="st-zeit">
+    <div class="card">
+      <h2><span class="nr">AUFTRAG 02</span>Die Zeitbombe</h2>
+      <p class="sub">Bei der Zeit gibt's keine Zehnerschritte. Eine Stunde hat 60 Minuten, eine Minute 60 Sekunden. Schieb mal:</p>
+      <input type="range" id="zeitRegler" min="0" max="3" step="0.05" value="1.5" aria-label="Stunden">
+      <div class="uhrbox">
+        <svg id="uhr" width="140" height="140" viewBox="0 0 140 140" aria-hidden="true"></svg>
+        <div class="zeitwerte" id="zeitWerte"></div>
+      </div>
+      <div class="merke">
+        <b>Achtung, Sprengfalle:</b> 1,5 h sind <b>nicht</b> 1 h 50 min! 0,5 h ist eine halbe Stunde = <b>30 min</b>.<br>
+        h → min: <b>·60</b> &nbsp;|&nbsp; min → s: <b>·60</b> &nbsp;|&nbsp; h → s: <b>·3600</b> (= 60·60)
+        <br><b>Sauber aufschreiben – einfach einsetzen:</b>
+        <div class="rech">1,5 h = 1,5 · 1 h = 1,5 · 60 min = 90 min</div>
+        <div class="rech">45 min = 45 · 1 min = 45 · <span class="fr"><span>1</span><span>60</span></span> h = <span class="fr"><span>45</span><span>60</span></span> h = 0,75 h</div>
+      </div>
+      <table class="vgl">
+        <tr><td>Viertelstunde</td><td>0,25 h</td><td>15 min</td></tr>
+        <tr><td>halbe Stunde</td><td>0,5 h</td><td>30 min</td></tr>
+        <tr><td>Dreiviertelstunde</td><td>0,75 h</td><td>45 min</td></tr>
+        <tr><td>6 Minuten</td><td>0,1 h</td><td>360 s</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Einsatzziele (4)</h3>
+      <div id="mini-zeit"></div>
+    </div>
+  </section>
+
+  <!-- 3 TEMPO -->
+  <section class="st" id="st-tempo">
+    <div class="card">
+      <h2><span class="nr">AUFTRAG 03</span>Codename 3,6</h2>
+      <p class="sub">Geheimcode knacken: km/h heißt „Kilometer <b>pro</b> Stunde“ – also ein Bruch. Und im Bruch darfst du einfach einsetzen. Schritt für Schritt entschlüsseln:</p>
+      <div class="row" id="bruchWahl">
+        <button class="chip" data-v="36">36 km/h</button>
+        <button class="chip" data-v="72">72 km/h</button>
+        <button class="chip" data-v="90">90 km/h</button>
+        <button class="chip" data-v="108">108 km/h</button>
+        <button class="chip" data-v="zufall">🎲 Zufall</button>
+      </div>
+      <div class="bruch" id="bruch"></div>
+      <div class="row"><button class="btn" id="bruchWeiter">Entschlüsseln ▶</button><button class="btn ghost" id="bruchReset">↺ von vorn</button></div>
+      <div class="merke">
+        <b>Woher die 3,6?</b> Wer 1 m pro Sekunde schafft, schafft in einer Stunde 3600 m:
+        <div class="rech">1 m/s = <span class="fr"><span>1 m</span><span>1 s</span></span> = <span class="fr"><span>3600 m</span><span>3600 s</span></span> = <span class="fr"><span>3,6 km</span><span>1 h</span></span> = <b>3,6 km/h</b></div>
+        Umgekehrt: <span class="rech" style="display:inline">1 km/h = <span class="fr"><span>1000 m</span><span>3600 s</span></span> = <span class="fr"><span>1</span><span>3,6</span></span> m/s</span><br>
+        <b>Kurzregel:</b> km/h → m/s: Zahl durch 3,6 teilen &nbsp;·&nbsp; m/s → km/h: Zahl mal 3,6.<br>
+        <b>Plausi-Check:</b> In einer Sekunde kommt man nicht weit. Darum steht in m/s immer die <b>kleinere Zahl</b> als in km/h. Beispiel: Auto mit 50 km/h → pro Sekunde knapp 14 m → 13,9 m/s.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Verfolgungsjagd: Wie weit in 1 Sekunde?</h3>
+      <p class="sub">Die Bahn ist 100 m lang, jeder Streifen 10 m. Das Ding fährt in Echtzeit.</p>
+      <div class="chips" id="tempoChips"></div>
+      <input type="range" id="tempoRegler" min="0" max="300" step="1" value="50" aria-label="Geschwindigkeit in km/h">
+      <div class="bahn" id="bahn"><div class="mitte"></div><div class="flitzer" id="flitzer">🚗</div></div>
+      <div class="skala"><span>0 m</span><span>50 m</span><span>100 m</span></div>
+      <div class="tempowerte">
+        <div>km/h<b id="tKmh">50</b></div>
+        <div>m/s<b id="tMs">13,9</b></div>
+        <div>m/min<b id="tMmin">833</b></div>
+      </div>
+      <p class="gross" style="font-size:20px" id="tSatz"></p>
+    </div>
+
+    <div class="card">
+      <h3>Der Lageplan</h3>
+      <div class="karte">
+        <div class="einh" style="background:var(--laenge)">km/h</div>
+        <div class="pfeile"><span class="h">: 3,6 →</span><br><span class="r">← · 3,6</span></div>
+        <div class="einh" style="background:var(--tempo)">m/s</div>
+        <div class="pfeile"><span class="h">· 60 →</span><br><span class="r">← : 60</span></div>
+        <div class="einh" style="background:var(--zeit)">m/min</div>
+      </div>
+      <p class="sub">m/s → m/min: In einer Minute (60 s) kommst du 60-mal so weit wie in einer Sekunde. Daher ·60.</p>
+    </div>
+
+    <div class="card">
+      <h3>Einsatzziele (4)</h3>
+      <div id="mini-tempo"></div>
+    </div>
+  </section>
+
+  <!-- 4 DOPPELAGENTEN -->
+  <section class="st" id="st-doppel">
+    <div class="card">
+      <h2><span class="nr">AUFTRAG 04</span>Die Doppelagenten</h2>
+      <p class="sub">km/s, km/min, m/min … hier hilft die 3,6 nicht mehr. Jede Tempo-Einheit hat <b>zwei Teile: Länge pro Zeit</b>. Jeder Teil kann getarnt sein. Für jeden getarnten Teil gibt's einen Pfeil.</p>
+      <div class="merke">
+        <b>⏱️ Der Uhr-Pfeil</b> tauscht die Zeit.<br>
+        Neue Zeit <b>länger</b> → in mehr Zeit schafft man mehr → <b>mal</b>. &nbsp;(pro s → pro h: <b>· 3600</b>)<br>
+        Neue Zeit <b>kürzer</b> → in weniger Zeit schafft man weniger → <b>geteilt</b>. &nbsp;(pro h → pro min: <b>: 60</b>)<br><br>
+        <b>📏 Der Maßband-Pfeil</b> tauscht die Länge – wie bei der Treppe.<br>
+        Kleinere Einheit → <b>mal</b> (km → m: <b>· 1000</b>) &nbsp;·&nbsp; größere Einheit → <b>geteilt</b> (m → km: <b>: 1000</b>)
+      </div>
+      <table class="vgl links" style="margin-bottom:10px;max-width:360px">
+        <tr><td>1 h</td><td>= 60 min</td><td>= 3600 s</td></tr>
+        <tr><td>1 min</td><td>= 60 s</td><td></td></tr>
+        <tr><td>1 km</td><td>= 1000 m</td><td></td></tr>
+        <tr><td>1 m</td><td>= 100 cm</td><td></td></tr>
+      </table>
+      <h3>So gehst du vor</h3>
+      <ol style="padding-left:22px;margin:6px 0">
+        <li>Welcher Teil ist getarnt – die Zeit, die Länge oder beide?</li>
+        <li>Zeit getarnt → ⏱️ Uhr-Pfeil zeichnen und draufschreiben, womit du rechnest.</li>
+        <li>Länge getarnt → 📏 Maßband-Pfeil.</li>
+        <li>Plausi-Check: Passt größer/kleiner?</li>
+      </ol>
+      <p class="sub" style="margin-top:12px"><b>Beispiel 1:</b> 3 km/s in km/h – nur die Zeit ist getarnt.</p>
+      <div id="dopBsp1"></div>
+      <p class="sub" style="margin-top:12px"><b>Beispiel 2:</b> 25 m/s in km/min – beide Teile sind getarnt.</p>
+      <div id="dopBsp2"></div>
+    </div>
+    <div class="card">
+      <h3>Der Decoder</h3>
+      <p class="sub">Stell selbst ein, was du umrechnen willst. Der Decoder zeigt dir die ganze Rechnung.</p>
+      <div class="row"><span style="min-width:44px">von</span><div class="chips" id="decVon" style="margin:0"></div></div>
+      <div class="row" style="margin-top:8px"><span style="min-width:44px">nach</span><div class="chips" id="decNach" style="margin:0"></div></div>
+      <div class="trow" style="margin-top:12px"><input class="tin" id="decWert" inputmode="decimal" value="3" aria-label="Wert"><span class="tunit" id="decEinh">km/s</span><button class="btn" id="decGo">Entschlüsseln ▶</button></div>
+      <div id="decOut" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h3>Einsatzziele (6)</h3>
+      <div id="mini-doppel"></div>
+    </div>
+  </section>
+
+  <!-- 4 TRAINING -->
+  <section class="st" id="st-training">
+    <div class="card">
+      <h2><span class="nr">AUFTRAG 05</span>Agententraining</h2>
+      <p class="sub">Unendlich viele Aufgaben. Geschafft ab 10 richtigen. Punkte gibt's für richtig im 1. Versuch (max. 20).</p>
+      <div class="filter" id="filter">
+        <button class="chip an" data-f="alles">🎲 Alles</button>
+        <button class="chip" data-f="laenge">📏 Länge</button>
+        <button class="chip" data-f="zeit">⏰ Zeit</button>
+        <button class="chip" data-f="tempo">🏎️ Tempo</button>
+        <button class="chip" data-f="doppel">🕵️ Doppelagenten</button>
+        <button class="chip" data-f="vergleich">⚖️ Wer ist schneller?</button>
+        <button class="chip" data-f="wahr">🕵️ Wahr oder Falsch</button>
+        <button class="chip" data-f="text">📖 Textaufgaben</button>
+      </div>
+      <div class="statzeile" id="trainStat"></div>
+      <div id="trainHost"></div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="trainNext">Nächste Aufgabe ▶</button></div>
+    </div>
+  </section>
+
+  <!-- 5 BLITZ -->
+  <section class="st" id="st-blitz">
+    <div class="card" id="blitzCard">
+      <h2><span class="nr">AUFTRAG 06</span>Der Zünder</h2>
+      <p class="sub">Die Zündschnur brennt 60 Sekunden. Entschärfe so viel wie möglich. 3 Treffer am Stück = 🔥 Combo (doppelte Punkte). Geschafft ab 8 Treffern.</p>
+      <div id="blitzHost"></div>
+    </div>
+  </section>
+
+  <!-- 6 EXIT -->
+  <section class="st" id="st-exit">
+    <div class="card">
+      <h2><span class="nr">FINALE // NUR FÜR GEPRÜFTE AGENT:INNEN</span>Die Extraktion</h2>
+      <p class="sub">Der finale Einsatz: 10 Aufgaben, jede nur ein Versuch, keine Hilfe aus der Zentrale. Erfolgreich ab 8 richtigen. Beliebig oft wiederholbar – es zählt dein bestes Ergebnis.</p>
+      <div id="exitHost"></div>
+    </div>
+  </section>
+</div>
+
+<script src="../bridge.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- Hilfen ---------- */
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const mische=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function rund(x){return Math.round(x*1e6)/1e6}
+function fmt(x,max){max=max==null?4:max;const r=rund(x);return r.toLocaleString('de-DE',{maximumFractionDigits:max,useGrouping:false})}
+function parse(s){
+  if(s==null)return NaN; s=String(s).trim().replace(/\s/g,'');
+  if(!s)return NaN;
+  if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.')}
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)){s=s.replace(/\./g,'')}
+  return Number(s);
+}
+function gleich(a,b){if(b===0)return Math.abs(a)<1e-9;return Math.abs(a-b)/Math.abs(b)<0.006}
+const LOB=["Ziel erfasst. 🎯","Sauber entschärft. 🕶️","Die Zentrale ist beeindruckt.","Code geknackt. 🔓","Tarnung hält. Weiter so.","Präzisionsarbeit, Agent:in.","Auftrag erfüllt. ✔","Kein Alarm. Perfekt."];
+const NOPE=["🚨 Alarm! Das war nicht der Code.","Fast enttarnt … nochmal!","Falscher Draht. Durchatmen, neu ansetzen.","Die Zentrale meldet: knapp daneben."];
+
+function konfetti(n,text){
+  if((n||0)<40)return;
+  const s=document.createElement('div');s.className='stempelgross';s.textContent=text||'AUFTRAG ERFÜLLT';
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1700);
+}
+
+/* ---------- Aufgaben-Bausteine ---------- */
+/* Mathe-Darstellung: Brüche, gekürzte Einheiten, "= 1"-Markierung */
+const FR=(o,u)=>`<span class="fr"><span>${o}</span><span>${u}</span></span>`;
+const XX=u=>`<s class="kz">${u}</s>`;
+const EINS=h=>`<span class="eins">${h}<small>= 1</small></span>`;
+const RECH=h=>`<div class="rech">${h}</div>`;
+const DL={km:1000,m:1,dm:0.1,cm:0.01,mm:0.001}, DT={h:3600,min:60,s:1};
+function einh(u){if(u.includes('/')){const [l,t]=u.split('/');return {l,t,v:true}}return DL[u]!=null?{l:u}:{t:u}}
+function zeigeEinheit(u,strichL,strichT){const e=einh(u);
+  if(e.v)return FR(strichL?XX(e.l):e.l,strichT?XX(e.t):e.t);
+  return (strichL||strichT)?XX(u):u;}
+function wert(u){const e=einh(u);return e.v?DL[e.l]/DT[e.t]:(e.l?DL[e.l]:DT[e.t])}
+/* Rechenpfeile: halbrunder Pfeil mit Rechenoperation von Größe zu Größe */
+function bogen(op,grund,farbe){
+  return `<span class="kpf" title="${grund}"><b style="color:${farbe}"><i class="runter">↓ </i>${grund.split(' ')[0]} ${op}</b><svg viewBox="0 0 100 30" width="100" height="30" aria-hidden="true"><path d="M4,28 Q50,-8 96,28" fill="none" stroke="${farbe}" stroke-width="3"/><polygon points="96,28 84.6,25.6 90.4,17.6" fill="${farbe}"/></svg></span>`;
+}
+function pfeilSchritte(v,u1,u2){
+  const e1=einh(u1),e2=einh(u2),sch=[];let x=v,cu=u1;
+  if(e1.t&&e2.t&&e1.t!==e2.t){const k=DT[e2.t]/DT[e1.t];
+    const op=k>1?`· ${fmt(k)}`:`: ${fmt(1/k)}`;x=k>1?x*k:x/(1/k);
+    const nu=e1.v?`${e1.l}/${e2.t}`:e2.t;
+    sch.push({op,x:rund(x),u:nu,art:'uhr',grund:e1.v?`⏱️ pro ${e1.t} → pro ${e2.t}`:`⏱️ ${e1.t} → ${e2.t}`,
+      warum:e1.v?(k>1?`1 ${e2.t} = ${fmt(k)} ${e1.t} ist länger → man schafft ${fmt(k)}-mal so viel → mal ${fmt(k)}`:`1 ${e2.t} ist ${fmt(1/k)}-mal kürzer als 1 ${e1.t} → man schafft weniger → geteilt durch ${fmt(1/k)}`)
+        :(k>1?`größere Einheit → kleinere Zahl`:`kleinere Einheit → größere Zahl`)});cu=nu;}
+  if(e1.l&&e2.l&&e1.l!==e2.l){const f=DL[e1.l]/DL[e2.l];
+    const op=f>1?`· ${fmt(rund(f))}`:`: ${fmt(rund(1/f))}`;x=f>1?x*f:x/rund(1/f);
+    const nu=e1.v?`${e2.l}/${e2.t}`:e2.l;
+    sch.push({op,x:rund(x),u:nu,art:'mass',grund:`📏 ${e1.l} → ${e2.l}`,
+      warum:f>1?`1 ${e1.l} = ${fmt(rund(f))} ${e2.l}: kleinere Einheit → größere Zahl → mal ${fmt(rund(f))}`:`1 ${e2.l} = ${fmt(rund(1/f))} ${e1.l}: größere Einheit → kleinere Zahl → geteilt durch ${fmt(rund(1/f))}`});}
+  return sch;
+}
+function pfeilKette(v,u1,u2){
+  const sch=pfeilSchritte(v,u1,u2);
+  let h=`<div class="kette"><span class="kbox">${fmt(v)} ${u1}</span>`;
+  sch.forEach((st,i)=>{h+=bogen(st.op,st.grund,st.art==='uhr'?'#F2C94C':'#FF8787')+`<span class="kbox${i===sch.length-1?' ziel':''}">${fmt(st.x)} ${st.u}</span>`});
+  return h+'</div>';
+}
+function pfeilSteps(v,u1,u2){
+  const sch=pfeilSchritte(v,u1,u2);
+  return sch.map(st=>`${st.art==='uhr'?'⏱️ Uhr-Pfeil':'📏 Maßband-Pfeil'}: ${st.warum}.`).concat([pfeilKette(v,u1,u2)]);
+}
+/* Die Mal-1-Methode: liefert Ergebnis, Brüche und Rechenzeilen */
+function malEins(v,u1,u2){
+  const e1=einh(u1),e2=einh(u2),facs=[];
+  // Uhr-Bruch (Zeit)
+  if(e1.t&&e2.t&&e1.t!==e2.t){
+    const t1=e1.t,t2=e2.t;
+    let o,un,oz,uz;
+    const altUnten=e1.v; // bei Tempo steht die alte Zeit unten, bei reiner Zeit oben
+    if(altUnten){ // alte Zeit muss in den Zähler
+      if(DT[t2]>DT[t1]){const k=DT[t2]/DT[t1];oz=k;uz=1;o=`${k} ${XX(t1)}`;un=`1 ${t2}`;}
+      else{const k=DT[t1]/DT[t2];oz=1;uz=k;o=`1 ${XX(t1)}`;un=`${k} ${t2}`;}
+    }else{ // alte Zeit muss in den Nenner
+      if(DT[t1]>DT[t2]){const k=DT[t1]/DT[t2];oz=k;uz=1;o=`${k} ${t2}`;un=`1 ${XX(t1)}`;}
+      else{const k=DT[t2]/DT[t1];oz=1;uz=k;o=`1 ${t2}`;un=`${k} ${XX(t1)}`;}
+    }
+    const gl=DT[t1]>DT[t2]?`1 ${t1} = ${DT[t1]/DT[t2]} ${t2}`:`1 ${t2} = ${DT[t2]/DT[t1]} ${t1}`;
+    facs.push({art:'uhr',o,un,oz,uz,gl,plain:FR(o.replace(/<[^>]+>/g,''),un.replace(/<[^>]+>/g,''))});
+  }
+  // Maßband-Bruch (Länge)
+  if(e1.l&&e2.l&&e1.l!==e2.l){
+    const l1=e1.l,l2=e2.l;let o,un,oz,uz;
+    if(DL[l1]>DL[l2]){const f=rund(DL[l1]/DL[l2]);oz=f;uz=1;o=`${fmt(f)} ${l2}`;un=`1 ${XX(l1)}`;}
+    else{const f=rund(DL[l2]/DL[l1]);oz=1;uz=f;o=`1 ${l2}`;un=`${fmt(f)} ${XX(l1)}`;}
+    const gl=DL[l1]>DL[l2]?`1 ${l1} = ${fmt(rund(DL[l1]/DL[l2]))} ${l2}`:`1 ${l2} = ${fmt(rund(DL[l2]/DL[l1]))} ${l1}`;
+    facs.push({art:'mass',o,un,oz,uz,gl,plain:FR(o.replace(/<[^>]+>/g,''),un.replace(/<[^>]+>/g,''))});
+  }
+  const a=rund(v*wert(u1)/wert(u2));
+  const strL=facs.some(f=>f.art==='mass'), strT=facs.some(f=>f.art==='uhr');
+  const z1=`${fmt(v)} ${u1} = ${fmt(v)} ${zeigeEinheit(u1)} · ${facs.map(f=>EINS(f.plain)).join(' · ')}`;
+  const z2=`= ${fmt(v)} ${zeigeEinheit(u1,strL,strT)} · ${facs.map(f=>FR(f.o,f.un)).join(' · ')}`;
+  const oben=[fmt(v)].concat(facs.filter(f=>f.oz!==1).map(f=>fmt(f.oz))), unten=facs.filter(f=>f.uz!==1).map(f=>fmt(f.uz));
+  const z3=`= ${unten.length?FR(oben.join(' · '),unten.join(' · ')):oben.join(' · ')} ${zeigeEinheit(u2)}`;
+  const z4=`= <b>${fmt(a)} ${u2}</b>`;
+  const erkl=facs.map(f=>`${f.art==='uhr'?'⏱️ Uhr-Bruch':'📏 Maßband-Bruch'}: ${f.gl} &nbsp;⇒&nbsp; ${f.plain} = 1`);
+  return {a,facs,erkl,zeilen:[z1,z2,z3,z4]};
+}
+function malEinsSteps(v,u1,u2,vorne){
+  const m=malEins(v,u1,u2);
+  return (vorne||[]).concat(m.erkl,[`Dranmultiplizieren, Einheiten kürzen, ausrechnen:`+RECH(m.zeilen[0])+RECH(m.zeilen[1])+RECH(m.zeilen[2])+RECH(m.zeilen[3])]);
+}
+
+function einsetzSteps(v,u1,u2,tab){
+  const g=tab[u1]/tab[u2], a=rund(v*g);
+  if(g>=1){const f=rund(g);
+    return [`Einsetzen: 1 ${u1} = ${fmt(f)} ${u2}`+RECH(`${fmt(v)} ${u1} = ${fmt(v)} · 1 ${u1} = ${fmt(v)} · ${fmt(f)} ${u2} = <b>${fmt(a)} ${u2}</b>`)];}
+  const f=rund(1/g);
+  return [`Einsetzen: 1 ${u1} = ${FR(1,fmt(f))} ${u2}`+RECH(`${fmt(v)} ${u1} = ${fmt(v)} · 1 ${u1} = ${fmt(v)} · ${FR(1,fmt(f))} ${u2} = ${FR(fmt(v),fmt(f))} ${u2} = <b>${fmt(a)} ${u2}</b>`)];
+}
+const LORD=['km','m','dm','cm','mm'];
+function makeLen(v,u1,u2){
+  const runter=LORD.indexOf(u1)<LORD.indexOf(u2), a=rund(v*DL[u1]/DL[u2]);
+  return {typ:'laenge',kind:'num',q:`${fmt(v)} ${u1} = ? ${u2}`,a,unit:u2,
+    tip: runter?`Von ${u1} zu ${u2} geht's die Treppe <b>runter</b> – kleinere Einheit, also wird die Zahl <b>größer</b>.`
+              :`Von ${u1} zu ${u2} geht's die Treppe <b>hoch</b> – größere Einheit, also wird die Zahl <b>kleiner</b>.`,
+    steps:[runter?`Treppe runter: kleinere Einheit, also wird die Zahl größer.`:`Treppe hoch: größere Einheit, also wird die Zahl kleiner.`].concat(einsetzSteps(v,u1,u2,DL)),
+    w:[v*DL[u2]/DL[u1], a*10, a/10]};
+}
+const TORD=['h','min','s'];
+function makeTime(v,u1,u2){
+  const runter=TORD.indexOf(u1)<TORD.indexOf(u2), a=rund(v*DT[u1]/DT[u2]), n=Math.abs(TORD.indexOf(u2)-TORD.indexOf(u1));
+  const f=Math.pow(60,n);
+  return {typ:'zeit',kind:'num',q:`${fmt(v)} ${u1} = ? ${u2}`,a,unit:u2,
+    tip:`Achtung, bei der Zeit rechnest du mit <b>60</b>, nicht mit 100! ${runter?'Kleinere Einheit → größere Zahl.':'Größere Einheit → kleinere Zahl.'}`,
+    steps:einsetzSteps(v,u1,u2,DT),
+    w:[runter?v/f:v*f, runter?v*Math.pow(100,n):v/Math.pow(100,n), a*10]};
+}
+function makeHM(h,m){
+  const a=rund(h+m/60);
+  return {typ:'zeit',kind:'num',q:`${h} h ${m} min = ? h <span class="sub">(als Kommazahl)</span>`,a,unit:'h',
+    tip:`Die ${m} min musst du in Stunden umrechnen: geteilt durch 60 – nicht einfach hinters Komma schreiben!`,
+    steps:[`Nur die Minuten umrechnen, einsetzen: 1 min = ${FR(1,60)} h`+
+      RECH(`${h} h ${m} min = ${h} h + ${m} · ${FR(1,60)} h = ${h} h + ${FR(m,60)} h`)+
+      RECH(`= ${h} h + ${fmt(m/60)} h = <b>${fmt(a)} h</b>`),
+      `Falle: ${h},${m} h wäre falsch!`],
+    w:[h+m/100, h+m/10, a*60]};
+}
+function makeSpeed(v,u1,u2){
+  const a=rund(v*wert(u1)/wert(u2)); const k=u1+'>'+u2; let steps,tip,w;
+  if(k==='km/h>m/s'){
+    tip='Setz in den Bruch ein: 1 km = 1000 m und 1 h = 3600 s. Check: In einer Sekunde kommt man nicht weit – die m/s-Zahl muss kleiner sein.';
+    steps=[`Einsetzen: 1 km = 1000 m und 1 h = 3600 s`+
+      RECH(`${fmt(v)} km/h = ${fmt(v)} · ${FR('1 km','1 h')} = ${fmt(v)} · ${FR('1000 m','3600 s')}`)+
+      RECH(`= ${FR(fmt(v*1000)+' m','3600 s')} = <b>${fmt(a)} m/s</b>`),
+      `Kurzweg, weil ${FR(1000,3600)} = ${FR(1,'3,6')}:`+RECH(`${fmt(v)} km/h = ${FR(fmt(v),'3,6')} m/s = ${fmt(a)} m/s`)];
+    w=[v*3.6,v*1000/60,v/60];
+  }else if(k==='m/s>km/h'){
+    tip='Merk dir 1 m/s = 3,6 km/h. Check: Die km/h-Zahl muss größer sein.';
+    steps=[`Aus Codename 3,6: 1 m/s = 3,6 km/h`+
+      RECH(`${fmt(v)} m/s = ${fmt(v)} · 1 m/s = ${fmt(v)} · 3,6 km/h = <b>${fmt(a)} km/h</b>`)];
+    w=[v/3.6,v*36,v*60];
+  }else{
+    tip='Pfeil-Methode: ⏱️ Uhr-Pfeil – neue Zeit länger → mal, kürzer → geteilt. 📏 Maßband-Pfeil – wie bei der Treppe.';
+    steps=pfeilSteps(v,u1,u2);
+    const r=DT[einh(u1).t]/DT[einh(u2).t];w=[a*r*r,a/r/r,a*10];
+  }
+  return {typ:'tempo',kind:'num',q:`${fmt(v)} ${u1} = ? ${u2}`,a,unit:u2,tip,steps,w};
+}
+function makeCompare(a,b){ // a km/h, b m/s
+  const bk=rund(b*3.6); const res= gleich(bk,a)?2:(bk>a?1:0);
+  return {typ:'vergleich',kind:'choice',q:`Wer ist schneller?`,
+    options:[`🅰️ ${fmt(a)} km/h`,`🅱️ ${fmt(b)} m/s`,`⚖️ gleich schnell`],a:res,
+    tip:'Rechne eine der beiden in die andere Einheit um – dann kannst du vergleichen.',
+    steps:[`B in km/h umrechnen (1 m/s = 3,6 km/h):`+RECH(`${fmt(b)} m/s = ${fmt(b)} · 3,6 km/h = ${fmt(bk)} km/h`),
+      `Vergleich: ${fmt(a)} km/h ${res===2?'=':(res===1?'<':'>')} ${fmt(bk)} km/h → <b>${['A ist schneller','B ist schneller','Beide gleich schnell'][res]}</b>`]};
+}
+const WF=[
+  ["1,5 h = 1 h 50 min",false,`0,5 h = 0,5 · 60 min = 30 min, also 1,5 h = 1 h 30 min.`],
+  ["2 h 15 min = 2,25 h",true,`15 min = ${FR(15,60)} h = 0,25 h. Passt!`],
+  ["0,5 h = 50 min",false,"0,5 h = 0,5 · 60 min = 30 min."],
+  ["1 km = 1000 m",true,"Kilo heißt tausend."],
+  ["1 m = 100 mm",false,"1 m = 1000 mm (und 1 m = 100 cm)."],
+  ["36 km/h = 10 m/s",true,`36 km/h = ${FR(36,'3,6')} m/s = 10 m/s.`],
+  ["10 m/s = 3,6 km/h",false,"10 m/s = 10 · 3,6 km/h = 36 km/h."],
+  ["1 m/s = 60 m/min",true,`Pro Minute (60 s) schafft man 60-mal so viel: 1 m/s → ·60 → 60 m/min.`],
+  ["1 h = 360 s",false,"1 h = 60 · 60 s = 3600 s."],
+  ["45 min = 0,75 h",true,`45 min = ${FR(45,60)} h = 0,75 h.`],
+  ["1 km/h ist schneller als 1 m/s",false,"1 m/s = 3,6 km/h > 1 km/h – also ist 1 m/s schneller."],
+  ["100 km/h sind ungefähr 27,8 m/s",true,`100 km/h = ${FR(100,'3,6')} m/s ≈ 27,8 m/s.`],
+  ["Von km/h nach m/s teilt man die Zahl durch 3,6",true,"Genau – pro Sekunde kommt man nicht so weit wie pro Stunde, also kleinere Zahl."],
+  ["5 cm = 0,5 m",false,`5 cm = ${FR(5,100)} m = 0,05 m.`],
+  ["250 mm = 25 cm",true,`250 mm = ${FR(250,10)} cm = 25 cm.`],
+  ["0,2 km = 20 m",false,"0,2 km = 0,2 · 1000 m = 200 m."],
+  ["3 min = 180 s",true,"3 min = 3 · 60 s = 180 s."],
+  ["20 m/s ist schneller als 60 km/h",true,"20 m/s = 20 · 3,6 km/h = 72 km/h > 60 km/h."],
+  ["90 min = 1,3 h",false,`90 min = ${FR(90,60)} h = 1,5 h.`],
+  ["Eine Schnecke mit 0,001 m/s schafft in einer Minute 6 cm",true,"s = v · t = 0,001 m/s · 60 s = 0,06 m = 6 cm. 🐌"],
+  ["0,1 h = 10 min",false,"0,1 h = 0,1 · 60 min = 6 min."],
+  ["1 m/s = 100 cm/s",true,"1 m = 100 cm."],
+  ["1 km/s = 3600 km/h",true,`Eine Stunde hat 3600 s: 1 km/s → ·3600 → 3600 km/h.`],
+  ["1 km/min = 60 km/h",true,`Eine Stunde hat 60 min: 1 km/min → ·60 → 60 km/h.`],
+  ["1 km/min = 1000 m/s",false,`1 km/min → :60 → 0,0167 km/s → ·1000 → 16,7 m/s.`],
+  ["2 m/s = 120 m/min",true,`Pro Minute 60-mal so viel: 2 m/s → ·60 → 120 m/min.`],
+  ["Um km/s in km/h umzurechnen, teilt man durch 3,6",false,`Die 3,6 gilt nur für km/h ↔ m/s. Hier: km/s → ·3600 → km/h.`]
+];
+function makeWF(item){
+  if(!item){
+    if(Math.random()<0.35){ // erzeugte Stunden-Falle
+      const h=R(1,3), m=pick([6,12,15,18,24,30,36,42,45,48]), echt=Math.random()<0.5;
+      const dez = echt? rund(h+m/60) : rund(h+m/100);
+      if(!echt && gleich(dez,h+m/60)) return makeWF();
+      item=[`${h} h ${m} min = ${fmt(dez)} h`, echt, `${m} min = ${FR(m,60)} h = ${fmt(m/60)} h, also ${h} h ${m} min = ${fmt(h+m/60)} h.`];
+    } else item=pick(WF);
+  }
+  return {typ:'wahr',kind:'choice',q:`🕵️ Wahr oder falsch?<br><span style="font-size:22px">„${item[0]}“</span>`,
+    options:['✅ Wahr','❌ Falsch'],a:item[1]?0:1,tip:'Rechne es kurz selbst nach!',steps:[item[2]]};
+}
+const LEUTE=[
+  {wer:'Mia joggt',vs:[9,12]},{wer:'Tom fährt mit dem Fahrrad',vs:[15,18,24]},{wer:'Ein E-Scooter fährt',vs:[18,20]},
+  {wer:'Ein Bus fährt',vs:[36,45,54]},{wer:'Ein Regionalzug fährt',vs:[90,108,144]},{wer:'Opa Herbert walkt',vs:[6]}];
+function makeText(){
+  if(Math.random()<0.35){ // kurz: m und s
+    const ctx=pick([{wer:'Ein Gepard sprintet',v:[25,30]},{wer:'Lea sprintet',v:[5,6,8]},{wer:'Ein Pferd galoppiert',v:[12,15]},{wer:'Ein Rennwagen rast',v:[50,75]}]);
+    const v=pick(ctx.v), t=pick([4,5,8,10,12,20]), s=v*t, ziel=Math.random()<0.5?'m/s':'km/h', a=ziel==='m/s'?v:rund(v*3.6);
+    const st=[`Gegeben: s = ${s} m, t = ${t} s`+RECH(`v = ${FR('s','t')} = ${FR(s+' m',t+' s')} = ${fmt(v)} m/s`)];
+    if(ziel==='km/h')st.push(`In km/h (1 m/s = 3,6 km/h):`+RECH(`v = ${fmt(v)} m/s = ${fmt(v)} · 3,6 km/h = <b>${fmt(a)} km/h</b>`));
+    return {typ:'text',kind:'num',q:`📖 ${ctx.wer} ${s} m weit in ${t} s. Wie schnell ist das in ${ziel}?`,a,unit:ziel,
+      tip:'v = s : t. Mit m und s kommt direkt m/s raus.',steps:st,w:[ziel==='m/s'?v*3.6:v, a*10, t/s]};
+  }
+  const ctx=pick(LEUTE), v=pick(ctx.vs);
+  let t=pick([6,12,15,30]); let s=v*t/60;
+  if(Math.abs(s*10-Math.round(s*10))>1e-9){t=30;s=v/2}
+  const inM=(s<1||(s<10&&Math.random()<0.35));
+  const sText = inM? `${fmt(s*1000)} m` : `${fmt(s)} km`;
+  const msNett = Math.abs(v/3.6*2-Math.round(v/3.6*2))<1e-9;
+  const ziel = (msNett && Math.random()<0.5)?'m/s':'km/h';
+  const a = ziel==='m/s'? rund(v/3.6): v;
+  let steps;
+  if(ziel==='km/h'){
+    steps=[`Für km/h brauchst du s in km und t in h:`+
+      (inM?RECH(`s = ${sText} = ${fmt(s*1000)} · ${FR(1,1000)} km = ${fmt(s)} km`):RECH(`s = ${fmt(s)} km`))+
+      RECH(`t = ${t} min = ${t} · ${FR(1,60)} h = ${FR(t,60)} h = ${fmt(t/60)} h`),
+      `Einsetzen:`+RECH(`v = ${FR('s','t')} = ${FR(fmt(s)+' km',fmt(t/60)+' h')} = <b>${fmt(v)} km/h</b>`)];
+  }else{
+    steps=[`Für m/s brauchst du s in m und t in s:`+
+      RECH(`s = ${inM?sText:fmt(s)+' km = '+fmt(s*1000)+' m'}`)+
+      RECH(`t = ${t} min = ${t} · 60 s = ${t*60} s`),
+      `Einsetzen:`+RECH(`v = ${FR('s','t')} = ${FR(fmt(s*1000)+' m',(t*60)+' s')} = <b>${fmt(a)} m/s</b>`)];
+  }
+  return {typ:'text',kind:'num',q:`📖 ${ctx.wer} ${sText} in ${t} min. Wie schnell ist das in ${ziel}?`,a,unit:ziel,
+    tip:`Erst die Einheiten passend machen: Für ${ziel} brauchst du ${ziel==='km/h'?'km und h':'m und s'}. Dann v = s : t.`,
+    steps,w:[ziel==='km/h'?s/t:a*3.6, a*10, s*t]};
+}
+/* Doppelagenten */
+function makeDoppel(v,u1,u2,ctx){
+  const m={a:rund(v*wert(u1)/wert(u2))};
+  const e1=einh(u1),e2=einh(u2),rt=DT[e2.t]/DT[e1.t];
+  return {typ:'doppel',kind:'num',q:(ctx?ctx+'<br>':'')+`${fmt(v)} ${u1} = ? ${u2}`,a:m.a,unit:u2,
+    tip:'Für jeden getarnten Teil ein Pfeil. ⏱️ Uhr: neue Zeit länger → mal, kürzer → geteilt. 📏 Maßband: kleinere Einheit → mal, größere → geteilt.',
+    steps:pfeilSteps(v,u1,u2),w:[m.a/rt/rt, v*rt, v*DL[e1.l]/DL[e2.l], m.a*3.6]};
+}
+function makeBruchWahl(q,richtig,falsch,erkl){
+  const opts=mische([richtig].concat(falsch));
+  return {typ:'doppel',kind:'choice',q,options:opts,a:opts.indexOf(richtig),
+    tip:'⏱️ Uhr: neue Zeit länger → mal, kürzer → geteilt. 📏 Maßband: kleinere Einheit → mal, größere → geteilt.',steps:erkl};
+}
+const DPAARE=[['km/s','km/h',[0.5,1,2,3,7.9,0.3]],['km/h','km/s',[3600,7200,1800,36000]],['km/min','km/h',[1,1.5,2,3,0.5,4]],
+  ['km/h','km/min',[60,90,120,30,150,240]],['m/s','m/min',[2,5,1.5,0.5,10,4]],['m/min','m/s',[120,60,300,90,30,600]],
+  ['m/s','km/min',[10,20,25,5,50]],['km/min','m/s',[0.6,1.2,3,1.8]],['cm/s','m/min',[5,10,50,2]],['m/min','cm/s',[60,30,6,120]],
+  ['km/s','m/s',[0.3,1,7.9,0.05]],['m/s','km/s',[300,1000,340,8000]],['km/min','m/min',[0.5,1.2,2]],['m/min','km/h',[100,250,500]]];
+/* Zufallsgeneratoren */
+const GEN={
+  laenge(){const p=pick([['km','m',[0.5,1.2,2.5,3,0.75,4.8,12,0.05,0.3]],['m','km',[2500,800,1200,50,3400,15000,450]],
+    ['m','cm',[1.5,0.8,2.35,0.07,3]],['cm','m',[250,45,120,8,305]],['cm','mm',[4.5,12,0.8,23]],['mm','cm',[35,120,8,250]],
+    ['mm','m',[1500,250,40,3]],['km','cm',[0.5,2,1.2]],['dm','m',[15,4,120]],['m','dm',[2.5,0.3,7]],['m','mm',[0.5,1.25,2]]]);
+    return makeLen(pick(p[2]),p[0],p[1]);},
+  zeit(){if(Math.random()<0.25)return makeHM(R(1,4),pick([6,12,15,18,24,30,36,42,45,48,54]));
+    const p=pick([['h','min',[2,0.5,1.5,0.25,0.75,3,1.2,2.5,0.1]],['min','h',[30,90,45,15,120,150,12,6]],['min','s',[2,0.5,5,1.5,10]],
+    ['s','min',[120,30,90,300,45]],['h','s',[1,0.5,2,0.25]],['s','h',[7200,1800,3600,900]]]);
+    return makeTime(pick(p[2]),p[0],p[1]);},
+  tempo(){const p=pick(['a','a','a','a','b','b','b','b','c','e','f']);
+    if(p==='a')return makeSpeed(rund(pick([5,10,15,20,25,30,2.5,12.5,7.5,40,3,4])*3.6),'km/h','m/s');
+    if(p==='b')return makeSpeed(pick([5,10,20,25,30,2,1.5,8,15,12]),'m/s','km/h');
+    if(p==='c')return makeSpeed(pick([3,6,9,12,18,24,30,36,60]),'km/h','m/min');
+    if(p==='e')return makeSpeed(pick([2,1.5,5,0.5,10,3]),'m/s','m/min');
+    return makeSpeed(pick([50,250,8,120,35]),'cm/s','m/s');},
+  vergleich(){const b=pick([10,15,20,25,30,12,8,5]); let a;
+    if(Math.random()<0.25)a=rund(b*3.6); else {do{a=pick([30,40,50,60,72,80,100,120,20])}while(gleich(a,b*3.6))}
+    return makeCompare(a,b);},
+  wahr(){return makeWF();},
+  text(){return makeText();},
+  doppel(){for(let k=0;k<30;k++){const p=pick(DPAARE),t=makeDoppel(pick(p[2]),p[0],p[1]);
+    if(t.a>=0.01&&Math.abs(t.a*1000-Math.round(t.a*1000))<1e-6)return t;}return makeDoppel(2,'m/s','m/min');}
+};
+function zufallsAufgabe(f){
+  if(f==='alles'){f=pick(['laenge','zeit','tempo','tempo','tempo','doppel','doppel','vergleich','wahr','text'])}
+  return GEN[f]();
+}
+
+/* ---------- Aufgaben-Karte ---------- */
+function aufgabe(host,task,mode,cb){
+  host.innerHTML='';
+  const c=document.createElement('div');c.className='task';
+  let tries=0,sol=false,fertig=false;
+  let html=`<div class="tq">${task.q}</div>`;
+  if(task.kind==='num') html+=`<div class="trow"><input class="tin" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="?" aria-label="Antwort"><span class="tunit">${task.unit}</span><button class="btn go">Prüfen</button></div>`;
+  else html+=`<div class="opts">${task.options.map((o,i)=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  html+=`<div class="fb" aria-live="polite"></div>`;
+  if(mode==='ueben') html+=`<div class="tools"><button class="btn ghost tip">💡 Tipp</button><button class="btn ghost sol">👀 Lösungsweg</button></div><div class="tipbox" hidden></div>`;
+  html+=`<div class="steps" hidden></div>`;
+  c.innerHTML=html;host.appendChild(c);
+  const fb=c.querySelector('.fb'),st=c.querySelector('.steps');
+  const zeigeWeg=()=>{st.hidden=false;st.innerHTML='<b>So geht\'s:</b><ol>'+task.steps.map(s=>`<li>${s}</li>`).join('')+'</ol>'};
+  const loesText=()=>task.kind==='num'?`${fmt(task.a)} ${task.unit}`:task.options[task.a];
+  function ende(ok){fertig=true;c.querySelectorAll('.go,.tin,.opt').forEach(b=>b.disabled=true);
+    if(ok)c.classList.add('erledigt');
+    cb&&cb({ok,erst:ok&&tries===1&&!sol,sol});}
+  function richtig(){fb.className='fb ok';fb.innerHTML=pick(LOB)+(task.kind==='num'?` &nbsp;${fmt(task.a)} ${task.unit}`:'');
+    if(mode!=='blitz')konfetti(14);ende(true);}
+  function falsch(wert){
+    if(mode==='test'){fb.className='fb bad';fb.innerHTML=`Leider nicht. Richtig: <b>${loesText()}</b>`;zeigeWeg();ende(false);return}
+    fb.className='fb bad';let h=pick(NOPE);
+    if(task.kind==='num'&&isFinite(wert)){
+      if(gleich(wert,task.a*10)||gleich(wert,task.a/10)||gleich(wert,task.a*100)||gleich(wert,task.a/100))h='Die Ziffern stimmen – aber das Komma sitzt falsch! 🔍';
+      else if(task.typ==='tempo'&&(gleich(wert,task.a*3.6*3.6)||gleich(wert,task.a/3.6/3.6)))h='Mal statt geteilt erwischt? Check: Die m/s-Zahl ist immer kleiner als die km/h-Zahl. 🤔';
+      else if(wert>task.a)h+=' – deine Zahl ist zu groß.';else h+=' – deine Zahl ist zu klein.';
+      if(task.typ==='doppel')h+=' Check die Pfeile: ⏱️ neue Zeit länger → mal, kürzer → geteilt.';
+    }
+    fb.innerHTML=h;
+  }
+  if(task.kind==='num'){
+    const inp=c.querySelector('.tin'),go=c.querySelector('.go');
+    const pruef=()=>{if(fertig)return;const w=parse(inp.value);
+      if(!isFinite(w)){fb.className='fb bad';fb.textContent='Gib eine Zahl ein (Komma geht auch).';return}
+      tries++; if(gleich(w,task.a))richtig(); else falsch(w);};
+    go.addEventListener('click',pruef);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')pruef()});
+  }else{
+    c.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+      if(fertig)return;tries++;const i=+b.dataset.i;
+      if(i===task.a){b.classList.add('richtig');richtig();if(mode!=='blitz')zeigeWeg();}
+      else{b.classList.add('falsch');
+        if(mode==='test'){c.querySelectorAll('.opt')[task.a].classList.add('richtig')}
+        if(mode==='blitz'){c.querySelectorAll('.opt')[task.a].classList.add('richtig');ende(false);return}
+        b.disabled=true;falsch();}
+    }));
+  }
+  if(mode==='ueben'){
+    c.querySelector('.tip').addEventListener('click',()=>{const t=c.querySelector('.tipbox');t.hidden=false;t.innerHTML='💡 '+task.tip});
+    c.querySelector('.sol').addEventListener('click',()=>{sol=true;zeigeWeg()});
+  }
+  return c;
+}
+/* Blitz: Zahlaufgaben als Auswahl */
+function alsAuswahl(t){
+  if(t.kind==='choice')return t;
+  const richtigT=fmt(t.a)+' '+t.unit, set=new Set([richtigT]), opts=[richtigT];
+  const kand=(t.w||[]).concat([t.a*10,t.a/10,t.a*100,t.a/100,t.a*60]);
+  for(const x of kand){if(opts.length>=4)break;if(!isFinite(x)||x<=0)continue;const s=fmt(x)+' '+t.unit;if(!set.has(s)){set.add(s);opts.push(s)}}
+  const gem=mische(opts);
+  return Object.assign({},t,{kind:'choice',options:gem,a:gem.indexOf(richtigT)});
+}
+
+/* ---------- Zustand ---------- */
+const MINI={
+  laenge:[()=>makeLen(2.5,'km','m'),()=>makeLen(340,'cm','m'),()=>makeLen(0.8,'m','cm'),()=>makeLen(45,'mm','cm')],
+  zeit:[()=>makeTime(2,'h','min'),()=>makeTime(0.25,'h','min'),()=>makeTime(3,'min','s'),()=>makeTime(90,'min','h')],
+  tempo:[()=>makeSpeed(36,'km/h','m/s'),()=>makeSpeed(25,'m/s','km/h'),()=>makeSpeed(108,'km/h','m/s'),()=>makeCompare(80,20)],
+  doppel:[
+    ()=>makeBruchWahl('🛰️ Eine Rakete fliegt 3 km/s. Du willst km/h. Was steht auf dem ⏱️ Uhr-Pfeil?',
+      '· 3600',[': 3600','· 60','· 3,6'],
+      ['Von pro s nach pro h: Eine Stunde ist 3600-mal so lang wie eine Sekunde – da schafft man 3600-mal so viel. Also mal 3600.',pfeilKette(3,'km/s','km/h')]),
+    ()=>makeBruchWahl('🏍️ Das Motorrad fährt 25 m/s. Du willst km/min. Welche zwei Pfeile brauchst du?',
+      '⏱️ · 60 &nbsp;und&nbsp; 📏 : 1000',['⏱️ : 60 &nbsp;und&nbsp; 📏 : 1000','⏱️ · 60 &nbsp;und&nbsp; 📏 · 1000','⏱️ · 3600 &nbsp;und&nbsp; 📏 : 1000'],
+      ['⏱️ pro s → pro min: Minute ist länger → mal 60. 📏 m → km: größere Einheit → geteilt durch 1000.',pfeilKette(25,'m/s','km/min')]),
+    ()=>makeDoppel(4,'km/min','km/h','🚁 Die Drohne der Zentrale fliegt 4 km pro Minute.'),
+    ()=>makeDoppel(0.5,'km/s','km/h','🚀 Eine Rakete steigt mit 0,5 km/s.'),
+    ()=>makeDoppel(120,'km/h','km/min','🚗 Das Fluchtauto fährt 120 km/h.'),
+    ()=>makeDoppel(25,'m/s','km/min','🏍️ Das Motorrad fährt 25 m/s.')]
+};
+let S={mini:{laenge:[0,0,0,0],zeit:[0,0,0,0],tempo:[0,0,0,0],doppel:[0,0,0,0,0,0]},training:{richtig:0,erst:0,versuche:0},blitz:{best:0,runden:0},exit:{best:0,versuche:0}};
+const STATIONEN=[
+  {id:'laenge',nm:'Operation Treppe',em:'📏'},
+  {id:'zeit',nm:'Die Zeitbombe',em:'💣'},
+  {id:'tempo',nm:'Codename 3,6',em:'🔐'},
+  {id:'doppel',nm:'Die Doppelagenten',em:'🕵️'},
+  {id:'training',nm:'Agententraining',em:'🎯'},
+  {id:'blitz',nm:'Der Zünder',em:'🧨'},
+  {id:'exit',nm:'Die Extraktion',em:'🚁'}];
+function stName(s,i){return `${i+1} ${s.nm}`}
+function istFertig(id){
+  if(MINI[id])return S.mini[id].every(Boolean);
+  if(id==='training')return S.training.richtig>=10;
+  if(id==='blitz')return S.blitz.best>=8;
+  if(id==='exit')return S.exit.best>=8;
+}
+function fortschritt(id){
+  if(MINI[id])return `${S.mini[id].filter(Boolean).length} von ${MINI[id].length} Einsatzzielen`;
+  if(id==='training')return `${Math.min(S.training.richtig,10)} von 10 richtig`;
+  if(id==='blitz')return S.blitz.best?`Rekord: ${S.blitz.best} Treffer (Ziel 8)`:'noch nicht gezündet (Ziel 8)';
+  if(id==='exit')return S.exit.versuche?`bestes: ${S.exit.best} von 10`:'noch offen';
+}
+function punkte(){
+  let p=0;for(const k in S.mini)p+=S.mini[k].filter(Boolean).length;
+  p+=Math.min(20,S.training.erst);p+=S.blitz.best>=8?5:0;p+=S.exit.best;return p;
+}
+const MAXP=53;
+const VORAUSSETZUNG=['laenge','zeit','tempo','doppel','training','blitz'];
+function auftraegeErfuellt(){return VORAUSSETZUNG.filter(istFertig).length}
+function lehrerVorschau(){try{if(/[?&]vorschau=1/.test(location.search))return true;return window.parent!==window&&window.parent.lehrerFreiAktiv===true}catch(e){return false}}
+function extraktionFrei(){return auftraegeErfuellt()===VORAUSSETZUNG.length||S.exit.versuche>0||lehrerVorschau()}
+let warFrei=null;
+let bereit=false; setTimeout(()=>{bereit=true},1500);
+function geaendert(){renderNav();pruefeFreigabe();if(bereit&&window.AppBridge&&AppBridge.changed){try{AppBridge.changed()}catch(e){}}}
+
+/* ---------- Navigation ---------- */
+let aktiv='laenge';
+function renderNav(){
+  const n=$('#nav');n.innerHTML='';
+  STATIONEN.forEach((s,i)=>{const b=document.createElement('button');b.className='tile'+(s.id===aktiv?' aktiv':'');
+    if(s.id==='exit'){
+      const fr=extraktionFrei();b.className+=fr?' finale':' gesperrt';
+      b.innerHTML=`<span class="code">FINALE</span><span class="nm">${s.nm}</span><span class="pr">${fr?fortschritt(s.id):'🔒 '+auftraegeErfuellt()+' von '+VORAUSSETZUNG.length+' Aufträgen erfüllt'}</span><span class="em">${fr?s.em:'🔒'}</span>`+(istFertig(s.id)?'<span class="haken">ERFÜLLT</span>':'');
+    }else
+    b.innerHTML=`<span class="code">AUFTRAG 0${i+1}</span><span class="nm">${s.nm}</span><span class="pr">${fortschritt(s.id)}</span><span class="em">${s.em}</span>`+(istFertig(s.id)?'<span class="haken">ERFÜLLT</span>':'');
+    b.addEventListener('click',()=>zeige(s.id));n.appendChild(b);});
+  $('#punkte').textContent=`${punkte()} / ${MAXP} ⭐`;
+}
+function zeige(id){
+  aktiv=id;document.querySelectorAll('section.st').forEach(s=>s.classList.toggle('on',s.id==='st-'+id));
+  renderNav(); if(id==='tempo')starteBahn(); else stoppeBahn();
+  if(id==='training'&&!$('#trainHost').children.length)neueTrainingsAufgabe();
+  if(id==='blitz'&&!blitzLaeuft)blitzStart();
+  if(id==='exit'&&!exitLaeuft)exitStart();
+  const top=$('#nav').getBoundingClientRect().bottom+window.scrollY-10; if(window.scrollY>top)window.scrollTo({top,behavior:'smooth'});
+}
+
+/* ---------- Mini-Aufträge ---------- */
+function renderMini(id){
+  const host=$('#mini-'+id);host.innerHTML='';
+  MINI[id].forEach((f,i)=>{
+    const box=document.createElement('div');host.appendChild(box);
+    const t=f();
+    if(S.mini[id][i]){box.innerHTML=t.kind==='num'?`<div class="task erledigt"><div class="tq" style="margin:0">✓ ${t.q.replace('= ?','= <b>'+fmt(t.a)+'</b>')}</div></div>`
+      :`<div class="task erledigt"><div class="tq" style="margin:0">✓ ${t.q}<br><b>${t.options[t.a]}</b></div></div>`;return}
+    aufgabe(box,t,'ueben',r=>{if(r.ok){S.mini[id][i]=1;geaendert();if(istFertig(id)){konfetti(40)}}});
+  });
+}
+
+/* ---------- Station 1: Treppe ---------- */
+const TFARB=['#2A3542','#323F4E','#3A495A','#435466','#4C5F73'];
+let tStart=2.5,tPos=0;
+function renderTreppe(){
+  const tr=$('#treppe');tr.innerHTML='';
+  LORD.forEach((u,i)=>{const b=document.createElement('button');b.className='stufe'+(i===tPos?' an':'');
+    b.style.height=(100-i*17)+'%';b.style.background=TFARB[i];
+    const wert=tStart*Math.pow(10,[0,3,4,5,6][i]);
+    b.innerHTML=`<span class="u">${u}</span><span class="z">${fmt(wert)}</span>`;
+    b.setAttribute('aria-label',`${fmt(wert)} ${u}`);
+    b.addEventListener('click',()=>{tPos=i;renderTreppe()});tr.appendChild(b);});
+  const w=tStart*Math.pow(10,[0,3,4,5,6][tPos]);
+  $('#treppeSatz').innerHTML=`${fmt(tStart)} km = <span style="color:var(--rot)">${fmt(w)} ${LORD[tPos]}</span>`;
+}
+document.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',()=>{tStart=+b.dataset.start;tPos=0;
+  document.querySelectorAll('[data-start]').forEach(x=>x.classList.toggle('an',x===b));renderTreppe()}));
+
+/* ---------- Station 2: Uhr ---------- */
+function renderUhr(){
+  const h=+$('#zeitRegler').value, ganz=Math.floor(h+1e-9), min=Math.round((h-ganz)*60);
+  $('#zeitWerte').innerHTML=`<span>Kommazahl:</span><b>${fmt(h)} h</b><span>Uhr-Schreibweise:</span><b>${ganz} h ${min} min</b><span>in Minuten:</span><b>${fmt(h*60)} min</b><span>in Sekunden:</span><b>${fmt(h*3600)} s</b>`;
+  const frac=h-ganz, cx=70,cy=70,r=60; let svg=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0D131B" stroke="#E5383B" stroke-width="4"/>`;
+  if(frac>0.001){const ang=frac*2*Math.PI, x=cx+r*Math.sin(ang), y=cy-r*Math.cos(ang);
+    svg+=`<path d="M${cx},${cy} L${cx},${cy-r} A${r},${r} 0 ${frac>0.5?1:0} 1 ${x},${y} Z" fill="#B1161B"/>`;}
+  for(let i=0;i<12;i++){const a=i/12*2*Math.PI;svg+=`<line x1="${cx+52*Math.sin(a)}" y1="${cy-52*Math.cos(a)}" x2="${cx+60*Math.sin(a)}" y2="${cy-60*Math.cos(a)}" stroke="#E8EDF3" stroke-width="${i%3?2:4}"/>`}
+  svg+=`<text x="${cx}" y="${cy+8}" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF" font-family="Menlo,Consolas,monospace">+${min} min</text>`;
+  svg+=`<text x="${cx}" y="${cy+28}" text-anchor="middle" font-size="13" fill="#9DAABA">${ganz} volle h</text>`;
+  $('#uhr').innerHTML=svg;
+}
+$('#zeitRegler').addEventListener('input',renderUhr);
+
+/* ---------- Station 3: Bruch-Trick + Bahn ---------- */
+let bV=72,bSchritt=1;
+function renderBruch(){
+  const ms=rund(bV/3.6);
+  const S6=[`${fmt(bV)} km/h`,
+    `= ${fmt(bV)} · <span class="fr"><span>1 km</span><span>1 h</span></span> &nbsp;<span class="sub">(km/h ist ein Bruch!)</span>`,
+    `= ${fmt(bV)} · <span class="fr"><span>1000 m</span><span>3600 s</span></span> &nbsp;<span class="sub">(1 km = 1000 m, 1 h = 3600 s einsetzen)</span>`,
+    `= <span class="fr"><span>${fmt(bV*1000)} m</span><span>3600 s</span></span>`,
+    `= <b style="color:var(--rot);font-size:26px">${fmt(ms)} m/s</b> 🔓 geknackt`,
+    `Kurzweg: ${fmt(bV)} km/h = ${fmt(bV)} · <span class="fr"><span>1000</span><span>3600</span></span> m/s = <span class="fr"><span>${fmt(bV)}</span><span>3,6</span></span> m/s = ${fmt(ms)} m/s`];
+  $('#bruch').innerHTML=S6.map((s,i)=>`<div class="schritt${i<bSchritt?' zeig':''}">${s}</div>`).join('');
+  $('#bruchWeiter').disabled=bSchritt>=S6.length;
+}
+$('#bruchWeiter').addEventListener('click',()=>{bSchritt++;renderBruch()});
+$('#bruchReset').addEventListener('click',()=>{bSchritt=1;renderBruch()});
+document.querySelectorAll('#bruchWahl .chip').forEach(b=>b.addEventListener('click',()=>{
+  bV=b.dataset.v==='zufall'?rund(pick([5,10,15,20,25,30,35,2.5,12.5,40])*3.6):+b.dataset.v;bSchritt=1;
+  document.querySelectorAll('#bruchWahl .chip').forEach(x=>x.classList.toggle('an',x===b));renderBruch()}));
+
+const TEMPI=[
+  {em:'🐌',chip:'Schnecke',wer:'Die Schnecke',pr:'sie',v:0.05},
+  {em:'🚶',chip:'Fußgänger',wer:'Der Fußgänger',pr:'er',v:5},
+  {em:'🚲',chip:'Fahrrad',wer:'Das Fahrrad',pr:'es',v:18},
+  {em:'🏃',chip:'Usain Bolt',wer:'Usain Bolt',pr:'er',v:37.6},
+  {em:'🚗',chip:'Auto in der Stadt',wer:'Das Auto',pr:'es',v:50},
+  {em:'🐆',chip:'Gepard',wer:'Der Gepard',pr:'er',v:108},
+  {em:'🚙',chip:'Auto auf der Autobahn',wer:'Das Auto',pr:'es',v:130},
+  {em:'🏎️',chip:'Rennwagen',wer:'Der Rennwagen',pr:'er',v:200},
+  {em:'🚄',chip:'ICE',wer:'Der ICE',pr:'er',v:300}];
+const REGLER=[{bis:8,o:TEMPI[1]},{bis:25,o:TEMPI[2]},{bis:90,o:TEMPI[4]},{bis:170,o:TEMPI[6]},{bis:250,o:TEMPI[7]},{bis:1e9,o:TEMPI[8]}];
+let flitzer=TEMPI[4];
+TEMPI.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=`${t.em} ${t.chip}`;
+  b.addEventListener('click',()=>{$('#tempoRegler').value=Math.min(300,t.v);bahnV=t.v;flitzer=t;$('#flitzer').textContent=t.em;
+    document.querySelectorAll('#tempoChips .chip').forEach(x=>x.classList.toggle('an',x===b));renderTempo()});
+  $('#tempoChips').appendChild(b)});
+let bahnV=50,bahnPos=0,bahnLetzt=null,bahnId=null;
+function renderTempo(){
+  const v=bahnV, ms=v/3.6, wer=flitzer.wer, pr=flitzer.pr;
+  $('#tKmh').textContent=fmt(v,2);$('#tMs').textContent=fmt(ms,ms<1?3:1);$('#tMmin').textContent=fmt(ms*60,ms<1?1:0);
+  if(v<=0){$('#tSatz').innerHTML=`${wer} steht still. 😴`;return}
+  const t=100/ms, zus=t>=120?` (das sind ${fmt(t/60,0)} min)`:'';
+  $('#tSatz').innerHTML=`${wer} schafft in <b>1 Sekunde</b> ${fmt(ms,ms<1?3:1)} m. Für die 100 m braucht ${pr} ${fmt(t,1)} s${zus}.`;
+}
+$('#tempoRegler').addEventListener('input',e=>{bahnV=+e.target.value;document.querySelectorAll('#tempoChips .chip').forEach(x=>x.classList.remove('an'));
+  flitzer=REGLER.find(r=>bahnV<r.bis).o;$('#flitzer').textContent=flitzer.em;renderTempo()});
+function bahnTick(t){
+  if(bahnLetzt!=null){const dt=Math.min(0.1,(t-bahnLetzt)/1000);bahnPos=(bahnPos+bahnV/3.6*dt)%100}
+  bahnLetzt=t;const f=$('#flitzer');f.style.left=`calc(${bahnPos}% - 22px)`;bahnId=requestAnimationFrame(bahnTick);
+}
+function starteBahn(){if(bahnId==null){bahnLetzt=null;bahnId=requestAnimationFrame(bahnTick)}}
+function stoppeBahn(){if(bahnId!=null){cancelAnimationFrame(bahnId);bahnId=null}}
+
+
+/* ---------- Station 4: Doppelagenten ---------- */
+function rechBlock(v,u1,u2){
+  const sch=pfeilSchritte(v,u1,u2);
+  return pfeilKette(v,u1,u2)+'<ul class="warum">'+sch.map(st=>`<li>${st.art==='uhr'?'⏱️ Uhr-Pfeil':'📏 Maßband-Pfeil'}: ${st.warum}</li>`).join('')+'</ul>';
+}
+$('#dopBsp1').innerHTML=rechBlock(3,'km/s','km/h');
+$('#dopBsp2').innerHTML=rechBlock(25,'m/s','km/min');
+const DEINH=['km/h','km/min','km/s','m/s','m/min','cm/s'];let decVon='km/s',decNach='km/h';
+function decChips(){
+  for(const [id,get,set] of [['#decVon',()=>decVon,v=>decVon=v],['#decNach',()=>decNach,v=>decNach=v]]){
+    const h=$(id);h.innerHTML='';DEINH.forEach(u=>{const b=document.createElement('button');b.className='chip'+(u===get()?' an':'');b.textContent=u;
+      b.addEventListener('click',()=>{set(u);decChips();$('#decOut').innerHTML=''});h.appendChild(b)});
+  }
+  $('#decEinh').textContent=decVon;
+}
+function decRechne(){
+  const v=parse($('#decWert').value),o=$('#decOut');
+  if(!isFinite(v)){o.innerHTML='<p>Gib erst eine Zahl ein.</p>';return}
+  if(decVon===decNach){o.innerHTML='<p>Gleiche Einheit – keine Tarnung, nichts zu tun. 😎</p>';return}
+  o.innerHTML='<div class="kettebox">'+rechBlock(v,decVon,decNach)+'</div>';
+}
+$('#decGo').addEventListener('click',decRechne);
+$('#decWert').addEventListener('keydown',e=>{if(e.key==='Enter')decRechne()});
+decChips();
+
+/* ---------- Station 4: Training ---------- */
+let filter='alles';
+document.querySelectorAll('#filter .chip').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;
+  document.querySelectorAll('#filter .chip').forEach(x=>x.classList.toggle('an',x===b));neueTrainingsAufgabe()}));
+function trainStat(){$('#trainStat').innerHTML=`<span>✅ richtig: ${S.training.richtig}</span><span>🎯 im 1. Versuch: ${S.training.erst}</span><span>${S.training.richtig>=10?'✔ Training abgeschlossen':'Noch '+(10-S.training.richtig)+' bis zur Freigabe'}</span>`}
+let trainGezaehlt=false;
+function neueTrainingsAufgabe(){
+  trainGezaehlt=false;
+  aufgabe($('#trainHost'),zufallsAufgabe(filter),'ueben',r=>{
+    if(trainGezaehlt)return;trainGezaehlt=true;S.training.versuche++;
+    if(r.ok&&!r.sol){S.training.richtig++;if(r.erst)S.training.erst++;if(S.training.richtig===10)konfetti(50,'TRAINING BESTANDEN')}
+    trainStat();geaendert();
+  });
+  trainStat();
+}
+$('#trainNext').addEventListener('click',neueTrainingsAufgabe);
+
+/* ---------- Station 5: Blitz ---------- */
+let blitzLaeuft=false,blitzTimer=null;
+function blitzStart(){
+  blitzLaeuft=false;clearInterval(blitzTimer);
+  $('#blitzHost').innerHTML=`<p class="gross" style="font-size:22px">${S.blitz.best?`Dein Rekord: <b>${S.blitz.best}</b> Treffer ${S.blitz.best>=8?'✔':''}`:'Bereit? Die Lunte ist kurz.'}</p>
+    <div class="row" style="justify-content:center"><button class="btn farbe" style="font-size:22px;padding:12px 30px" id="blitzGo">🧨 Lunte anzünden</button></div>`;
+  $('#blitzGo').addEventListener('click',blitzSpiel);
+}
+function blitzSpiel(){
+  blitzLaeuft=true;let rest=60,treffer=0,combo=0,fehler=0;const ende=Date.now()+60000;
+  const host=$('#blitzHost');
+  host.innerHTML=`<div class="blitzkopf"><span>🎯 <span id="bT">0</span></span><span class="combo" id="bC"></span><span>⏱️ <span id="bZ">60</span> s</span></div>
+    <div class="zeitleiste lunt"><div id="bL"></div></div><div id="bQ"></div>`;
+  function frage(){
+    const f=pick(['laenge','zeit','tempo','tempo','doppel','doppel','vergleich','wahr']);
+    const t=alsAuswahl(GEN[f]());
+    aufgabe($('#bQ'),t,'blitz',r=>{
+      const card=$('#blitzCard');card.classList.remove('flash-ok','flash-bad');void card.offsetWidth;
+      if(r.ok){combo++;treffer+=combo>=3?2:1;card.classList.add('flash-ok')}else{combo=0;fehler++;card.classList.add('flash-bad')}
+      $('#bT').textContent=treffer;$('#bC').textContent=combo>=3?`🔥 Combo x${combo} (doppelt!)`:(combo?`${'⭐'.repeat(combo)}`:'');
+      setTimeout(()=>{if(blitzLaeuft)frage()},r.ok?350:900);
+    });
+  }
+  frage();
+  blitzTimer=setInterval(()=>{rest=Math.max(0,(ende-Date.now())/1000);$('#bZ').textContent=Math.ceil(rest);$('#bL').style.width=(rest/60*100)+'%';
+    if(rest<=0){clearInterval(blitzTimer);blitzLaeuft=false;blitzEnde(treffer,fehler)}},200);
+}
+function blitzEnde(t,f){
+  const neu=t>S.blitz.best;const vorher=S.blitz.best>=8;S.blitz.runden++;if(neu)S.blitz.best=t;geaendert();
+  const spruch=t>=20?'Legendär. Die Zentrale will dich als Ausbilder:in. 🕶️':t>=12?'Bombe entschärft – mit Stil.':t>=8?'Bombe entschärft. Auftrag erfüllt.':t>=4?'💥 Bumm. Knapp! Nochmal?':'💥 Bumm. Das war erst die Probe – nochmal!';
+  $('#blitzHost').innerHTML=`<div class="ergebnis">${t} 🎯</div><p class="gross" style="font-size:20px">${spruch}${neu?'<br>🆕 Neuer Rekord!':''}</p>
+    <p class="sub" style="text-align:center">Fehler: ${f}${(!vorher&&S.blitz.best>=8)?' · +5 Punkte für die Station!':''}</p>
+    <div class="row" style="justify-content:center"><button class="btn farbe" id="blitzNochmal">🧨 Neue Lunte</button></div>`;
+  if(t>=8)konfetti(60,'ENTSCHÄRFT');
+  $('#blitzNochmal').addEventListener('click',blitzSpiel);
+}
+
+/* ---------- Station 6: Exit ---------- */
+let exitLaeuft=false;
+function exitGesperrt(){
+  const liste=STATIONEN.filter(s=>VORAUSSETZUNG.includes(s.id)).map((s,i)=>`<li style="margin:4px 0">${istFertig(s.id)?'<span style="color:var(--ok)">✔</span>':'<span style="color:var(--rot)">✖</span>'} Auftrag 0${i+1}: ${s.nm} <span class="sub">– ${fortschritt(s.id)}</span></li>`).join('');
+  $('#exitHost').innerHTML=`<div class="zugang"><div class="zv">ZUGANG VERWEIGERT</div>
+    <p>Der Hubschrauber startet erst, wenn die Zentrale alle sechs Aufträge als erfüllt meldet.</p>
+    <ul style="list-style:none;padding:0;margin:10px 0;text-align:left;display:inline-block">${liste}</ul>
+    <p class="sub">Status: ${auftraegeErfuellt()} von ${VORAUSSETZUNG.length} erfüllt.</p></div>`;
+}
+function exitStart(){
+  if(!extraktionFrei()){exitLaeuft=false;exitGesperrt();return}
+  exitLaeuft=false;
+  $('#exitHost').innerHTML=szeneHTML()+`<p class="gross" style="font-size:20px">${S.exit.versuche?`Dein bestes Ergebnis: <b>${S.exit.best} von 10</b> ${S.exit.best>=8?'✔ erfolgreich':''}`:'Du stehst auf dem Dach. Der Hubschrauber wartet auf dein Signal.'}</p>
+    <div class="row" style="justify-content:center"><button class="btn farbe" style="font-size:20px;padding:12px 28px" id="exitGo">🚁 Hubschrauber rufen</button></div>`;
+  $('#exitGo').addEventListener('click',exitLauf);
+}
+function szeneHTML(){
+  let sprossen='';for(let k=1;k<8;k++)sprossen+=`<line x1="4" x2="24" y1="${k*17.75}" y2="${k*17.75}"/>`;
+  return `<div class="szene" id="szene">
+    <div class="kegel k1"></div><div class="kegel k2"></div>
+    <div class="skyline"></div><div class="dach"><span>H</span></div>
+    <div class="crew weg" id="crew"><div class="heli">🚁</div>
+      <svg class="leiter" viewBox="0 0 28 142" width="28" height="142" aria-hidden="true"><g stroke="#C9A66B" stroke-width="2.5"><line x1="4" x2="4" y1="0" y2="142"/><line x1="24" x2="24" y1="0" y2="142"/>${sprossen}<line x1="4" x2="24" y1="141" y2="141"/></g></svg></div>
+    <div class="agent" id="agent" style="top:164px">🕴️</div>
+    <div class="hoehe" id="hoehe"></div>
+    <div class="funktext" id="funk">📡 Funkstille …</div>
+    <div class="ansage" id="ansage"></div>
+  </div>`;
+}
+function exitLauf(){
+  exitLaeuft=true;
+  const plan=mische([GEN.laenge(),GEN.laenge(),GEN.zeit(),makeWF(),makeSpeed(rund(pick([10,15,20,25,30])*3.6),'km/h','m/s'),
+    makeSpeed(pick([5,10,20,25,15]),'m/s','km/h'),GEN.doppel(),GEN.doppel(),
+    GEN.vergleich(),makeText()]);
+  let i=0,ok=0,stufe=0;const host=$('#exitHost');
+  host.innerHTML=szeneHTML()+`<div id="eKopf"></div><div id="eQ"></div><div class="row" id="eW" hidden><button class="btn" id="eWeiter">Weiter ▶</button></div>`;
+  const crew=$('#crew'),agent=$('#agent'),funk=$('#funk'),ansage=$('#ansage'),szene=$('#szene');
+  const setzeAgent=()=>{agent.style.top=(200-36-stufe*17.75)+'px';$('#hoehe').textContent=`Sprosse ${stufe} / 8`};
+  setzeAgent();
+  const warte=ms=>new Promise(r=>setTimeout(r,ms));
+  (async()=>{
+    funk.textContent='📡 Zentrale: Hubschrauber im Anflug …';
+    await warte(150);crew.classList.remove('weg');
+    await warte(1700);crew.classList.add('leiter-unten');funk.textContent='📡 Leiter ist unten! Jede richtige Antwort = eine Sprosse.';
+    await warte(1200);
+    for(const z of ['3','2','1','LOS!']){ansage.textContent=z;ansage.classList.remove('puff');void ansage.offsetWidth;ansage.classList.add('puff');await warte(650)}
+    ansage.textContent='';funk.textContent='📡 Klettern! 8 Sprossen bis zum Hubschrauber.';
+    naechste();
+  })();
+  function naechste(){
+    $('#eKopf').innerHTML=`<div class="blitzkopf"><span>Aufgabe ${i+1} von 10</span><span>✅ ${ok}</span></div>`;
+    $('#eW').hidden=true;
+    aufgabe($('#eQ'),plan[i],'test',r=>{
+      if(r.ok){ok++;if(stufe<8){stufe++;setzeAgent()}
+        funk.textContent=stufe>=8?'📡 Du bist an Bord! Weiter für den Rekord.':pick(['📡 Gut so, weiter!','📡 Nicht nach unten schauen …','📡 Die Zentrale jubelt leise.','📡 Noch '+(8-stufe)+' Sprossen.']);
+        if(stufe>=8)agent.classList.add('anbord');}
+      else{szene.classList.remove('alarm');void szene.offsetWidth;szene.classList.add('alarm');funk.textContent='📡 🚨 Scheinwerfer! Ruhig bleiben …';}
+      $('#eW').hidden=false;$('#eWeiter').textContent=i<9?'Weiter ▶':'Abflug 🚁';
+      $('#eWeiter').onclick=()=>{i++;if(i<10)naechste();else fertig()};
+    });
+  }
+  async function fertig(){
+    exitLaeuft=false;S.exit.versuche++;const neu=ok>S.exit.best;if(neu)S.exit.best=ok;
+    $('#eQ').innerHTML='';$('#eW').hidden=true;$('#eKopf').innerHTML='';
+    const geschafft=ok>=8;
+    if(geschafft){funk.textContent='📡 Alle an Bord. Abflug!';crew.classList.add('abflug');agent.classList.add('abflug');}
+    else{funk.textContent='📡 Zu riskant – der Hubschrauber muss ohne dich los!';crew.classList.add('abflug');agent.textContent='😱';}
+    await warte(2200);
+    geaendert();
+    const rang=ok===10?'Doppelnull-Agent:in 🥇':ok===9?'Spezialagent:in':'Agent:in im Außendienst';
+    const datum=new Date().toLocaleDateString('de-DE');
+    host.insertAdjacentHTML('beforeend',geschafft?`<div class="ausweis"><div class="aw-kopf">ZENTRALE // AGENTENAUSWEIS</div>
+        <div class="aw-body"><div class="aw-foto">🕶️</div><div><div class="aw-titel">LIZENZ ZUM UMRECHNEN</div>
+        <div>Rang: <b>${rang}</b></div><div>Einsatz: Mission: Umrechenbar</div><div>Ergebnis: <b>${ok} / 10</b></div><div>Ausgestellt: ${datum}</div></div></div>
+        <div class="aw-stempel">GEPRÜFT</div></div>`
+      :`<div class="ergebnis">${ok} / 10</div><p class="gross" style="font-size:20px">Extraktion abgebrochen. Ab ins Agententraining – der nächste Hubschrauber kommt bestimmt.</p>`);
+    host.insertAdjacentHTML('beforeend',`${neu&&S.exit.versuche>1?'<p class="gross" style="font-size:18px">🆕 Neues Bestergebnis</p>':''}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn farbe" id="exitNochmal">🚁 Neuer Einsatz</button>${geschafft?'':'<button class="btn ghost" id="zumTraining">🎯 Zum Agententraining</button>'}</div>`);
+    if(geschafft)konfetti(80,'MISSION ERFÜLLT');
+    $('#exitNochmal').addEventListener('click',exitLauf);
+    const zt=$('#zumTraining');if(zt)zt.addEventListener('click',()=>zeige('training'));
+  }
+}
+
+
+/* Akte verbrennen: unregelmäßige Brandkante (3 Kreise), Glut, Funken, Rauch */
+function verbrenne(box){
+  const akte=box.querySelector('.akte');
+  if(!akte||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){box.classList.add('weg');setTimeout(()=>box.remove(),600);return}
+  const w=akte.offsetWidth,h=akte.offsetHeight;
+  const glut=document.createElement('div');glut.className='glut';akte.appendChild(glut);
+  const herde=[{x:w*0.92,y:h+8,f:1},{x:w*0.7,y:h+12,f:0.9},{x:w*0.5,y:h+30,f:0.78},{x:w+10,y:h*0.75,f:0.92},{x:w+25,y:h*0.5,f:0.8}];
+  const maxR=Math.hypot(w,h)*1.05, dauer=2600, t0=performance.now();
+  let funken=0;
+  function frame(now){
+    const p=Math.min(1,(now-t0)/dauer), e=p<0.15?p*p/0.3:p-0.075; // langsam anfangen, dann gleichmäßig
+    const R=Math.max(0,e/0.925)*maxR;
+    const kreise=herde.map((hd,i)=>{const r=R*hd.f+Math.sin(now/90+i*2)*6+Math.sin(now/37+i)*2;return {x:hd.x+Math.sin(now/130+i)*3,y:hd.y,r:Math.max(0,r)}});
+    const maske=kreise.map(k=>`radial-gradient(circle at ${k.x}px ${k.y}px, transparent ${k.r}px, #000 ${k.r+3}px)`).join(',');
+    akte.style.webkitMaskImage=maske;akte.style.maskImage=maske;
+    glut.style.background=kreise.map(k=>`radial-gradient(circle at ${k.x}px ${k.y}px, rgba(0,0,0,0) ${k.r}px, #FFF3B0 ${k.r+2}px, #FF9F1C ${k.r+5}px, #D9480F ${k.r+9}px, #2B1608 ${k.r+15}px, rgba(60,30,10,.55) ${k.r+26}px, rgba(120,70,20,.18) ${k.r+60}px, rgba(0,0,0,0) ${k.r+90}px)`).join(',');
+    // Funken und Rauch an der Brandkante
+    if(R>4&&p<0.97){
+      const ra=akte.getBoundingClientRect();
+      for(let n=0;n<3;n++){
+        const k=kreise[Math.floor(Math.random()*kreise.length)], ang=Math.PI+Math.random()*Math.PI/2+(Math.random()-.5)*.6;
+        const lx=k.x+k.r*Math.cos(ang), ly=k.y+k.r*Math.sin(ang);
+        if(lx<0||ly<0||lx>w||ly>h)continue;
+        const sx=ra.left+lx*ra.width/w, sy=ra.top+ly*ra.height/h;
+        const f=document.createElement('span');
+        if(funken++%4===0){f.className='rauch';f.style.setProperty('--dx',(Math.random()*60-30)+'px')}
+        else{f.className='funke2';f.style.setProperty('--dx',(Math.random()*80-40)+'px');f.style.setProperty('--dy',(-40-Math.random()*90)+'px')}
+        f.style.left=sx+'px';f.style.top=sy+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1600);
+      }
+    }
+    if(p<1)requestAnimationFrame(frame);
+    else{box.classList.add('weg');setTimeout(()=>box.remove(),650)}
+  }
+  akte.classList.add('brennt');
+  requestAnimationFrame(frame);
+}
+/* ---------- Briefing ---------- */
+(function(){
+  const box=$('#briefing');if(!box)return;
+  const text="Guten Tag, Agent:in. Die Einheiten sind außer Kontrolle: km/h tarnen sich als m/s, Stunden geben sich als Minuten aus. Ihr Auftrag, sollten Sie ihn annehmen: alles zurückverwandeln. Ohne Fehler. Ohne Spuren.";
+  const el=$('#briefText');let i=0,fertig=false;
+  const tick=setInterval(()=>{i+=2;el.innerHTML=text.slice(0,i)+'<span class="cursor"></span>';if(i>=text.length){clearInterval(tick);fertig=true}},28);
+  let weg=false;
+  $('#annehmen').addEventListener('click',()=>{
+    if(weg)return;weg=true;clearInterval(tick);el.textContent=text;$('#annehmen').disabled=true;
+    let n=3;const sd=$('#selbst');sd.textContent=`Diese Nachricht zerstört sich selbst in ${n} …`;
+    const t=setInterval(()=>{n--;if(n>0){sd.textContent=`Diese Nachricht zerstört sich selbst in ${n} …`}else{clearInterval(t);sd.textContent='🔥';verbrenne(box)}},700);
+  });
+})();
+
+/* ---------- Start ---------- */
+function allesRendern(){renderMini('laenge');renderMini('zeit');renderMini('tempo');renderMini('doppel');renderNav();trainStat()}
+function pruefeFreigabe(){const fr=extraktionFrei();
+  if(warFrei===false&&fr){konfetti(60,'ZUGANG FREIGEGEBEN');if(aktiv==='exit'&&!exitLaeuft)exitStart();}
+  warFrei=fr;}
+renderTreppe();renderUhr();renderBruch();renderTempo();allesRendern();zeige('laenge');warFrei=extraktionFrei();
+
+/* ---------- App-Anbindung ---------- */
+function getState(){
+  const namen=STATIONEN.map(stName), details={};
+  STATIONEN.forEach((s,i)=>{details[namen[i]]=fortschritt(s.id)});
+  const nI=id=>namen[STATIONEN.findIndex(s=>s.id===id)];
+  details[nI('training')]=`${S.training.richtig} richtig (${S.training.erst} im 1. Versuch), ${S.training.versuche} bearbeitet`;
+  details[nI('blitz')]=`Rekord ${S.blitz.best} Treffer, ${S.blitz.runden} Runden`;
+  details[nI('exit')]=`bestes Ergebnis ${S.exit.best} von 10, ${S.exit.versuche} Versuche`;
+  return {punkte:punkte(),punkteMax:MAXP,stationen:namen,erledigt:STATIONEN.filter(s=>istFertig(s.id)).map(s=>stName(s,STATIONEN.indexOf(s))),details,daten:JSON.parse(JSON.stringify(S))};
+}
+function setState(s){
+  try{
+    const d=s&&s.daten;if(d){
+      if(d.mini)for(const k of ['laenge','zeit','tempo','doppel'])if(Array.isArray(d.mini[k])){const n=MINI[k].length;S.mini[k]=d.mini[k].slice(0,n).map(x=>x?1:0).concat(Array(n).fill(0)).slice(0,n);}
+      if(d.training)S.training=Object.assign({richtig:0,erst:0,versuche:0},d.training);
+      if(d.blitz)S.blitz=Object.assign({best:0,runden:0},d.blitz);
+      if(d.exit)S.exit=Object.assign({best:0,versuche:0},d.exit);
+    }
+  }catch(e){}
+  bereit=true;allesRendern();warFrei=extraktionFrei();
+  if(aktiv==='blitz'&&!blitzLaeuft)blitzStart();
+  if(aktiv==='exit'&&!exitLaeuft)exitStart();
+}
+if(window.AppBridge&&AppBridge.register){try{AppBridge.register({getState,setState})}catch(e){}}
+})();
+</script>
+</body>
+</html>
