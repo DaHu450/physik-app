@@ -13,9 +13,11 @@
       "klassen": [
         "41"
       ],
-      "freigegeben": false,
+      "freigegeben": true,
       "farbe": "#14181F",
-      "icon": "tacho"
+      "icon": "tacho",
+      "gesperrt": true,
+      "gesperrtText": "Streng geheim: Diese Mission wird bald freigeschaltet."
     },
     {
       "id": "bad-einstein",
