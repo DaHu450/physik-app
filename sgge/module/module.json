@@ -15,9 +15,7 @@
       ],
       "freigegeben": true,
       "farbe": "#14181F",
-      "icon": "tacho",
-      "gesperrt": true,
-      "gesperrtText": "Streng geheim: Diese Mission wird bald freigeschaltet."
+      "icon": "tacho"
     },
     {
       "id": "bad-einstein",
