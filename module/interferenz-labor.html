@@ -101,6 +101,20 @@ table.ord th{color:var(--muted);font-weight:500}
 .meter{height:22px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);overflow:hidden;margin-top:10px}
 .meter i{display:block;height:100%;background:var(--green);width:0}
 .next{margin-top:16px;display:flex;justify-content:flex-end}
+.iqb{border:2px solid var(--navy);border-radius:12px;padding:14px 16px;margin-top:16px;background:var(--panel)}
+.iqb .kopf{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
+.iqb h4{font-family:var(--f-display);font-weight:800;font-size:18px;color:var(--head,var(--navy));margin:0 0 8px}
+.iqb .fzs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding-top:8px}
+@media (max-width:560px){.iqb .fzs{grid-template-columns:minmax(0,1fr)}}
+.iqb .fz .was{font-weight:700;margin:0 0 4px}
+.iqb .leg{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.frac .frac{font-size:15px}
+.iqb .fz .gl{font-family:var(--f-mono);font-size:19px;white-space:nowrap}
+.iqb .fz .gl small{font-size:14px;color:var(--muted);display:block;margin-top:2px}
+.iqb .leg{font-size:14.5px;color:var(--muted);line-height:1.45}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 1px}
+.frac>span:last-child{padding-top:1px}
 </style>
 <style id="farben-b">
 /* Farbschema B (Nov 2026): kräftiges Blau für Überschriften, stärkere Kontraste, Merke goldgelb */
@@ -539,7 +553,12 @@ function buildS2() {
   const kwU = () => { const v = +$('#kw_a').value, s = Math.sin(rad(v)), ta = Math.tan(rad(v)), f = (ta / s - 1) * 100; $('#kw_aO').textContent = fmt(v) + '°'; $('#kw_r').innerHTML = `sin α = ${fmt(s, 4)} · tan α = ${fmt(ta, 4)}<br>Unterschied: <b>${fmt(f, 2)} %</b> ${f < 1 ? '→ Näherung erlaubt' : '→ Näherung zu ungenau'}`; };
   kw.querySelector('input').addEventListener('input', kwU); kwU();
   mc(t, { id: 'f_grenze', q: 'Bis zu welchem Winkel liegt der Unterschied zwischen sin α und tan α unter 1 %?', opts: ['bis etwa 1°', 'bis etwa 8°', 'bis etwa 30°'], correct: 1, ok: 'Faustregel: Unter etwa 5° bis 8° darfst du sin α ≈ tan α setzen. Beim Doppelspalt mit Licht sind es meist unter 1°, beim Gitter oft 10° bis 40°.' });
-  merk(t, '<b>Doppelspalt und Gitter (IQB):</b><br><span class="formel"><i>sin α<sub>k</sub> = k · λ / g</i> &nbsp;und&nbsp; <i>tan α<sub>k</sub> = d<sub>k</sub> / a</i></span><br><b>Nur für kleine Winkel:</b> <span class="formel">d<sub>k</sub> ≈ k · λ · a / g</span>');
+  const iq = el('div', 'iqb'); iq.innerHTML = `<p class="kopf">So steht es in der IQB-Formelsammlung · Wellenoptik · Interferenz</p><h4>Doppelspalt</h4>`
+    + `<div class="fzs"><div class="fz"><p class="was">Für Maxima gilt:</p><div class="gl"><span class="frac"><span>k · λ</span><span>g</span></span> = sin α<sub>k</sub><small>k = 0, 1, 2, …</small></div></div>`
+    + `<div class="fz"><p class="was">Für Minima gilt:</p><div class="gl"><span class="frac"><span>(2k − 1) · <span class="frac"><span>λ</span><span>2</span></span></span><span>g</span></span> = sin α<sub>k</sub><small>k = 1, 2, 3, …</small></div></div></div>`
+    + `<div class="leg">λ: Wellenlänge · g: Spaltmittenabstand · α<sub>k</sub>: Winkel, unter dem das Maximum bzw. Minimum k-ter Ordnung erscheint<br>Beim Gitter gilt für die Hauptmaxima dieselbe Formel wie für die Maxima am Doppelspalt.</div>`;
+  const ic = el('canvas'); ic.id = 'c2iqb'; ic.setAttribute('height', 230); ic.style.marginTop = '6px'; iq.appendChild(ic); t.appendChild(iq);
+  merk(t, '<b>Nicht in der Formelsammlung, das leitest du selbst her (Schritt 2 und 5):</b><br><span class="formel"><i>tan α<sub>k</sub> = d<sub>k</sub> / a</i></span><br><b>Nur für kleine Winkel:</b> <span class="formel">d<sub>k</sub> ≈ k · λ · a / g</span>');
   h3(t, '3 · Wellenlänge messen');
   txt(t, 'Jetzt wie im echten Versuch: Die Wellenlänge des Lasers ist unbekannt. Stell die Messmarke auf ein Maximum, lies d<sub>k</sub> ab und rechne λ aus. Tipp: Ein Maximum hoher Ordnung liefert ein genaueres Ergebnis.');
   const lb = el('div', 'task'); t.appendChild(lb); LASERS.forEach((_, i) => need('laser' + i, 2, i > 0));
@@ -605,7 +624,40 @@ function drawSmall(id) {
   x.font = '15px ' + cv('--f-mono'); x.fillStyle = cv('--bad'); x.font = '17px ' + cv('--f-mono'); x.fillText('Δs', (x0 + fx) / 2 + 4, (y2 + fy) / 2 + 26);
   x.fillStyle = cv('--muted'); x.fillText('zum Schirm →', w - 130, 22);
 }
-function drawSteps() { drawBig('c2s1', false); drawBig('c2s2', true); drawSmall('c2s3'); }
+function drawIQB(id) { // Skizze zum Formelkasten: Doppelspalt, g, α_k, Gangunterschied, Schirm
+  const c = $('#' + id); if (!c || !c.clientWidth) return; const [x, w, h] = fit(c), ink = cv('--ink'), mu = cv('--muted'), red = cv('--bad');
+  const x0 = Math.max(70, w * .16), my = h / 2 + 6, G = 64, y1 = my - G / 2, y2 = my + G / 2, xs = w - 40, a = rad(24), dx = Math.cos(a), dy = -Math.sin(a);
+  x.font = '14px ' + cv('--f-mono'); x.lineCap = 'round';
+  // einfallendes Licht
+  x.strokeStyle = mu; x.fillStyle = mu; x.lineWidth = 1.5;
+  for (const yy of [my - 54, my + 54]) { x.beginPath(); x.moveTo(8, yy); x.lineTo(x0 - 30, yy); x.stroke(); x.beginPath(); x.moveTo(x0 - 26, yy); x.lineTo(x0 - 36, yy - 5); x.lineTo(x0 - 36, yy + 5); x.closePath(); x.fill(); }
+  x.fillText('Licht', 8, my - 64);
+  // Blende mit zwei Spalten
+  x.fillStyle = ink; x.fillRect(x0 - 3, 8, 6, y1 - 5 - 8); x.fillRect(x0 - 3, y1 + 5, 6, G - 10); x.fillRect(x0 - 3, y2 + 5, 6, h - 8 - y2 - 5);
+  // Schirm
+  x.fillRect(xs - 2, 8, 4, h - 16); x.fillStyle = mu; x.fillText('Schirm', xs - 60, h - 4);
+  // Mittelachse
+  x.strokeStyle = mu; x.lineWidth = 1; x.setLineDash([6, 5]); x.beginPath(); x.moveTo(x0, my); x.lineTo(xs, my); x.stroke(); x.setLineDash([]);
+  // zwei (nahezu parallele) Strahlen unter α_k
+  const L = Math.min((xs - x0 - 10) / dx, (my - 14) / Math.sin(a) + 40);
+  x.strokeStyle = ink; x.lineWidth = 2;
+  for (const yy of [y1, y2]) { x.beginPath(); x.moveTo(x0, yy); x.lineTo(x0 + L * dx, yy + L * dy); x.stroke(); }
+  // Lot vom oberen Spalt auf den unteren Strahl und Gangunterschied
+  const ds = G * Math.sin(a), fx = x0 + ds * dx, fy = y2 + ds * dy;
+  x.strokeStyle = mu; x.lineWidth = 1.2; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(x0, y1); x.lineTo(fx, fy); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = red; x.lineWidth = 4; x.beginPath(); x.moveTo(x0, y2); x.lineTo(fx, fy); x.stroke();
+  x.fillStyle = red; x.fillText('Δs', (x0 + fx) / 2 + 6, (y2 + fy) / 2 + 20);
+  // g bemaßen
+  arrow2(x, x0 - 18, y1, x0 - 18, y2, ink); x.fillStyle = ink; x.font = '17px ' + cv('--f-mono'); x.fillText('g', x0 - 42, my + 6); x.font = '14px ' + cv('--f-mono');
+  // Winkel α_k zur Achse (Strahl aus der Spaltmitte)
+  x.strokeStyle = ink; x.lineWidth = 1.2; x.setLineDash([2, 4]); x.beginPath(); x.moveTo(x0, my); x.lineTo(x0 + 0.6 * L * dx, my + 0.6 * L * dy); x.stroke(); x.setLineDash([]);
+  const R = Math.min(130, (xs - x0) * .45); x.beginPath(); x.arc(x0, my, R, -a, 0); x.stroke(); x.fillStyle = ink; sub(x, 'α', 'k', x0 + R + 6, my - 8, 17);
+  // Maxima auf dem Schirm
+  x.fillStyle = cv('--orange'); [-2, -1, 0, 1, 2].forEach(k => { const yy = my - k * 34; if (yy > 12 && yy < h - 20) { x.beginPath(); x.arc(xs, yy, k ? 4.5 : 5.5, 0, 7); x.fill(); } });
+  x.fillStyle = mu; x.font = '12px ' + cv('--f-mono'); x.fillText('k = 0', xs - 50, my - 6); x.fillText('k = 1', xs - 50, my - 40); x.fillText('k = 2', xs - 50, my - 74);
+  if (w >= 520) x.fillText('Winkel stark übertrieben', x0 + 14, h - 4);
+}
+function drawSteps() { drawBig('c2s1', false); drawBig('c2s2', true); drawSmall('c2s3'); drawIQB('c2iqb'); }
 
 /* ===================== 3 Gitter ===================== */
 const NS = [2, 3, 4, 5, 8, 12, 20, 50];
