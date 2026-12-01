@@ -77,7 +77,8 @@
       ],
       "freigegeben": true,
       "farbe": "#6A3DC4",
-      "icon": "tacho"
+      "icon": "tacho",
+      "lehreransicht": true
     }
   ]
 }

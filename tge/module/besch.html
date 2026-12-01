@@ -1,4 +1,13 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Lernpfad Beschleunigte Bewegung</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.lehrerbanner{background:color-mix(in srgb,var(--gold) 14%,var(--surface));border:2px solid var(--gold);border-radius:14px;padding:12px 16px;margin:12px 0 4px;font-size:.95rem}
+.lehrerbox{margin-top:18px;border:2px dashed var(--golddeep);border-radius:14px;padding:12px 16px;background:color-mix(in srgb,var(--gold) 10%,var(--surface))}
+.lehrerbox .lt{display:block;color:var(--golddeep);margin-bottom:4px}
+.lehrerbox ul,.lehrerbox ol{margin:6px 0;padding-left:22px}
+.lehrerbox .lnav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#lgate{position:fixed;inset:0;z-index:9999;background:rgba(15,30,55,.92);display:flex;align-items:center;justify-content:center}
+#lgate form{background:var(--surface);color:var(--ink);border-radius:16px;padding:26px;width:min(92vw,340px);text-align:center;display:flex;flex-direction:column;gap:10px}
+#lgate h2{margin:0}#lgate p{margin:0}#lgErr{color:var(--bad);min-height:20px}
+#lgate input{font-size:22px;text-align:center;letter-spacing:6px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+</style></head><body><title>Lernpfad Beschleunigte Bewegung</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
@@ -276,7 +285,7 @@ table.mini th{background:var(--bg)}
 <script>
 "use strict";
 const $=(s,r=document)=>r.querySelector(s);
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const shuffle=a=>{a=a.slice();if(window.__LEHRER)return a;for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- Farben für Canvas ---------- */
@@ -632,12 +641,12 @@ const fmtQ=v=>v===0?'0 (neutral)':(v>0?'+':'−')+Math.abs(v)+' e';
 const KEY='beschlpfad-v1';
 let prog={levels:{},name:'',teacher:false,data:null};
 try{const raw=localStorage.getItem(KEY);if(raw)prog=Object.assign(prog,JSON.parse(raw));}catch(e){}
-var appLive=false;function appChanged(){if(window.AppBridge&&appLive)AppBridge.changed();}
-function save(){appChanged();try{localStorage.setItem(KEY,JSON.stringify(prog));}catch(e){}}
+var LEHRER=false;var appLive=false;function appChanged(){if(window.AppBridge&&appLive)AppBridge.changed();}
+function save(){if(LEHRER)return;appChanged();try{localStorage.setItem(KEY,JSON.stringify(prog));}catch(e){}}
 function totals(){let c=0,t=0,xp=0;ORDER.forEach(id=>{t+=LEVELS[id].total;const p=prog.levels[id];if(p){c+=p.best;xp+=p.xp;}});return{c,t,xp,pct:t?c/t:0};}
 const isDone=id=>!!(prog.levels[id]&&prog.levels[id].done);
 const allDone=()=>ORDER.every(isDone);
-const unlocked=id=>prog.teacher||PRE[id].every(isDone);
+const unlocked=id=>LEHRER||PRE[id].every(isDone);
 
 /* ---------- Icons ---------- */
 const IC={
@@ -682,19 +691,20 @@ function renderPath(){
     else{h+='<div class="fork" aria-hidden="true"><svg viewBox="0 0 200 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"><path d="M100 0v10M100 10C100 30 50 20 50 40M100 10C100 30 150 20 150 40"/></svg></div><div class="branches">';
       u.branches.forEach(b=>{h+=`<div class="branch"><h3>${b.name}</h3><span class="seats">${b.seats||''}</span><div class="nodes">`;b.levels.forEach(id=>{h+=stopHtml(id,0);});h+='</div></div>';});h+='</div>';k=0;}
     h+='</section>';});
-  const ok=allDone()&&T.pct>=.9;const show=ok||prog.teacher;
+  const ok=allDone()&&T.pct>=.9;const show=ok||LEHRER;
   h+=`<section class="castle ${show?'':'locked'}">${CASTLE}<h2>Das Schloss</h2>`;
   h+=`<p>${ok?'Geschafft! Trag deinen Namen ein und lade deine Zusammenfassung herunter.':allDone()?'Alle Level geschafft, aber dir fehlen noch Prozente. Wiederhole Level, bis du mindestens 90 % erreichst.':'Schaffe alle Level mit insgesamt mindestens 90 % richtigen Antworten. Dann öffnet sich das Schloss.'}</p>`;
   h+=`<div class="meter" role="img" aria-label="${Math.round(T.pct*100)} % von mindestens 90 %"><i style="width:${Math.round(T.pct*100)}%"></i><b></b></div><div class="hint">${Math.round(T.pct*100)} % richtig · Ziel: 90 % · ${ORDER.filter(isDone).length} von ${ORDER.length} Level</div>`;
-  if(show){h+=`${prog.teacher&&!ok?'<div class="note">Vorschau für die Lehrkraft</div>':''}<div class="namefield"><input id="name" type="text" placeholder="Dein Name" autocomplete="name" aria-label="Dein Name"><button class="big blue" id="pdf">Zusammenfassung als PDF</button></div><div class="status" id="pdfstatus" aria-live="polite"></div><div class="summary" id="sumbox"></div>`;}
+  if(show){h+=`${LEHRER?'<div class="note">Lehreransicht: Hier steht die komplette Zusammenfassung, wie sie die Schüler am Ende bekommen.</div>':''}<div class="namefield"><input id="name" type="text" placeholder="Dein Name" autocomplete="name" aria-label="Dein Name"><button class="big blue" id="pdf">Zusammenfassung als PDF</button></div><div class="status" id="pdfstatus" aria-live="polite"></div><div class="summary" id="sumbox"></div>`;}
   h+='</section>';
-  h+=`<div class="footer"><span id="resetzone"><button class="linkbtn" id="reset">Fortschritt löschen</button></span><button class="linkbtn" id="teacher">${prog.teacher?'Lehrkraft-Vorschau beenden':'Lehrkraft-Vorschau: alle Level öffnen'}</button></div>`;
+  h+=LEHRER?`<div class="footer"><button class="linkbtn" id="lehrerEnde">Lehreransicht beenden</button></div>`:`<div class="footer"><span id="resetzone"><button class="linkbtn" id="reset">Fortschritt löschen</button></span></div>`;
+  if(LEHRER)h=`<div class="lehrerbanner"><b>Lehreransicht</b> · Alle Level sind offen. In jedem Level steht unten die Lösung, „Weiter“ geht immer. Nichts wird gespeichert.</div>`+h;
   $('#path').innerHTML=h;
   document.querySelectorAll('.node').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.level;if(unlocked(id))openLesson(id);}));
   if(show){const n=$('#name');n.value=prog.name||'';n.addEventListener('input',()=>{prog.name=n.value;save();});$('#pdf').addEventListener('click',exportPdf);$('#sumbox').innerHTML=summaryHtml();fillSumFigs();}
-  $('#reset').addEventListener('click',()=>{$('#resetzone').innerHTML='Wirklich alles löschen? <button class="linkbtn" id="ryes">Ja, löschen</button> <button class="linkbtn" id="rno">Nein</button>';
+  if(LEHRER){$('#lehrerEnde').onclick=()=>{try{localStorage.removeItem(LKEY);}catch(e){}location.hash='';location.reload();};}
+  else $('#reset').addEventListener('click',()=>{$('#resetzone').innerHTML='Wirklich alles löschen? <button class="linkbtn" id="ryes">Ja, löschen</button> <button class="linkbtn" id="rno">Nein</button>';
     $('#ryes').onclick=()=>{prog={levels:{},name:'',teacher:false,data:null};save();renderPath();};$('#rno').onclick=renderPath;});
-  $('#teacher').addEventListener('click',()=>{prog.teacher=!prog.teacher;save();renderPath();});
 }
 
 /* ---------- Zusammenfassung ---------- */
@@ -799,7 +809,8 @@ $('#l-close').addEventListener('click',closeLesson);
 $('#l-btn').addEventListener('click',()=>{if(!L)return;if(L.phase==='answer'&&L.onCheck)L.onCheck();else if(L.phase==='result')closeLesson();else{L.pos++;renderCard();}});
 function record(idx,val){if(!(idx in L.first)){L.first[idx]=val;L.xp+=val*10;}}
 function addSim(box,spec,o){if(L.sim){L.sim.destroy();L.sim=null;}L.sim=SIMS[spec.type](box,Object.assign({},spec,o||{}));}
-function renderCard(){
+function renderCard(){renderCard0();if(LEHRER&&L&&L.phase!=='result'&&L.pos<L.queue.length)lehrerKarte();}
+function renderCard0(){
   if(L.sim){L.sim.destroy();L.sim=null;}
   (L.extra||[]).forEach(x=>x.destroy());L.extra=[];
   const body=$('#l-body');body.innerHTML='';body.scrollTop=0;updateBar();
@@ -968,8 +979,64 @@ function finishLesson(){
 
 renderPath();
 
+/* ===== Lehreransicht (nur mit #lehrer und Lehrer-Code) ===== */
+const LKEY='physik-lehreransicht';
+function lehrerLoesung(c){
+  const fz=v=>String(v).replace('.',',');const W=c.why?`<p>${c.why}</p>`:'';
+  switch(c.t){
+    case 'mc':return `<p>Richtig: <b>${c.opts[c.a]}</b></p>`+W;
+    case 'tf':return `<p>Die Aussage <b>${c.ok?'stimmt':'stimmt nicht'}</b>.</p>`+W;
+    case 'who':return `<p><b>${c.people[c.a][0]}</b> hat recht.</p>`+W;
+    case 'pick':return `<p>Richtig ist <b>Bild ${String.fromCharCode(65+c.a)}</b>.</p>`+W;
+    case 'sort':return '<ul>'+c.items.map(it=>`<li>${it[0]} → <b>${(it[2]||c.cats)[it[1]]}</b></li>`).join('')+'</ul>'+W;
+    case 'text':return `<p>Gesucht: <b>${c.accept?c.accept[0]:''}</b></p>`+W;
+    case 'num':return `<p>Ergebnis: <b>${fz(c.a)} ${c.unit}</b></p>`+W;
+    case 'scale':return `<p>Richtig: <b>${fmtQ(c.a)}</b></p>`+W;
+    case 'order':return '<ol>'+c.steps.map(x=>`<li>${x}</li>`).join('')+'</ol>'+W;
+    case 'multi':return '<p>Richtig sind:</p><ul>'+c.correct.map(i=>`<li><b>${c.opts[i]}</b></li>`).join('')+'</ul>'+W;
+    case 'drag':return '<ul>'+c.slots.map(x=>`<li>${x[0]} → <b>${x[1]}</b></li>`).join('')+'</ul>'+W;
+    case 'gap':return '<p>'+c.text.replace(/\{\{([^}|]+)[^}]*\}\}/g,'<b>$1</b>')+'</p>';
+    case 'poll':return '<p>Umfrage: Hier gibt es kein Richtig oder Falsch. Die Schüler legen sich auf eine Vermutung fest.</p>';
+    case 'goal':return `<p>Aufgabe an der Simulation. ${c.hint?'Tipp für die Schüler: '+c.hint:''}</p>`+W;
+    case 'data':return '<p>Hier tragen die Gruppen ihre Messwerte ein. In der Lehreransicht werden für die folgenden Karten die Beispielwerte verwendet.</p>';
+    case 'exp':return '<p>Versuch an der Station. Die Schüler haken ab, wenn sie fertig sind.</p>';
+    default:return '';
+  }
+}
+function lehrerKarte(){
+  const idx=L.queue[L.pos],c0=L.lv.cards[idx],c={};Object.keys(c0).forEach(k=>{c[k]=typeof c0[k]==='function'?c0[k]():c0[k];});
+  const inner=$('#l-body .l-inner');if(!inner)return;
+  const html=lehrerLoesung(c);
+  const box=document.createElement('div');box.className='lehrerbox';
+  box.innerHTML=(html?`<b class="lt">Lösung (nur in der Lehreransicht)</b>${html}`:'<b class="lt">Infokarte</b>')+
+    `<div class="lnav">${L.pos>0?'<button type="button" class="ghost" id="lback">← Vorherige Karte</button>':''}<span class="hint">Karte ${L.pos+1} von ${L.queue.length}</span></div>`;
+  inner.append(box);
+  const b=$('#lback');if(b)b.onclick=()=>{L.pos--;renderCard();};
+  L.phase='next';L.done.add(idx);updateBar();
+  setFoot('<strong>Lehreransicht</strong><span>Du kannst jederzeit weiterklicken.</span>','Weiter',true,'ok');
+}
+function lehrerStart(){
+  LEHRER=true;window.__LEHRER=true;prog={levels:{},name:'',teacher:false,data:null};renderPath();
+}
+addEventListener('hashchange',()=>{if(/lehrer/i.test(location.hash)&&!LEHRER)location.reload();});
+(function(){
+  if(!/lehrer/i.test(location.hash))return;
+  if(window.parent!==window)return; /* nie innerhalb der Schüler-App */
+  try{const t=+localStorage.getItem(LKEY);if(t&&Date.now()-t<12*3600*1000){lehrerStart();return;}}catch(e){}
+  const H=8593057088301367;
+  function h(s){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+  const g=document.createElement('div');g.id='lgate';
+  g.innerHTML='<form id="lgForm"><h2>Lehreransicht</h2><p>Bitte den Lehrer-Code eingeben.</p><input id="lgCode" type="password" inputmode="numeric" autocomplete="off"><p id="lgErr"></p><button type="submit" class="big">Öffnen</button><button type="button" class="linkbtn" id="lgNo">Abbrechen</button></form>';
+  document.body.append(g);setTimeout(()=>{try{$('#lgCode').focus();}catch(e){}},50);
+  let fails=0,wait=0;
+  $('#lgNo').onclick=()=>{g.remove();history.replaceState(null,'',location.pathname+location.search);};
+  $('#lgForm').addEventListener('submit',e=>{e.preventDefault();if(Date.now()<wait)return;const v=$('#lgCode').value.trim();
+    if(h('physik-lehrer:'+v)===H){try{localStorage.setItem(LKEY,String(Date.now()));}catch(x){}g.remove();lehrerStart();}
+    else{fails++;$('#lgCode').value='';$('#lgErr').textContent='Falscher Code.';if(fails>=3){wait=Date.now()+Math.min(30000,fails*3000);$('#lgErr').textContent='Falscher Code. Bitte kurz warten.';}}});
+})();
+
 /* ===== Anbindung an die Klassen-App (ohne Namen!) ===== */
-if(window.AppBridge){
+if(window.AppBridge&&!LEHRER){
   setTimeout(()=>{appLive=true;},1500);
   AppBridge.register({
     getState(){
