@@ -217,6 +217,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .seg-l{font-size:.78rem;color:var(--muted);padding:0 6px;font-weight:600}
 .seg button{border:0;background:none;border-radius:9px;padding:6px 10px;font-size:.86rem;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ui);color:#fff}
+.bellin{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}.bellin label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:.92rem}.bellin input{width:4.6em;font:inherit;padding:8px 6px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-align:center}.bellin input.bad{border-color:var(--bad)}
 .sbtn{border:0;border-radius:10px;padding:8px 12px;font-size:.86rem;font-weight:600;background:var(--surface);color:var(--ink)}
 .sbtn[aria-pressed="true"]{background:var(--gold);color:#0f2f4a}
 .tgl{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:600;background:var(--surface);border-radius:10px;padding:6px 10px;cursor:pointer}
@@ -360,24 +361,31 @@ function drawCart(c,x,y,ang,col){c.save();c.translate(x,y);c.rotate(ang);c.fillS
   c.fillStyle=P.ink;c.beginPath();c.arc(-27,-5,5,0,7);c.arc(-7,-5,5,0,7);c.fill();c.fillStyle=P.golddeep;c.fillRect(-4,-34,3,16);c.restore();}
 
 /* ---------- Simulation: Galileis Glockenrinne ---------- */
-function rampSim(host,o){o=o||{};const H=320,A=0.4,LEN=100;const st=makeStage(host,{h:H,interactive:!o.lock,hint:o.still?'':(o.lock?'Drück „Start“ und hör genau hin.':'Zieh die violetten Glocken an die richtige Stelle. Dann „Start“ und hinhören.')});
+function rampSim(host,o){o=o||{};const H=320,A=0.4,LEN=100;const st=makeStage(host,{h:H,interactive:!o.lock,hint:o.still?'':(o.lock?'Drück „Start“ und hör genau hin.':o.inputs?'Werte eintragen (oder die Glocken ziehen). Dann „Start“ und hinhören.':'Zieh die violetten Glocken an die richtige Stelle. Dann „Start“ und hinhören.')});
   const R={x0:70,y0:70,x1:590,y1:205,len:LEN,floor:250};
   let bells=(o.bells||[20,40,60,80]).slice();let t=o.still?(o.t0||0):-1,run=false,rung=[];const dt=clock();let drag=-1;
   const tOf=s=>Math.sqrt(2*s/100/A);
   if(!o.still){sbtn(st.ctrl,'▶ Start',()=>{t=0;run=true;rung=bells.map(()=>false);ding(880);});
-    if(!o.lock){sbtn(st.ctrl,'Gleiche Abstände',()=>{bells=[20,40,60,80];t=-1;run=false;});}}
+    if(!o.lock&&!o.inputs){sbtn(st.ctrl,'Gleiche Abstände',()=>{bells=[20,40,60,80];t=-1;run=false;});}}
+  let bin=null;
+  if(o.inputs){bells=[5,20,40,60];const box=document.createElement('div');box.className='bellin';
+    box.innerHTML='<span>Glocken bei:</span>'+[1,2,3,4].map(i=>`<label>${i}.<input inputmode="decimal" aria-label="Glocke ${i} in cm"> cm</label>`).join('');
+    st.wrap.insertBefore(box,st.c);bin=[...box.querySelectorAll('input')];
+    bin.forEach((x,i)=>{if(i===0)x.value='5';x.addEventListener('input',()=>{const v=parseFloat(x.value.replace(',','.'));const ok=isFinite(v)&&v>=1&&v<=LEN;x.classList.toggle('bad',x.value.trim()!==''&&!ok);if(ok){bells[i]=Math.round(v*10)/10;run=false;t=-1;}});});}
+  const vis=i=>!bin||(bin[i].value.trim()!==''&&!bin[i].classList.contains('bad'));
+  const syncIn=()=>{if(bin)bells.forEach((b,i)=>{bin[i].value=String(b).replace('.',',');bin[i].classList.remove('bad');});};
   if(!o.lock&&!o.still){
-    const near=p=>{let best=-1,bd=40;bells.forEach((b,i)=>{const q=rampPt(R,b);const d=Math.hypot(p.x-q.x,p.y-q.y+30);if(d<bd){bd=d;best=i;}});return best;};
+    const near=p=>{let best=-1,bd=40;bells.forEach((b,i)=>{if(!vis(i))return;const q=rampPt(R,b);const d=Math.hypot(p.x-q.x,p.y-q.y+30);if(d<bd){bd=d;best=i;}});return best;};
     const toS=p=>{const dx=R.x1-R.x0,dy=R.y1-R.y0;const f=((p.x-R.x0)*dx+(p.y-R.y0)*dy)/(dx*dx+dy*dy);return clamp(Math.round(f*LEN),2,LEN);};
     st.c.addEventListener('pointerdown',e=>{drag=near(st.pt(e));if(drag>=0){st.c.setPointerCapture(e.pointerId);run=false;t=-1;}});
     st.c.addEventListener('pointermove',e=>{if(drag<0)return;bells[drag]=toS(st.pt(e));});
-    st.c.addEventListener('pointerup',()=>{if(drag>=0){bells.sort((a,b)=>a-b);}drag=-1;});}
+    st.c.addEventListener('pointerup',()=>{if(drag>=0){bells.sort((a,b)=>a-b);syncIn();}drag=-1;});}
   st.loop(()=>{const c=st.ctx;c.clearRect(0,0,W,H);const d=dt();
-    if(run){t+=d;bells.forEach((b,i)=>{if(!rung[i]&&t>=tOf(b)){rung[i]=true;ding(1320);}});if(tOf(LEN)<t){run=false;}}
+    if(run){t+=d;bells.forEach((b,i)=>{if(vis(i)&&!rung[i]&&t>=tOf(b)){rung[i]=true;ding(1320);}});if(tOf(LEN)<t){run=false;}}
     const ang=drawRamp(c,R);
     for(let s=0;s<=LEN;s+=10){const q=rampPt(R,s);c.strokeStyle=P.muted;c.lineWidth=1;c.beginPath();c.moveTo(q.x,q.y+12);c.lineTo(q.x,q.y+18);c.stroke();if(s%20===0)txt(c,s+' cm',q.x+8,q.y+28,{size:11});}
     const tc=t<0?0:Math.min(t,tOf(LEN));const s=Math.min(LEN,50*A*tc*tc);
-    bells.forEach((b,i)=>{const q=rampPt(R,b);const hit=t>=tOf(b)&&t<tOf(b)+.25;c.strokeStyle=P.muted;c.lineWidth=1.5;c.beginPath();c.moveTo(q.x,q.y-58);c.lineTo(q.x,q.y-40);c.stroke();
+    bells.forEach((b,i)=>{if(!vis(i))return;const q=rampPt(R,b);const hit=t>=tOf(b)&&t<tOf(b)+.25;c.strokeStyle=P.muted;c.lineWidth=1.5;c.beginPath();c.moveTo(q.x,q.y-58);c.lineTo(q.x,q.y-40);c.stroke();
       c.fillStyle=hit?P.gold:P.golddeep;c.beginPath();c.moveTo(q.x-9,q.y-26);c.quadraticCurveTo(q.x-9,q.y-42,q.x,q.y-42);c.quadraticCurveTo(q.x+9,q.y-42,q.x+9,q.y-26);c.closePath();c.fill();circ(c,q.x,q.y-24,3,P.golddeep);
       if(hit){c.strokeStyle=P.gold;c.lineWidth=2;c.beginPath();c.arc(q.x,q.y-34,18,-2.6,-.5);c.stroke();}
       if(!o.still||o.labels)txt(c,b+' cm',q.x,q.y-68,{size:12,col:P.golddeep,weight:700});});
@@ -386,11 +394,11 @@ function rampSim(host,o){o=o||{};const H=320,A=0.4,LEN=100;const st=makeStage(ho
     const TX=70,TW=520,TY=292,TM=2.4;c.strokeStyle=P.ink;c.lineWidth=2;c.beginPath();c.moveTo(TX,TY);c.lineTo(TX+TW,TY);c.stroke();
     for(let k=0;k<=TM+1e-9;k+=.5){const x=TX+k/TM*TW;c.beginPath();c.moveTo(x,TY-3);c.lineTo(x,TY+3);c.stroke();txt(c,dec(k,1)+' s',x,TY+14,{size:10});}
     txt(c,'Start',TX,TY-14,{size:10,col:P.pos,weight:700});circ(c,TX,TY,5,P.pos);
-    if(t>=0||o.still){bells.forEach(b=>{const tb=tOf(b);if(o.still||t>=tb){const x=TX+tb/TM*TW;circ(c,x,TY,6,P.gold);}});}
+    if(t>=0||o.still){bells.forEach((b,i)=>{if(!vis(i))return;const tb=tOf(b);if(o.still||t>=tb){const x=TX+tb/TM*TW;circ(c,x,TY,6,P.gold);}});}
     if(t>=0&&!o.still){const x=TX+Math.min(t,TM)/TM*TW;c.strokeStyle=P.pos;c.lineWidth=2;c.beginPath();c.moveTo(x,TY-10);c.lineTo(x,TY+10);c.stroke();}
     txt(c,'Wann klingt es?',TX+TW,TY-14,{size:11,align:'right'});
   });
-  return{destroy:st.destroy,check(){const ts=[0].concat(bells.map(tOf));const iv=[];for(let k=1;k<ts.length;k++)iv.push(ts[k]-ts[k-1]);const m=iv.reduce((a,b)=>a+b,0)/iv.length;return iv.every(x=>Math.abs(x-m)<=.1*m);}};
+  return{destroy:st.destroy,check(){if(bin&&bin.some(x=>!x.value.trim()||x.classList.contains('bad')))return false;const bs=bells.slice().sort((a,b)=>a-b);const ts=[0].concat(bs.map(tOf));const iv=[];for(let k=1;k<ts.length;k++)iv.push(ts[k]-ts[k-1]);const m=iv.reduce((a,b)=>a+b,0)/iv.length;return iv.every(x=>Math.abs(x-m)<=.1*m);}};
 }
 
 /* ---------- Simulation: euer v-t-Diagramm ---------- */
@@ -599,8 +607,7 @@ b3:{title:'Sicherung',icon:'pen',cards:[
 w1:{title:'Galileis Rätsel gelöst',icon:'bell',cards:[
  {t:'info',title:'Zurück zur Glockenrinne',html:'<p>Jetzt kennt ihr das Weg-Zeit-Gesetz. Damit könnt ihr Galileis Rätsel lösen.</p><p>'+F('sat')+'</p><p>Der Wagen auf der Glockenrinne hat a = 0,40 m/s². Die Glocken sollen im Takt klingen: nach <b>0,5 s, 1,0 s, 1,5 s und 2,0 s</b>.</p>'},
  {t:'num',q:'Wo muss die erste Glocke hängen (t = 0,5 s)? Gib das Ergebnis in cm an.',intro:'<p>Tipp: Erst in m rechnen, dann mal 100.</p>',a:5,unit:'cm',why:'s = ½ · 0,40 m/s² · (0,5 s)² = 0,05 m = 5 cm.'},
- {t:'num',q:'Und die vierte Glocke (t = 2,0 s)?',a:80,unit:'cm',why:'s = ½ · 0,40 · 2,0² = 0,80 m = 80 cm. Die zweite hängt bei 20 cm, die dritte bei 45 cm.'},
- {t:'goal',q:'Stell alle vier Glocken so ein, dass sie im gleichmäßigen Takt klingen. Hör es dir an!',sim:{type:'ramp'},hint:'Die violetten Punkte auf dem Zeitstrahl sollen gleich weit auseinander liegen, auch zum Start-Punkt.',why:'Jetzt klingen die Glocken im Takt. Galilei hat genau so herausgefunden, dass der Weg mit t² wächst.'},
+ {t:'goal',q:'Rechnet aus, wo die Glocken 2, 3 und 4 hängen müssen (t = 1,0 s, 1,5 s und 2,0 s). Tragt eure Werte in cm ein, drückt „Start“ und hört hin: Klingen die Glocken im Takt?',sim:{type:'ramp',inputs:true},hint:'Für jede Glocke s = ½ · 0,40 m/s² · t² rechnen und mal 100 nehmen. Auf dem Zeitstrahl sollen die violetten Punkte gleich weit auseinander liegen, auch zum Start.',why:'Glocken bei 5, 20, 45 und 80 cm: Jetzt klingen sie alle 0,5 s, also im Takt. Galilei hat genau so herausgefunden, dass der Weg mit t² wächst.'},
  {t:'mc',q:'Wie verhalten sich die Abstände der Glocken vom Start?',opts:['1 : 4 : 9 : 16','1 : 2 : 3 : 4','1 : 2 : 4 : 8'],a:0,why:'5 : 20 : 45 : 80 = 1 : 4 : 9 : 16. Das sind die Quadratzahlen, weil s ~ t².'},
  {t:'gap',sum:true,title:'Galileis Glockenrinne',figs:[{type:'ramp',o:{bells:[5,20,45,80],labels:true},cap:'Glocken bei 5, 20, 45 und 80 cm: Sie klingen alle 0,5 s, also im gleichmäßigen Takt.'}],text:'Damit die Glocken im gleichen Takt klingen, müssen ihre Abstände vom Start wie {{1 : 4 : 9 : 16|1 : 2 : 3 : 4|1 : 2 : 4 : 8}} wachsen. Der Grund: Der Weg wächst mit dem {{Quadrat der Zeit|der Zeit|der Wurzel der Zeit}}, s = ½·a·t².'}
 ]},
@@ -748,7 +755,7 @@ async function exportPdf(){
 
   /* Messung */
   label('Versuch',hex('#1F8A8A'),D.ex?'Messwerte (Beispielwerte)':'Unsere Messung');
-  font('normal',11);const intro=doc.splitTextToSize(clean('Wagen auf der schiefen Ebene, Start aus dem Stand. Geschwindigkeit v am Display des Dual Photogates abgelesen, Fahrzeit t mit der Stoppuhr (Mittelwert aus 3 Läufen).'),WD);
+  font('normal',11);const intro=doc.splitTextToSize(clean('Wagen auf der schiefen Ebene, Start aus dem Stand. Geschwindigkeit v am Display des Dual Photogates abgelesen, Fahrzeit t mit der Stoppuhr. t und v sind jeweils Mittelwerte aus 3 Läufen.'),WD);
   doc.text(intro,X,y,{lineHeightFactor:1.5});y+=intro.length*6.2+4;
   {const cols=['Stelle','Weg s in m','Fahrzeit t in s','Geschwindigkeit v in m/s'],cw=[26,42,48,58],rh=9;need(rh*5+14);
    let x=X;doc.setDrawColor(...NAVY);doc.setLineWidth(.35);
@@ -826,23 +833,24 @@ function renderCard0(){
     L.phase='next';setFoot(card.check?'Hak ab, wenn du fertig bist.':'Führe den Versuch an deiner Station durch.','Weiter',false);
     $('#expdone').addEventListener('change',ev=>{$('#l-btn').disabled=!ev.target.checked;if(ev.target.checked){L.done.add(idx);updateBar();}});return;}
   if(card.t==='data'){H('q',card.title);
-    H('txt','<p>Tragt für jede Stelle eure drei Stoppuhr-Zeiten und die Geschwindigkeit vom Display des Photogates ein (Mittelwert eurer drei Läufe). Komma oder Punkt ist egal.</p>');
-    const d0=prog.data&&!prog.data.ex?prog.data.raw:null;
-    let h='<div class="dwrap"><table class="dtab"><tr><th>Stelle</th><th>s in m</th><th>t₁ in s</th><th>t₂ in s</th><th>t₃ in s</th><th>t̄ in s</th><th>v in m/s</th></tr>';
-    S_POS.forEach((s,i)=>{h+=`<tr><td>${i+1}</td><td>${dec(s,2)}</td>`;for(let k=0;k<3;k++)h+=`<td><input inputmode="decimal" data-r="${i}" data-c="${k}" aria-label="Stelle ${i+1}, Zeit ${k+1}" value="${d0?d0[i][k]:''}"></td>`;
-      h+=`<td class="mean" id="m${i}">–</td><td><input inputmode="decimal" data-r="${i}" data-c="3" aria-label="Stelle ${i+1}, Geschwindigkeit" value="${d0?d0[i][3]:''}"></td></tr>`;});
+    H('txt','<p>Tragt für jede Stelle eure <b>Mittelwerte</b> aus dem Arbeitsblatt ein: die mittlere Fahrzeit t̄ und die mittlere Geschwindigkeit v̄ aus euren drei Läufen. Komma oder Punkt ist egal.</p>');
+    const dOld=prog.data&&!prog.data.ex&&prog.data.t?prog.data:null;
+    const d0=dOld?S_POS.map((_,i)=>{const r=dOld.raw&&dOld.raw[i];if(r&&r.length===2)return r;return[isFinite(dOld.t[i])?dec(dOld.t[i],2):'',isFinite(dOld.v[i])?String(dOld.v[i]).replace('.',','):''];}):null;
+    let h='<div class="dwrap"><table class="dtab"><tr><th>Stelle</th><th>s in m</th><th>t̄ in s<br><small>Mittelwert</small></th><th>v̄ in m/s<br><small>Mittelwert</small></th></tr>';
+    S_POS.forEach((s,i)=>{h+=`<tr><td>${i+1}</td><td>${dec(s,2)}</td>`;
+      h+=`<td><input inputmode="decimal" data-r="${i}" data-c="0" aria-label="Stelle ${i+1}, mittlere Zeit" value="${d0?d0[i][0]:''}"></td><td><input inputmode="decimal" data-r="${i}" data-c="1" aria-label="Stelle ${i+1}, mittlere Geschwindigkeit" value="${d0?d0[i][1]:''}"></td></tr>`;});
     h+='</table></div><div class="dmsg" id="dmsg"></div>';H('',h);
     const ex=document.createElement('button');ex.type='button';ex.className='ghost';ex.textContent='Messung ging schief? Beispielwerte verwenden';inner.append(ex);
     const ins=[...inner.querySelectorAll('.dtab input')];const num=s=>parseFloat(String(s).replace(',','.'));
-    const read=()=>{const raw=S_POS.map((_,i)=>[0,1,2,3].map(k=>inner.querySelector(`input[data-r="${i}"][data-c="${k}"]`).value.trim()));
-      const t=raw.map(r=>{const v=r.slice(0,3).map(num).filter(isFinite);return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN;});const v=raw.map(r=>num(r[3]));return{raw,t,v};};
-    const upd=()=>{const r=read();r.t.forEach((t,i)=>{$('#m'+i).textContent=isFinite(t)?dec(t,2):'–';});$('#l-btn').disabled=ins.some(x=>!x.value.trim());};
+    const read=()=>{const raw=S_POS.map((_,i)=>[0,1].map(k=>inner.querySelector(`input[data-r="${i}"][data-c="${k}"]`).value.trim()));
+      const t=raw.map(r=>num(r[0]));const v=raw.map(r=>num(r[1]));return{raw,t,v};};
+    const upd=()=>{$('#l-btn').disabled=ins.some(x=>!x.value.trim());};
     ins.forEach(x=>x.addEventListener('input',upd));upd();
     const accept=(d,msg)=>{prog.data=d;save();SC.clear();L.done.add(idx);updateBar();L.phase='next';ins.forEach(x=>x.disabled=true);ex.disabled=true;setFoot(msg,'Weiter',true,'ok');};
     ex.onclick=()=>accept({t:DEF.t.slice(),v:DEF.v.slice(),ok:true,ex:true},'<strong>Beispielwerte übernommen.</strong><span>Mit diesen Werten geht es weiter. Eure Lehrkraft weiß Bescheid.</span>');
     setFoot('Alle Felder ausfüllen, dann prüfen.','Prüfen',false);
     L.onCheck=()=>{const r=read();ins.forEach(x=>x.classList.remove('bad'));const errs=[];
-      ins.forEach(x=>{const v=num(x.value);const c=+x.dataset.c;if(!isFinite(v)||(c<3&&(v<.2||v>8))||(c===3&&(v<.03||v>4))){x.classList.add('bad');}});
+      ins.forEach(x=>{const v=num(x.value);const c=+x.dataset.c;if(!isFinite(v)||(c===0&&(v<.2||v>8))||(c===1&&(v<.03||v>4))){x.classList.add('bad');}});
       if(inner.querySelector('.dtab input.bad'))errs.push('Ein paar Werte sehen komisch aus (rot markiert). Zeiten liegen meist zwischen 0,5 s und 3 s, Geschwindigkeiten zwischen 0,1 und 2 m/s.');
       for(let i=1;i<4;i++){if(!(r.t[i]>r.t[i-1]))errs.push(`Die mittlere Zeit an Stelle ${i+1} sollte größer sein als an Stelle ${i}. Der Weg ist ja länger.`);if(!(r.v[i]>r.v[i-1]))errs.push(`Die Geschwindigkeit an Stelle ${i+1} sollte größer sein als an Stelle ${i}.`);}
       if(errs.length){$('#dmsg').className='dmsg bad';$('#dmsg').innerHTML=errs.slice(0,3).join('<br>');setFoot('<strong>Bitte prüft eure Werte.</strong><span>Messt die Stelle notfalls noch einmal.</span>','Prüfen',true,'bad');return;}
