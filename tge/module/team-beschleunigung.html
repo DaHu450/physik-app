@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team-Mission: Beschleunigung</title>
+<style>
+  :root{
+    --blau:#0B50C4; --text:#0B1626; --neben:#37465A; --rand:#A7B7CA;
+    --navy:#13305A; --gruen:#22703C; --rot:#B3261E;
+    --gold-l:#E0A800; --gold-f:#FFF6CC; --gold-s:#7A5C00;
+    --hg:#F4F7FB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--hg);font-size:17px;line-height:1.5}
+  header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header h1{font-size:19px;margin:0;flex:1;min-width:180px}
+  .pill{background:rgba(255,255,255,.15);border-radius:20px;padding:6px 12px;font-weight:600;font-size:15px;white-space:nowrap}
+  main{max-width:820px;margin:0 auto;padding:16px}
+  h2{color:var(--blau);margin:6px 0 10px;font-size:23px}
+  h3{color:var(--blau);margin:18px 0 8px;font-size:18px}
+  .card{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:16px;margin-bottom:16px}
+  .neben{color:var(--neben)}
+  .merke{background:var(--gold-f);border-left:6px solid var(--gold-l);border-radius:10px;padding:12px 14px;margin:14px 0;color:var(--gold-s)}
+  .merke b.t{display:block;margin-bottom:4px}
+  .rolle-box{border:3px solid var(--navy);border-radius:14px;padding:14px;background:#fff;margin:14px 0}
+  .rolle-box .kopf{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:700;color:var(--navy)}
+  .badge{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+  .geheim{font-size:13px;color:var(--neben);font-weight:600;margin-left:auto}
+  .rolle-box ul{margin:4px 0 0;padding-left:22px}
+  .rolle-box li{margin:4px 0}
+  button{font:inherit;min-height:48px;border-radius:10px;border:2px solid var(--navy);background:var(--navy);color:#fff;padding:10px 18px;font-weight:600;cursor:pointer}
+  button.sek{background:#fff;color:var(--navy)}
+  button:disabled{opacity:.45;cursor:default}
+  .rollen{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+  .rollen button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-height:110px;background:#fff;color:var(--text);border:2px solid var(--rand)}
+  .rollen button .badge{margin-bottom:4px}
+  .rollen button small{color:var(--neben);font-weight:400}
+  .frage{border:2px solid var(--rand);border-radius:12px;padding:14px;margin:12px 0;background:#fff}
+  .frage.ok{border-color:var(--gruen)}
+  .frage p{margin:0 0 10px}
+  .eing{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  input[type=text]{font:inherit;font-size:20px;width:150px;min-height:52px;padding:8px 12px;border:2px solid var(--rand);border-radius:10px;color:var(--text)}
+  input[type=text]:focus{outline:3px solid #9DBBEF;border-color:var(--blau)}
+  .optionen{display:flex;gap:10px;flex-wrap:wrap}
+  .optionen button{background:#fff;color:var(--text);border:2px solid var(--rand)}
+  .optionen button.gew{border-color:var(--navy);background:#E8EEF7}
+  .fb{margin-top:10px;font-weight:600}
+  .fb.r{color:var(--gruen)} .fb.f{color:var(--rot)}
+  .punkte-mini{font-size:14px;color:var(--neben);font-weight:400}
+  .tipp{margin-top:8px}
+  .tipp-text{margin-top:8px;padding:10px 12px;border:2px dashed var(--rand);border-radius:10px;color:var(--neben)}
+  nav.stationen{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+  nav.stationen button{min-width:48px;padding:6px 12px;background:#fff;color:var(--navy);border:2px solid var(--rand)}
+  nav.stationen button.akt{border-color:var(--navy);border-width:3px}
+  nav.stationen button.fertig{background:var(--gruen);border-color:var(--gruen);color:#fff}
+  table.mess{border-collapse:collapse;margin:8px 0}
+  table.mess th, table.mess td{border:2px solid var(--rand);padding:6px 10px;text-align:center}
+  table.mess th{background:#E8EEF7;color:var(--navy)}
+  table.mess input{width:100px;font-size:18px;min-height:46px}
+  .weiter{display:flex;justify-content:flex-end;margin-top:12px}
+  .regel{background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:600}
+  svg text{font-family:-apple-system,"Segoe UI",Arial,sans-serif}
+  .klein{font-size:14px}
+  .lehrer-hinweis{background:#E8EEF7;border:2px solid var(--navy);border-radius:10px;padding:10px 14px;margin-bottom:14px;color:var(--navy);font-weight:600}
+  .rollen-alle{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .rollen-alle .rolle-box{margin:8px 0}
+  .loesung{font-size:19px;font-weight:700;color:var(--gruen)}
+  @media (max-width:520px){ body{font-size:16px} h2{font-size:21px} input[type=text]{width:120px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚀 Team-Mission: Beschleunigung</h1>
+  <span class="pill" id="rollePill">Rolle: –</span>
+  <span class="pill" id="punktePill">0 Punkte</span>
+</header>
+<main id="app"></main>
+
+<script src="../bridge.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------- Rollen ---------- */
+var ROLLEN = {
+  A:{name:"Messteam", txt:"Ihr habt die Messwerte und Beobachtungen."},
+  B:{name:"Technik", txt:"Ihr habt die technischen Daten."},
+  C:{name:"Leitstelle", txt:"Ihr habt Vorgaben, Regeln und Zusatzinfos."}
+};
+
+/* ---------- Stationen ---------- */
+var STATIONEN = [
+ {
+  id:"s1", titel:"Wer zieht am stärksten an?",
+  story:"Ein Sportmagazin will wissen, wer beim Start am stärksten beschleunigt: ein Gepard, ein E-Sportwagen oder eine Weltklasse-Sprinterin. Jeder von euch hat die Daten zu <b>einem</b> Kandidaten.",
+  merke:"<b class='t'>Merke: Beschleunigung</b>Die Beschleunigung a sagt, um wie viel die Geschwindigkeit pro Sekunde zunimmt:<br><b>a = Δv / Δt</b> &nbsp; Einheit: m/s²<br>a = 3 m/s² heißt: jede Sekunde wird man um 3 m/s schneller.",
+  rollen:{
+    A:["<b>Gepard:</b> Kommt aus dem Stand in 2,5 s auf 72 km/h."],
+    B:["<b>E-Sportwagen:</b> Laut Hersteller 0 auf 100 km/h in 2,8 s."],
+    C:["<b>Sprinterin:</b> Ist 1,5 s nach dem Startschuss 9,0 m/s schnell.","Das Magazin will die Beschleunigung in <b>m/s²</b>."]
+  },
+  fragen:[
+    {id:"s1a", weg:"Gepard: 72 km/h = 20 m/s → a = 20 / 2,5 = 8,0 m/s². E-Auto: 100 km/h ≈ 27,8 m/s → a = 27,8 / 2,8 ≈ 9,9 m/s². Sprinterin: a = 9,0 / 1,5 = 6,0 m/s².", typ:"wahl", text:"Wer beschleunigt am stärksten?", opt:["Gepard","E-Sportwagen","Sprinterin"], loes:"E-Sportwagen",
+     fehler:{"Gepard":"Knapp daneben – rechnet nochmal alle drei in m/s² aus und vergleicht.","Sprinterin":"Die Sprinterin ist schnell, aber vergleicht mal alle drei in m/s²."}},
+    {id:"s1b", weg:"a = 27,8 m/s : 2,8 s ≈ 9,9 m/s²", typ:"zahl", text:"Wie groß ist die Beschleunigung des Siegers?", einheit:"m/s²", loes:9.92, tol:0.25,
+     fehler:[{w:35.7,tol:1,m:"Das wären km/h pro Sekunde. Erst km/h in m/s umrechnen (÷ 3,6)!"},{w:8,tol:0.2,m:"Das ist der Gepard – ist der wirklich der Sieger?"},{w:6,tol:0.2,m:"Das ist die Sprinterin – ist sie wirklich die Siegerin?"}]}
+  ],
+  tipp:"km/h in m/s: durch 3,6 teilen. Alle starten aus dem Stand, also ist Δv einfach die Endgeschwindigkeit."
+ },
+ {
+  id:"s2", titel:"Das Rennrad-Protokoll",
+  story:"Eine Radfahrerin startet aus dem Stand. Eine Lichtschranke hat ihre Geschwindigkeit gemessen – aber das Protokoll ist auf euch drei verteilt. Tragt <b>alle</b> Werte in eure Tabelle ein (auch die der anderen!). Dann zeichnet die App das v(t)-Diagramm.",
+  merke:"<b class='t'>Merke: gleichmäßig beschleunigt</b>Liegen die Messpunkte im v(t)-Diagramm auf einer Ursprungsgeraden, ist die Bewegung gleichmäßig beschleunigt. Die Steigung der Geraden ist die Beschleunigung a.",
+  rollen:{
+    A:["t = 1 s → v = 1,2 m/s","t = 4 s → v = 5,6 m/s"],
+    B:["t = 2 s → v = 2,4 m/s","t = 5 s → v = 6,0 m/s"],
+    C:["t = 3 s → v = 3,6 m/s","Notiz im Protokoll: <i>„Bei einer Messung hat der Sensor gewackelt.“</i>","Die Trainerin will wissen, wie schnell die Fahrerin nach 8 s wäre, wenn sie genauso weiter beschleunigt."]
+  },
+  tabelle:{t:[1,2,3,4,5], v:[1.2,2.4,3.6,5.6,6.0]},
+  fragen:[
+    {id:"s2a", weg:"Der Punkt bei t = 4 s (5,6 m/s) liegt über der Geraden; richtig wären 4,8 m/s.", typ:"wahl", text:"Welcher Messwert ist der Ausreißer?", opt:["t = 1 s","t = 2 s","t = 3 s","t = 4 s","t = 5 s"], loes:"t = 4 s", brauchtTabelle:true,
+     fehler:{}},
+    {id:"s2b", weg:"a = Δv / Δt = 1,2 m/s : 1 s = 1,2 m/s² (z. B. auch 6,0 : 5)", typ:"zahl", text:"Wie groß ist die Beschleunigung der Radfahrerin? (Ausreißer weglassen)", einheit:"m/s²", loes:1.2, tol:0.05, brauchtTabelle:true,
+     fehler:[{w:1.4,tol:0.05,m:"Da steckt der Ausreißer drin. Nehmt einen der guten Werte."},{w:1.12,tol:0.05,m:"Habt ihr den Ausreißer mitgerechnet?"}]},
+    {id:"s2c", weg:"v = a · t = 1,2 m/s² · 8 s = 9,6 m/s", typ:"zahl", text:"Wie schnell wäre sie nach 8 s?", einheit:"m/s", loes:9.6, tol:0.15, brauchtTabelle:true,
+     fehler:[{w:11.2,tol:0.15,m:"Da steckt noch der Ausreißer drin."}]}
+  ],
+  tipp:"Schaut, welcher Punkt nicht auf der Geraden liegt. Steigung = Δv / Δt, z. B. zwischen t = 0 s (v = 0) und einem guten Messpunkt."
+ },
+ {
+  id:"s3", titel:"Reicht die Startbahn?",
+  story:"Ein Passagierflugzeug steht am Anfang der Startbahn. Der Tower muss entscheiden, ob es starten darf. Die Infos dafür sind auf euch verteilt.",
+  merke:"<b class='t'>Merke: Strecke bei Beschleunigung aus dem Stand</b>Die Strecke ist – wie bei der gleichförmigen Bewegung – die Fläche unter dem v(t)-Diagramm. Hier ist das ein Dreieck:<br><b>s = ½ · v · t</b> &nbsp; und mit v = a · t: &nbsp; <b>s = ½ · a · t²</b>",
+  diagramm:true,
+  rollen:{
+    A:["Das Flugzeug hebt bei <b>270 km/h</b> ab."],
+    B:["Die Triebwerke beschleunigen das Flugzeug auf der Bahn gleichmäßig mit <b>2,5 m/s²</b>."],
+    C:["Die Startbahn ist <b>1 800 m</b> lang.","Sicherheitsregel: Das Flugzeug muss spätestens nach <b>zwei Dritteln</b> der Bahn abgehoben haben."]
+  },
+  fragen:[
+    {id:"s3a", weg:"270 km/h = 75 m/s → t = v / a = 75 : 2,5 = 30 s", typ:"zahl", text:"Wie lange rollt das Flugzeug bis zum Abheben?", einheit:"s", loes:30, tol:0.5,
+     fehler:[{w:108,tol:1,m:"km/h in m/s umrechnen (÷ 3,6), dann teilen!"}]},
+    {id:"s3b", weg:"s = ½ · a · t² = ½ · 2,5 · 30² = 1125 m (oder ½ · 75 · 30)", typ:"zahl", text:"Wie lang ist die Rollstrecke bis zum Abheben?", einheit:"m", loes:1125, tol:15,
+     fehler:[{w:2250,tol:20,m:"Das ist doppelt so viel – das ½ vergessen? Die Fläche ist ein Dreieck."}]},
+    {id:"s3c", weg:"Zwei Drittel von 1800 m = 1200 m; 1125 m < 1200 m → Start frei.", typ:"wahl", text:"Gibt der Tower den Start frei?", opt:["Ja","Nein"], loes:"Ja",
+     fehler:{"Nein":"Vergleicht die Rollstrecke mit zwei Dritteln von 1 800 m."}}
+  ],
+  tipp:"Erst t = v / a ausrechnen (v in m/s!). Dann s = ½ · a · t² oder s = ½ · v · t. Zwei Drittel von 1 800 m sind 1 200 m."
+ },
+ {
+  id:"s4", titel:"Finale: Die Launch-Achterbahn",
+  story:"Ein Freizeitpark plant eine Achterbahn, die die Fahrgäste per Katapult aus dem Stand abschießt. Ihr seid das Prüfteam. Nur wenn ihr alles richtig prüft, ist die Mission erfüllt.",
+  rollen:{
+    A:["Messung bei der Testfahrt: Der Zug ist nach <b>2,0 s</b> auf <b>100 km/h</b>."],
+    B:["Laut Bauplan ist die Katapult-Strecke <b>26 m</b> lang. Danach beginnt die Steigung."],
+    C:["Vorgabe Gesundheitsamt: Die Beschleunigung darf höchstens <b>1,5 g</b> betragen.","1 g = 9,81 m/s²"]
+  },
+  fragen:[
+    {id:"s4a", weg:"100 km/h ≈ 27,8 m/s → a = 27,8 : 2,0 ≈ 13,9 m/s²", typ:"zahl", text:"Wie groß ist die Beschleunigung beim Katapultstart?", einheit:"m/s²", loes:13.9, tol:0.25,
+     fehler:[{w:50,tol:1,m:"km/h pro Sekunde – erst in m/s umrechnen!"}]},
+    {id:"s4b", weg:"1,5 g = 1,5 · 9,81 ≈ 14,7 m/s²; 13,9 < 14,7 → zulässig.", typ:"wahl", text:"Ist das für die Fahrgäste zulässig?", opt:["Ja","Nein"], loes:"Ja",
+     fehler:{"Nein":"Rechnet 1,5 g in m/s² um und vergleicht."}},
+    {id:"s4c", weg:"s = ½ · v · t = ½ · 27,8 · 2,0 ≈ 27,8 m", typ:"zahl", text:"Welche Strecke braucht der Zug, um 100 km/h zu erreichen?", einheit:"m", loes:27.8, tol:0.5,
+     fehler:[{w:55.6,tol:1,m:"Doppelt so viel – das ½ vergessen?"},{w:100,tol:2,m:"Da fehlt die Umrechnung in m/s."}]},
+    {id:"s4d", weg:"27,8 m > 26 m → Katapult-Strecke zu kurz, so nicht baubar.", typ:"wahl", text:"Kann die Bahn so gebaut werden wie im Bauplan?", opt:["Ja","Nein"], loes:"Nein",
+     fehler:{"Ja":"Vergleicht die nötige Strecke mit der Katapult-Strecke aus dem Bauplan."}}
+  ],
+  tipp:"100 km/h ≈ 27,8 m/s. a = Δv / Δt. 1,5 g = 1,5 · 9,81 m/s². Strecke: s = ½ · v · t."
+ }
+];
+
+/* ---------- Zustand ---------- */
+var LEHRER = false;
+var S = { rolle:null, cur:0, ans:{}, tab:{}, punkte:0, tippGesehen:{}, intro:true };
+var bereit = false;
+setTimeout(function(){ bereit = true; }, 1500);
+function geaendert(){ if(!LEHRER && bereit && window.AppBridge && AppBridge.changed){ try{AppBridge.changed();}catch(e){} } }
+
+function stationFertig(i){
+  var st = STATIONEN[i];
+  return st.fragen.every(function(f){ return S.ans[f.id] && S.ans[f.id].ok; });
+}
+function tabelleFertig(){
+  var st = STATIONEN[1];
+  return st.tabelle.v.every(function(v,i){ var e=S.tab[i]; return e!=null && Math.abs(e-v)<0.001; });
+}
+function zahl(str){
+  if(str==null) return NaN;
+  str = String(str).trim().replace(/\s/g,"").replace(",",".");
+  if(str==="") return NaN;
+  return Number(str);
+}
+function fmt(x){ return String(x).replace(".",","); }
+
+/* ---------- Rendering ---------- */
+var app = document.getElementById("app");
+
+function render(){
+  document.getElementById("punktePill").textContent = S.punkte + " Punkte";
+  document.getElementById("rollePill").textContent = S.rolle ? ("Rolle " + S.rolle + ": " + ROLLEN[S.rolle].name) : "Rolle: –";
+  if(LEHRER){ document.getElementById("rollePill").textContent = "👩‍🏫 Lehreransicht"; document.getElementById("punktePill").style.display="none"; if(S.cur>=STATIONEN.length){ renderEnde(); } else { renderLehrer(S.cur); } return; }
+  if(!S.rolle){ renderStart(); return; }
+  if(S.cur >= STATIONEN.length){ renderEnde(); return; }
+  renderStation(S.cur);
+}
+
+function renderStart(){
+  var h = "<div class='card'><h2>Eure Mission</h2>"+
+  "<p>Ihr arbeitet zu dritt. Jeder bekommt eine <b>Rolle</b> und sieht nur <b>einen Teil</b> der Infos. Keine Aufgabe ist allein lösbar – ihr müsst reden!</p>"+
+  "<div class='regel'>Teamregel: Zeigt euer iPad nicht her. Lest eure Infos vor, erklärt, fragt nach.</div>"+
+  "<p class='neben'>Sprecht euch ab: Jede Rolle A, B, C gibt es genau einmal im Team.</p>"+
+  "<h3>Wähle deine Rolle</h3><div class='rollen'>";
+  ["A","B","C"].forEach(function(k){
+    h += "<button data-rolle='"+k+"'><span class='badge'>"+k+"</span><b>"+ROLLEN[k].name+"</b><small>"+ROLLEN[k].txt+"</small></button>";
+  });
+  h += "</div></div>";
+  app.innerHTML = h;
+  app.querySelectorAll("[data-rolle]").forEach(function(b){
+    b.onclick = function(){ S.rolle = b.getAttribute("data-rolle"); geaendert(); render(); window.scrollTo(0,0); };
+  });
+}
+
+function navHtml(){
+  var h = "<nav class='stationen'>";
+  for(var i=0;i<STATIONEN.length;i++){
+    var frei = LEHRER || i===0 || stationFertig(i-1);
+    var cls = (i===S.cur?"akt ":"") + (stationFertig(i)?"fertig":"");
+    if(LEHRER) cls = (i===S.cur?"akt":"");
+    h += "<button class='"+cls+"' data-st='"+i+"' "+(frei?"":"disabled")+" aria-label='Station "+(i+1)+"'>"+(stationFertig(i)?"✓ ":"")+(i+1)+"</button>";
+  }
+  if(LEHRER) h += "<button class='"+(S.cur>=STATIONEN.length?"akt":"")+"' data-st='"+STATIONEN.length+"'>Ende</button>";
+  h += "</nav>";
+  return h;
+}
+
+function rolleBox(st){
+  var h = "<div class='rolle-box'><div class='kopf'><span class='badge'>"+S.rolle+"</span>Deine Infos ("+ROLLEN[S.rolle].name+")<span class='geheim'>🔒 nur für dich</span></div><ul>";
+  st.rollen[S.rolle].forEach(function(z){ h += "<li>"+z+"</li>"; });
+  return h + "</ul></div>";
+}
+
+function dreieckSvg(){
+  return "<svg viewBox='0 0 320 170' width='100%' style='max-width:340px;display:block;margin:8px 0' role='img' aria-label='v-t-Diagramm mit Dreiecksfläche'>"+
+   "<polygon points='40,140 260,140 260,30' fill='#CFE0FA' stroke='none'/>"+
+   "<line x1='40' y1='140' x2='300' y2='140' stroke='#0B1626' stroke-width='2'/>"+
+   "<line x1='40' y1='140' x2='40' y2='12' stroke='#0B1626' stroke-width='2'/>"+
+   "<line x1='40' y1='140' x2='260' y2='30' stroke='#0B50C4' stroke-width='3'/>"+
+   "<line x1='260' y1='30' x2='260' y2='140' stroke='#37465A' stroke-width='1.5' stroke-dasharray='5 4'/>"+
+   "<text x='305' y='145' font-size='14'>t</text><text x='30' y='14' font-size='14'>v</text>"+
+   "<text x='170' y='118' font-size='15' fill='#13305A' font-weight='700'>s = Fläche</text>"+
+   "<text x='252' y='158' font-size='13'>t</text><text x='268' y='34' font-size='13'>v</text>"+
+   "</svg>";
+}
+
+function messDiagramm(){
+  // Achsen: t 0..8 s, v 0..10 m/s
+  var W=360,H=230,x0=44,y0=196,sx=36,sy=17;
+  var h = "<svg viewBox='0 0 "+W+" "+H+"' width='100%' style='max-width:440px;display:block;margin:10px 0' role='img' aria-label='v-t-Diagramm der Radfahrerin'>";
+  for(var t=0;t<=8;t++){ h+="<line x1='"+(x0+t*sx)+"' y1='"+(y0-10*sy)+"' x2='"+(x0+t*sx)+"' y2='"+y0+"' stroke='#E1E8F1'/>"; h+="<text x='"+(x0+t*sx)+"' y='"+(y0+18)+"' font-size='12' text-anchor='middle'>"+t+"</text>"; }
+  for(var v=0;v<=10;v+=2){ h+="<line x1='"+x0+"' y1='"+(y0-v*sy)+"' x2='"+(x0+8*sx)+"' y2='"+(y0-v*sy)+"' stroke='#E1E8F1'/>"; h+="<text x='"+(x0-8)+"' y='"+(y0-v*sy+4)+"' font-size='12' text-anchor='end'>"+v+"</text>"; }
+  h += "<line x1='"+x0+"' y1='"+y0+"' x2='"+(x0+8*sx+6)+"' y2='"+y0+"' stroke='#0B1626' stroke-width='2'/>";
+  h += "<line x1='"+x0+"' y1='"+y0+"' x2='"+x0+"' y2='"+(y0-10*sy-6)+"' stroke='#0B1626' stroke-width='2'/>";
+  h += "<text x='"+(x0+8*sx)+"' y='"+(y0+34)+"' font-size='13' text-anchor='end'>t in s</text>";
+  h += "<text x='6' y='16' font-size='13'>v in m/s</text>";
+  var tb = STATIONEN[1].tabelle;
+  tb.t.forEach(function(t,i){
+    var e = LEHRER ? tb.v[i] : S.tab[i]; if(e==null || isNaN(e)) return;
+    h += "<circle cx='"+(x0+t*sx)+"' cy='"+(y0-e*sy)+"' r='6' fill='#0B50C4' stroke='#fff' stroke-width='2'/>";
+  });
+  h += "</svg>";
+  return h;
+}
+
+function tabelleHtml(){
+  var tb = STATIONEN[1].tabelle;
+  var h = "<h3>Gemeinsames Messprotokoll</h3><p class='neben klein'>Tragt alle fünf Werte ein – eure eigenen und die der anderen.</p><table class='mess'><tr><th>t in s</th><th>v in m/s</th></tr>";
+  tb.t.forEach(function(t,i){
+    var e = S.tab[i];
+    h += "<tr><td>"+t+"</td><td><input type='text' inputmode='decimal' data-tab='"+i+"' value='"+(e!=null&&!isNaN(e)?fmt(e):"")+"' aria-label='v bei t = "+t+" s'></td></tr>";
+  });
+  h += "</table><button class='sek' id='tabPruef'>Protokoll prüfen</button><div class='fb' id='tabFb'></div>";
+  if(tabelleFertig()) h += messDiagramm();
+  return h;
+}
+
+function frageHtml(f, gesperrt){
+  var a = S.ans[f.id] || {};
+  var h = "<div class='frage "+(a.ok?"ok":"")+"' data-f='"+f.id+"'><p><b>"+f.text+"</b></p>";
+  if(gesperrt){ return h + "<p class='neben'>Erst das Protokoll vollständig eintragen.</p></div>"; }
+  if(f.typ==="zahl"){
+    h += "<div class='eing'><input type='text' inputmode='decimal' id='in_"+f.id+"' value='"+(a.val!=null?fmt(a.val):"")+"' "+(a.ok?"disabled":"")+" aria-label='Antwort'><span>"+f.einheit+"</span>";
+    if(!a.ok) h += "<button data-check='"+f.id+"'>Prüfen</button>";
+    h += "</div>";
+  } else {
+    h += "<div class='optionen'>";
+    f.opt.forEach(function(o){
+      h += "<button data-wahl='"+f.id+"' data-o='"+o+"' class='"+(a.val===o?"gew":"")+"' "+(a.ok?"disabled":"")+">"+o+"</button>";
+    });
+    h += "</div>";
+  }
+  if(a.msg) h += "<div class='fb "+(a.ok?"r":"f")+"'>"+a.msg+"</div>";
+  return h + "</div>";
+}
+
+function renderStation(i){
+  var st = STATIONEN[i];
+  var h = navHtml() + "<div class='card'><div class='neben klein'>Station "+(i+1)+" von "+STATIONEN.length+"</div><h2>"+st.titel+"</h2><p>"+st.story+"</p>";
+  h += rolleBox(st);
+  if(st.merke) h += "<div class='merke'>"+st.merke+(st.diagramm?dreieckSvg():"")+"</div>";
+  if(st.tabelle) h += tabelleHtml();
+  h += "<h3>Eure Aufgaben</h3><p class='neben klein'>Jeder tippt die Lösung auf seinem eigenen iPad ein.</p>";
+  st.fragen.forEach(function(f){ h += frageHtml(f, f.brauchtTabelle && !tabelleFertig()); });
+  h += "<div class='tipp'><button class='sek' id='tippBtn'>💡 Tipp</button>";
+  if(S.tippGesehen[st.id]) h += "<div class='tipp-text'>"+st.tipp+"</div>";
+  h += "</div>";
+  if(stationFertig(i)){
+    h += "<div class='weiter'><button id='weiterBtn'>"+(i<STATIONEN.length-1?"Weiter zu Station "+(i+2)+" →":"Mission abschließen →")+"</button></div>";
+  }
+  h += "</div>";
+  h += "<p class='neben klein' style='text-align:center'><button class='sek' id='rolleWechsel' style='min-height:44px;font-size:14px'>Rolle wechseln</button></p>";
+  app.innerHTML = h;
+  binden(i);
+}
+
+function renderEnde(){
+  var h = navHtml() + "<div class='card'><h2>🎉 Mission erfüllt!</h2>"+
+  "<p>Ihr habt als Team <b>"+S.punkte+" Punkte</b> geholt. Ohne die Infos der anderen wäre keine Station lösbar gewesen.</p>"+
+  "<div class='merke'><b class='t'>Das habt ihr heute herausgefunden</b>"+
+  "• Beschleunigung: <b>a = Δv / Δt</b> in m/s²<br>"+
+  "• Gleichmäßig beschleunigt: v(t)-Diagramm ist eine Gerade, Steigung = a<br>"+
+  "• Geschwindigkeit aus dem Stand: <b>v = a · t</b><br>"+
+  "• Strecke aus dem Stand: <b>s = ½ · a · t²</b> = ½ · v · t (Dreiecksfläche)<br>"+
+  "• Immer erst km/h in m/s umrechnen (÷ 3,6)!</div>"+
+  "<h3>Zum Weiterdenken im Team</h3><p>Die Achterbahn soll trotzdem gebaut werden – aber die Katapult-Strecke bleibt 26 m lang. Was könnten die Ingenieure ändern? Sammelt zwei Ideen.</p>"+
+  "</div>";
+  app.innerHTML = h;
+  bindNav();
+}
+
+
+function renderLehrer(i){
+  var st = STATIONEN[i];
+  var h = navHtml() + "<div class='lehrer-hinweis'>Lehreransicht: Alle Rolleninfos und Lösungen sichtbar. Es wird nichts gespeichert.</div>";
+  h += "<div class='card'><div class='neben klein'>Station "+(i+1)+" von "+STATIONEN.length+"</div><h2>"+st.titel+"</h2><p>"+st.story+"</p>";
+  h += "<div class='rollen-alle'>";
+  ["A","B","C"].forEach(function(k){
+    h += "<div class='rolle-box'><div class='kopf'><span class='badge'>"+k+"</span>"+ROLLEN[k].name+"</div><ul>";
+    st.rollen[k].forEach(function(z){ h += "<li>"+z+"</li>"; });
+    h += "</ul></div>";
+  });
+  h += "</div>";
+  if(st.merke) h += "<div class='merke'>"+st.merke+(st.diagramm?dreieckSvg():"")+"</div>";
+  if(st.tabelle){
+    h += "<h3>Gemeinsames Messprotokoll</h3><table class='mess'><tr><th>t in s</th><th>v in m/s</th><th>von</th></tr>";
+    var von = ["A","B","C","A","B"];
+    st.tabelle.t.forEach(function(t,k){ h += "<tr><td>"+t+"</td><td>"+fmt(st.tabelle.v[k])+"</td><td>"+von[k]+"</td></tr>"; });
+    h += "</table>" + messDiagramm();
+  }
+  h += "<h3>Aufgaben mit Lösung</h3>";
+  st.fragen.forEach(function(f){
+    h += "<div class='frage ok'><p><b>"+f.text+"</b></p><div class='loesung'>➜ "+(f.typ==="zahl" ? "≈ "+fmt(f.loes)+" "+f.einheit : f.loes)+"</div>";
+    if(f.weg) h += "<div class='neben' style='margin-top:6px'>"+f.weg+"</div>";
+    if(f.typ==="zahl" && f.fehler && f.fehler.length){
+      h += "<div class='neben klein' style='margin-top:6px'>Typische Fehler: "+f.fehler.map(function(fe){return fmt(fe.w)+" ("+fe.m+")";}).join(" · ")+"</div>";
+    }
+    h += "</div>";
+  });
+  h += "<div class='tipp-text'><b>Tipp-Text für die Schüler:</b> "+st.tipp+"</div>";
+  h += "<div class='weiter'><button id='weiterBtn'>"+(i<STATIONEN.length-1?"Station "+(i+2)+" →":"Abschluss →")+"</button></div></div>";
+  app.innerHTML = h;
+  bindNav();
+  document.getElementById("weiterBtn").onclick = function(){ S.cur = i+1; render(); window.scrollTo(0,0); };
+}
+
+/* ---------- Interaktion ---------- */
+function bindNav(){
+  app.querySelectorAll("[data-st]").forEach(function(b){
+    b.onclick = function(){ S.cur = Number(b.getAttribute("data-st")); geaendert(); render(); window.scrollTo(0,0); };
+  });
+}
+
+function pruefe(f, wert){
+  var a = S.ans[f.id] || {tries:0};
+  if(a.ok) return;
+  a.val = wert;
+  var richtig, msg = "";
+  if(f.typ==="zahl"){
+    if(isNaN(wert)){ a.msg = "Bitte eine Zahl eingeben."; S.ans[f.id]=a; return; }
+    richtig = Math.abs(wert - f.loes) <= f.tol;
+    if(!richtig){
+      (f.fehler||[]).some(function(fe){ if(fe.m && Math.abs(wert-fe.w)<=fe.tol){ msg=fe.m; return true; } return false; });
+    }
+  } else {
+    richtig = wert === f.loes;
+    if(!richtig) msg = (f.fehler && f.fehler[wert]) || "";
+  }
+  if(richtig){
+    var p = a.tries===0 ? 10 : (a.tries===1 ? 5 : 2);
+    S.punkte += p; a.ok = true; a.msg = "Richtig! +" + p + " Punkte";
+  } else {
+    a.tries++;
+    a.msg = "Noch nicht. " + (msg || "Besprecht euch nochmal im Team.");
+  }
+  S.ans[f.id] = a;
+  geaendert();
+}
+
+function binden(i){
+  var st = STATIONEN[i];
+  bindNav();
+  app.querySelectorAll("[data-check]").forEach(function(b){
+    var f = st.fragen.filter(function(x){return x.id===b.getAttribute("data-check");})[0];
+    var inp = document.getElementById("in_"+f.id);
+    var los = function(){ pruefe(f, zahl(inp.value)); renderStation(i); var el=app.querySelector("[data-f='"+f.id+"']"); if(el) el.scrollIntoView({block:"center"}); };
+    b.onclick = los;
+    inp.onkeydown = function(e){ if(e.key==="Enter") los(); };
+  });
+  app.querySelectorAll("[data-wahl]").forEach(function(b){
+    b.onclick = function(){
+      var f = st.fragen.filter(function(x){return x.id===b.getAttribute("data-wahl");})[0];
+      pruefe(f, b.getAttribute("data-o")); renderStation(i);
+      var el=app.querySelector("[data-f='"+f.id+"']"); if(el) el.scrollIntoView({block:"center"});
+    };
+  });
+  var tb = document.getElementById("tipp" + "Btn");
+  if(tb) tb.onclick = function(){ S.tippGesehen[st.id] = !S.tippGesehen[st.id]; geaendert(); renderStation(i); };
+  var wb = document.getElementById("weiterBtn");
+  if(wb) wb.onclick = function(){ S.cur = i+1; geaendert(); render(); window.scrollTo(0,0); };
+  var rw = document.getElementById("rolleWechsel");
+  if(rw) rw.onclick = function(){
+    if(rw.getAttribute("data-sicher")){ S.rolle = null; geaendert(); render(); window.scrollTo(0,0); }
+    else { rw.setAttribute("data-sicher","1"); rw.textContent = "Wirklich wechseln? Nochmal tippen"; }
+  };
+  if(st.tabelle){
+    var tp = document.getElementById("tabPruef");
+    tp.onclick = function(){
+      app.querySelectorAll("[data-tab]").forEach(function(inp){
+        var k = Number(inp.getAttribute("data-tab")); var w = zahl(inp.value);
+        if(isNaN(w)) delete S.tab[k]; else S.tab[k] = w;
+      });
+      geaendert();
+      var fehlend = 0, falsch = 0;
+      st.tabelle.v.forEach(function(v,k){ if(S.tab[k]==null) fehlend++; else if(Math.abs(S.tab[k]-v)>0.001) falsch++; });
+      renderStation(i);
+      var fb = document.getElementById("tabFb");
+      if(tabelleFertig()){ fb.className="fb r"; fb.textContent="Protokoll vollständig – schaut euch das Diagramm an!"; }
+      else { fb.className="fb f"; fb.textContent = (fehlend? fehlend+" Wert(e) fehlen. ":"") + (falsch? falsch+" Wert(e) stimmen nicht mit dem Protokoll überein. ":"") + "Fragt die anderen nach ihren Werten."; }
+    };
+  }
+}
+
+/* ---------- App-Anbindung ---------- */
+function getState(){
+  var erledigt = [];
+  STATIONEN.forEach(function(st,i){ if(stationFertig(i)) erledigt.push(st.id); });
+  var details = {};
+  STATIONEN.forEach(function(st){ st.fragen.forEach(function(f){ var a=S.ans[f.id]; details[f.id] = a ? {antwort:a.val, richtig:!!a.ok, versuche:(a.tries||0)+(a.ok?1:0)} : null; }); });
+  return {
+    punkte: S.punkte,
+    stationen: STATIONEN.map(function(s){return s.titel;}),
+    erledigt: erledigt,
+    details: {rolle: S.rolle ? ROLLEN[S.rolle].name : null, antworten: details},
+    daten: JSON.parse(JSON.stringify(S))
+  };
+}
+function setState(s){
+  if(LEHRER){ render(); return; }
+  if(s && s.daten){
+    var d = s.daten;
+    S.rolle = d.rolle || null; S.cur = d.cur || 0; S.ans = d.ans || {}; S.tab = d.tab || {};
+    S.punkte = d.punkte || 0; S.tippGesehen = d.tippGesehen || {};
+    if(S.cur > STATIONEN.length) S.cur = 0;
+  }
+  bereit = true;
+  render();
+}
+
+render();
+
+/* ===== Lehreransicht: nur mit #lehrer, nicht in der Schüler-App, nur mit Lehrer-Code ===== */
+(function(){
+  var LKEY="physik-lehreransicht";
+  function an(){ LEHRER=true; render(); window.scrollTo(0,0); }
+  function pruefen(){
+    if(!/lehrer/i.test(location.hash) || LEHRER) return;
+    if(window.parent!==window) return;
+    try{ var t=+localStorage.getItem(LKEY); if(t && Date.now()-t<12*3600*1000){ an(); return; } }catch(e){}
+    var H=8593057088301367;
+    function h(s){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+    var g=document.createElement("div");
+    g.setAttribute("style","position:fixed;inset:0;z-index:999;background:rgba(19,48,90,.94);display:flex;align-items:center;justify-content:center");
+    g.innerHTML="<form style='background:#fff;border-radius:16px;padding:26px;width:min(92vw,340px);text-align:center'><h2 style='margin:0 0 6px'>Lehreransicht</h2><p class='neben' style='margin:0 0 12px'>Bitte den Lehrer-Code eingeben.</p><input type='password' inputmode='numeric' autocomplete='off' style='width:100%;text-align:center;letter-spacing:6px'><p class='fb f' style='min-height:22px'></p><button type='submit' style='width:100%'>Öffnen</button><p><button type='button' class='sek' style='width:100%;margin-top:8px'>Abbrechen</button></p></form>";
+    document.body.appendChild(g);
+    var f=g.querySelector("form"), inp=g.querySelector("input"), err=g.querySelector(".fb"), fails=0, warten=0;
+    setTimeout(function(){ try{inp.focus();}catch(e){} },50);
+    g.querySelector("button[type=button]").onclick=function(){ g.remove(); history.replaceState(null,"",location.pathname+location.search); };
+    f.onsubmit=function(e){ e.preventDefault(); if(Date.now()<warten) return;
+      if(h("physik-lehrer:"+inp.value.trim())===H){ try{localStorage.setItem(LKEY,String(Date.now()));}catch(x){} g.remove(); an(); }
+      else{ fails++; inp.value=""; err.textContent=fails>=3?"Falscher Code. Bitte kurz warten.":"Falscher Code."; if(fails>=3) warten=Date.now()+Math.min(30000,fails*3000); } };
+  }
+  addEventListener("hashchange",pruefen);
+  pruefen();
+})();
+if(!LEHRER && window.AppBridge && AppBridge.register){
+  try{ AppBridge.register({ getState:getState, setState:setState }); }catch(e){}
+}
+window.__modulTest = {getState:getState, setState:setState};
+})();
+</script>
+</body>
+</html>
