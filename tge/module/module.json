@@ -79,6 +79,32 @@
       "farbe": "#6A3DC4",
       "icon": "tacho",
       "lehreransicht": true
+    },
+    {
+      "id": "team-beschleunigung",
+      "titel": "Team-Mission: Beschleunigung",
+      "untertitel": "Zu dritt – jede Rolle hat andere Infos",
+      "datei": "team-beschleunigung.html",
+      "klassen": [
+        "41"
+      ],
+      "freigegeben": false,
+      "farbe": "#0B50C4",
+      "icon": "tacho",
+      "lehreransicht": true
+    },
+    {
+      "id": "zielwurf",
+      "titel": "Zielwurf-Challenge",
+      "untertitel": "Waagerechter Wurf – ein Becher, ein Versuch",
+      "datei": "zielwurf.html",
+      "klassen": [
+        "41"
+      ],
+      "freigegeben": false,
+      "farbe": "#0B50C4",
+      "icon": "spiel",
+      "lehreransicht": true
     }
   ]
 }
