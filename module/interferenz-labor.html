@@ -571,7 +571,7 @@ function buildS2() {
     b2.onclick = () => {
       const v = parse(inp.value); if (isNaN(v)) return; tries++;
       if (Math.abs(v - D.lam) <= D.lam * .03) { solve('laser' + i, tries <= 2 ? 2 : 1); S.laser++; D.hidden = false; $('#d_lam').value = D.lam; d_draw(); laserUI(); appChanged(); const f = el('div', 'feedback ok', `<b>Richtig.</b> Der Laser hat λ = ${LASERS[i]} nm. Deine Messung: ${fmt(v, 0)} nm.`); lb.appendChild(f); }
-      else { fb.hidden = false; fb.className = 'feedback no'; const q = Math.log10(v / D.lam); fb.innerHTML = Math.abs(q - Math.round(q)) < .02 ? 'Die Ziffern stimmen, die Zehnerpotenz nicht. Rechne alles in Metern und wandle am Ende in nm um (1 nm = 10⁻⁹ m).' : `Noch nicht. λ = d<sub>k</sub> · g / (k · a). Achte auf die Einheiten: d<sub>k</sub> und g in m. Steht die Messmarke genau auf einem Maximum? Hast du das richtige k?`; }
+      else { fb.hidden = false; fb.className = 'feedback no'; const q = Math.log10(Math.abs(v / D.lam)); fb.innerHTML = Math.abs(v / D.lam - 1) < .1 ? 'Knapp daneben. Steht die Messmarke genau in der Mitte des Maximums? Nimm am besten ein Maximum höherer Ordnung, dann wird das Ergebnis genauer.' : Math.abs(q - Math.round(q)) < .02 && Math.round(q) !== 0 ? 'Die Ziffern stimmen, die Zehnerpotenz nicht. Rechne alles in Metern und wandle am Ende in nm um (1 nm = 10⁻⁹ m).' : `Noch nicht. λ = d<sub>k</sub> · g / (k · a). Achte auf die Einheiten: d<sub>k</sub> und g in m. Steht die Messmarke genau auf einem Maximum? Hast du das richtige k?`; }
     };
   };
   laserUI(); t._laserUI = laserUI;
