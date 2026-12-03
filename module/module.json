@@ -115,15 +115,14 @@
   {
    "id": "spektren-labor",
    "titel": "Spektren-Labor",
-   "untertitel": "EM-Spektrum, Gitterspektrometer, Emission, Absorption, Sonnenlicht",
+   "untertitel": "Weißes Licht am Gitter, Ordnungen und Überlappung",
    "datei": "spektren-labor.html",
    "klassen": [
     "21"
    ],
    "freigegeben": true,
    "farbe": "#6B4FA0",
-   "icon": "spektrum",
-   "gesperrt": true
+   "icon": "spektrum"
   },
   {
    "id": "quanten-photoeffekt",

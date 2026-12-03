@@ -149,7 +149,7 @@ input[type=range]{accent-color:var(--accent)}
 <body>
 <div class="wrap">
 <header>
-  <h1>Quanten 4 · Atome<small>TG2 · Linienspektren, Energieniveaus, Potentialtopf, Franck-Hertz-Versuch, Röntgenstrahlung</small></h1>
+  <h1>Quanten 4 · Atome<small>TG2 · Linienspektren, Energieniveaus, Absorption, Fraunhofer-Linien, Potentialtopf, Franck-Hertz-Versuch, Röntgenstrahlung</small></h1>
   <div class="score" aria-live="polite">Punkte: <b id="pts">0</b> / <span id="ptsMax">0</span></div>
 </header>
 <nav id="tabs" role="tablist"></nav>
@@ -181,6 +181,30 @@ input[type=range]{accent-color:var(--accent)}
     <div class="read" id="hRead"></div>
   </div>
   <div class="card" id="t2"></div>
+</section>
+
+<section class="st" id="s8" hidden>
+  <div class="card stage">
+    <h2>Emission und Absorption</h2>
+    <canvas id="c8a" height="120"></canvas>
+    <div class="row" style="margin-top:10px"><div class="seg" id="eaM"><button type="button" data-m="gl" aria-pressed="true">Glühlampe</button><button type="button" data-m="em" aria-pressed="false">Gas leuchtet</button><button type="button" data-m="ab" aria-pressed="false">Glühlampe + Gas</button></div></div>
+    <div class="chips" id="eaGas"></div>
+    <canvas id="c8b" class="dark" height="90" style="margin-top:10px"></canvas>
+    <div class="read" id="eaRead"></div>
+  </div>
+  <div class="card" id="t8"></div>
+</section>
+
+<section class="st" id="s9" hidden>
+  <div class="card stage">
+    <h2>Das Licht der Sonne</h2>
+    <p class="small" style="margin:0 0 6px">Oben das Sonnenspektrum, darunter die Emissionslinien einzelner Elemente aus dem Labor.</p>
+    <canvas id="c9" class="dark" height="300"></canvas>
+    <p class="small" style="margin:12px 0 0">Tippe die Elemente an, die es in der Sonne gibt:</p>
+    <div class="chips" id="soEl"></div>
+    <div class="read" id="soRead"></div>
+  </div>
+  <div class="card" id="t9"></div>
 </section>
 
 <section class="st" id="s3" hidden>
@@ -504,6 +528,92 @@ function xDraw() {
   x.fillStyle = cv('--orange'); x.fillRect(px(lm) - 1, B - 6, 2, 12); x.fillText('λ_min', px(lm) + 4, B - 8);
 }
 
+
+/* ---------- Absorption (aus dem Spektren-Labor übernommen) ---------- */
+const GAS = {
+  H: ['Wasserstoff', [[656.3, 1], [486.1, .6], [434.0, .35], [410.2, .22]]],
+  Na: ['Natrium', [[589.0, 1], [589.6, .8]]],
+  Hg: ['Quecksilber', [[404.7, .5], [435.8, .85], [546.1, 1], [577.0, .6], [579.1, .6]]],
+  He: ['Helium', [[447.1, .45], [471.3, .2], [492.2, .25], [501.6, .45], [587.6, 1], [667.8, .55], [706.5, .35]]]
+};
+const EL = {
+  H: GAS.H, Na: GAS.Na,
+  Mg: ['Magnesium', [[518.4, 1], [517.3, .8], [516.7, .6]]],
+  Ca: ['Calcium', [[422.7, 1], [396.8, .9], [393.4, .9]]],
+  Fe: ['Eisen', [[527.0, 1], [438.4, .9], [430.8, .8], [495.7, .6], [532.8, .6], [404.6, .7], [440.5, .6]]],
+  He: GAS.He, Hg: GAS.Hg
+};
+const SUNEL = ['H', 'Na', 'Mg', 'Ca', 'Fe'];
+const SUN = (() => { // Fraunhofer-Linien: Elemente der Sonnenatmosphäre, Sauerstoff der Erdatmosphäre, dazu schwache Linien weiterer Stoffe
+  const L = []; SUNEL.forEach(k => EL[k][1].forEach(([l, I]) => L.push([l, .55 + .35 * I])));
+  L.push([686.7, .7], [759.4, .85]);
+  let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 30; i++) { const l = 400 + r() * 340; if (Object.values(EL).every(e => e[1].every(([m]) => Math.abs(m - l) > 4))) L.push([l, .2 + r() * .2]); }
+  return L;
+})();
+const KB = 1.381e-23;
+const lineSum = (l, lines, sg) => lines.reduce((a, [m, I]) => a + I * Math.exp(-Math.pow((l - m) / sg, 2)), 0);
+const planck = (l, T) => Math.pow(l / 500, -5) / (Math.exp(H * C / (l * 1e-9 * KB * T)) - 1);
+const PREF = planck(560, 6000);
+const glI = l => Math.max(0, Math.min(1, 1 + .2 * Math.log10(planck(l, 3000) / PREF + 1e-30)));
+function band(x, X0, Y0, W, Hh, l0, l1, f) { for (let i = 0; i < W; i++) { const l = l0 + (i + .5) / W * (l1 - l0), v = f(l); if (v > .004) { x.fillStyle = css(rgb(l), v); x.fillRect(X0 + i, Y0, 1.3, Hh); } } }
+function axisNm(x, X0, W, y, l0, l1, step) { x.fillStyle = '#AFC0D2'; x.font = '12px ' + cv('--f-mono'); x.textAlign = 'center'; for (let l = Math.ceil(l0 / step) * step; l <= l1; l += step) { const px = X0 + (l - l0) / (l1 - l0) * W; x.fillRect(px, y, 1, 5); x.fillText(l, px, y + 17); } x.textAlign = 'start'; }
+const EA = { m: 'gl', gas: 'Na' };
+function eaMark() { const k = EA.m === 'gl' ? 'gl' : EA.m + EA.gas; if (!S.x.ea[k]) { S.x.ea[k] = 1; appChanged(); } }
+function eaDrawA() {
+  const [x, w, h] = fit($('#c8a')), cy = h / 2 + 4, ink = cv('--ink'), mu = cv('--muted'), lamp = EA.m !== 'em', gas = EA.m !== 'gl';
+  x.font = '12px ' + cv('--f-mono');
+  const lx = 30, gx = w * .42, kx = w * .72, ex = w - 30;
+  if (lamp) { x.fillStyle = '#F5B83D'; x.beginPath(); x.arc(lx, cy, 14, 0, 7); x.fill(); x.fillStyle = ink; x.fillText('Glühlampe', 4, cy + 32); x.fillStyle = 'rgba(245,184,61,.3)'; x.fillRect(lx + 14, cy - 6, kx - lx - 14, 12); }
+  if (gas) { const c = css(rgb(EA.gas === 'Na' ? 589 : EA.gas === 'H' ? 620 : EA.gas === 'Hg' ? 470 : 590), .8); rr(x, gx - 34, cy - 24, 68, 48, 10); x.fillStyle = EA.m === 'em' ? c : 'rgba(150,170,190,.35)'; x.fill(); x.strokeStyle = mu; x.lineWidth = 1.5; x.stroke(); x.fillStyle = ink; x.textAlign = 'center'; x.fillText(GAS[EA.gas][0], gx, cy + 40); x.fillText(EA.m === 'em' ? '(heiß, leuchtet)' : '(kühler Dampf)', gx, cy - 30); x.textAlign = 'start'; if (EA.m === 'em') { x.fillStyle = 'rgba(200,200,200,.25)'; x.fillRect(gx + 34, cy - 6, kx - gx - 34, 12); } }
+  x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(kx, cy - 18); x.lineTo(kx, cy + 18); x.stroke(); x.fillStyle = ink; x.fillText('Gitter', kx - 20, cy + 34);
+  x.strokeStyle = mu; x.lineWidth = 1.5; [-14, -5, 5, 14].forEach(d => { x.beginPath(); x.moveTo(kx + 4, cy); x.lineTo(ex - 8, cy + d * 1.6); x.stroke(); }); x.fillStyle = ink; x.fillText('Spektrum', ex - 66, cy - 30);
+}
+function eaDrawB() {
+  const [x, w, h] = fit($('#c8b')), X0 = 10, W = w - 20, L = GAS[EA.gas][1];
+  x.fillStyle = '#060A10'; x.fillRect(0, 0, w, h);
+  const f = EA.m === 'gl' ? glI : EA.m === 'em' ? l => Math.min(1, lineSum(l, L, 1.1)) : l => glI(l) * Math.pow(1 - .95 * Math.min(1, lineSum(l, L, 1.1)), 2.2);
+  band(x, X0, 8, W, 50, 380, 750, f); axisNm(x, X0, W, 60, 380, 750, 50);
+}
+function eaRead() { $('#eaRead').innerHTML = EA.m === 'gl' ? 'Glühlampe allein' : EA.m === 'em' ? `Leuchtendes Gas: <b>${GAS[EA.gas][0]}</b>` : `Licht der Glühlampe geht durch kühlen <b>${GAS[EA.gas][0]}dampf</b>`; }
+const eaAll = () => { eaMark(); eaRead(); if (active === 's8') { eaDrawA(); eaDrawB(); } };
+
+/* ---------- Sonnenspektrum ---------- */
+const ELK = Object.keys(EL);
+function soDraw() {
+  const [x, w, h] = fit($('#c9')), L = 50, W = w - L - 10, l0 = 380, l1 = 770, rh = 24, r0 = 92;
+  x.fillStyle = '#060A10'; x.fillRect(0, 0, w, h);
+  band(x, L, 10, W, 60, l0, l1, l => Math.max(0, Math.min(1, .85 * planck(l, 5800) / planck(500, 5800))) * Math.pow(1 - Math.min(.97, lineSum(l, SUN, .9)), 2.2));
+  x.font = 'bold 12px ' + cv('--f-mono'); x.fillStyle = '#E8EEF5'; x.fillText('Sonne', 2, 44);
+  ELK.forEach((k, i) => {
+    const y = r0 + i * rh, on = S.x.sun.includes(k);
+    band(x, L, y, W, rh - 6, l0, l1, l => Math.min(1, lineSum(l, EL[k][1], .7)));
+    x.fillStyle = on ? '#8FE0A6' : '#AFC0D2'; x.font = (on ? 'bold ' : '') + '12px ' + cv('--f-mono'); x.fillText(k, 6, y + 14);
+  });
+  axisNm(x, L, W, r0 + ELK.length * rh + 2, l0, l1, 50);
+}
+function soRead() { $('#soRead').innerHTML = 'Deine Auswahl: <b>' + (S.x.sun.map(k => EL[k][0]).join(', ') || 'noch keine') + '</b>'; }
+const soAll = () => { soRead(); if (active === 's9') soDraw(); };
+function soChips() { const box = $('#soEl'); box.innerHTML = ''; ELK.forEach(k => { const b = el('button', '', EL[k][0]); b.type = 'button'; b.setAttribute('aria-pressed', S.x.sun.includes(k)); b.onclick = () => { const i = S.x.sun.indexOf(k); if (i < 0) S.x.sun.push(k); else S.x.sun.splice(i, 1); appChanged(); soChips(); soAll(); }; box.appendChild(b); }); }
+function buildEA() {
+  let t = begin('s8');
+  txt(t, 'Vergleiche drei Fälle: eine Glühlampe, ein heißes leuchtendes Gas und eine Glühlampe, deren Licht durch kühleren Gasdampf geht.');
+  mc(t, { id: 'ea_gl', q: 'Welches Spektrum liefert die Glühlampe?', opts: ['Ein kontinuierliches Spektrum: alle Farben ohne Lücke.', 'Ein Linienspektrum mit wenigen Linien.', 'Nur rotes Licht.'], correct: 0, ok: 'Glühende feste Körper (und dichte Gase wie das Innere der Sonne) liefern ein kontinuierliches Spektrum.' });
+  act(t, { id: 'ea_na', q: 'Schau dir Natrium an: einmal als leuchtendes Gas, einmal als Dampf vor der Glühlampe.', test: () => S.x.ea.emNa && S.x.ea.abNa ? true : 'Es fehlt noch ' + (S.x.ea.emNa ? '„Glühlampe + Gas“' : '„Gas leuchtet“') + ' mit Natrium.', ok: 'Probier das auch mit den anderen Gasen.' });
+  mc(t, { id: 'ea_lage', q: 'Wo liegen die dunklen Linien im Absorptionsspektrum?', opts: ['Genau dort, wo dasselbe Gas im Emissionsspektrum leuchtet.', 'Genau zwischen den hellen Linien.', 'Zufällig verteilt.'], correct: 0, ok: 'Ein Atom schluckt nur Photonen, deren Energie genau zu einem Sprung zwischen zwei Niveaus passt. Das sind dieselben Sprünge wie beim Aussenden, also dieselben Wellenlängen.' });
+  num(t, { id: 'ea_naE', q: 'Die dunkle Natriumlinie liegt bei 589 nm. Wie groß ist der Abstand der beiden Energieniveaus, zwischen denen das Natriumatom dabei springt?', label: 'ΔE =', unit: 'eV', value: HC / 589, tol: .02, d: 2, sol: `ΔE = h · c / λ = 1240 eV·nm / 589 nm = ${fmt(HC / 589, 2)} eV` });
+  mc(t, { id: 'ea_warum', q: 'Der Dampf nimmt das Licht auf und gibt die Energie danach wieder als Photon ab. Warum bleibt die Linie trotzdem dunkel?', opts: ['Das Gas strahlt in alle Richtungen ab. In Richtung Gitter kommt nur noch wenig an.', 'Das Gas strahlt das Licht mit einer anderen Farbe ab.', 'Das aufgenommene Licht ist für immer verschwunden.'], correct: 0, ok: 'Ganz schwarz ist die Linie deshalb nie, nur viel dunkler als die Umgebung.' });
+  merk(t, '<b>Merke:</b> Glühende Körper: kontinuierliches Spektrum. Leuchtende Gase: Emissions-Linienspektrum. Weißes Licht durch kühles Gas: Absorptionsspektrum mit dunklen Linien an denselben Stellen. Grund: Beide Male passen die Photonenenergien genau zu den Energieniveaus des Atoms.'); nextBtn(t);
+
+  t = begin('s9');
+  txt(t, 'Joseph von Fraunhofer entdeckte 1814 im Sonnenlicht hunderte feine dunkle Linien. Die Sonne ist innen sehr heiß und dicht (kontinuierliches Spektrum). Außen liegt eine kühlere Gashülle.');
+  act(t, { id: 'so_el', q: 'Vergleiche die dunklen Linien der Sonne mit den Linien der Elemente. Wähle unten alle Elemente aus, die in der Sonnenatmosphäre vorkommen, dann prüfen.', test: () => { const wr = S.x.sun.filter(k => !SUNEL.includes(k)).length, mi = SUNEL.filter(k => !S.x.sun.includes(k)).length; return wr ? `${wr} deiner Elemente ${wr > 1 ? 'haben' : 'hat'} in der Sonne keine passenden dunklen Linien.` : mi ? `Es fehlen noch ${mi} Elemente. Geh jede Zeile durch.` : true; }, ok: 'Wasserstoff, Natrium, Magnesium, Calcium und Eisen. Alles herausgefunden, ohne hinzufliegen.', p: 3 });
+  mc(t, { id: 'so_o2', q: 'Die dunkle Linie bei 687 nm passt zu keinem dieser Elemente. Sie wird auch kräftiger, wenn die Sonne tief steht. Woher kommt sie?', opts: ['Vom Sauerstoff der Erdatmosphäre', 'Vom Glas des Gitters', 'Von einem Element, das es nur auf der Sonne gibt'], correct: 0, ok: 'Bei tiefer Sonne läuft das Licht durch mehr Luft. Solche Linien nennt man tellurisch (von der Erde).' });
+  mc(t, { id: 'so_was', q: 'Was kann man mit Spektren über ferne Sterne herausfinden?', opts: ['Aus welchen Elementen ihre Atmosphäre besteht', 'Wie alt die Menschen sind, die sie beobachten', 'Nichts, das Licht ist zu schwach'], correct: 0, ok: 'Helium wurde 1868 sogar zuerst im Sonnenlicht entdeckt, daher der Name (griechisch hélios = Sonne).' });
+  merk(t, '<b>Merke:</b> Die Fraunhofer-Linien sind Absorptionslinien. Jedes Element hat sein eigenes Linienmuster, weil jedes Atom seine eigenen Energieniveaus hat.'); nextBtn(t);
+  soChips();
+}
+
 /* ---------- Aufgaben ---------- */
 const E1nm = Ept(1, 1), E12 = Ept(1, 1.2);
 function build() {
@@ -514,7 +624,6 @@ function build() {
   num(t, { id: 'sp_E', q: 'Welche Energie hat ein Photon dieser roten Linie?', label: 'E =', unit: 'eV', value: HC / 656.3, tol: .02, d: 2, sol: `E = h · c / λ = 1240 eV·nm / 656,3 nm = ${fmt(HC / 656.3, 2)} eV` });
   mc(t, { id: 'sp_finger', q: 'Vergleiche Wasserstoff, Natrium, Quecksilber und Helium. Was fällt auf?', opts: ['Jedes Element hat sein eigenes Linienmuster, wie ein Fingerabdruck.', 'Alle Gase haben dieselben Linien.', 'Die Linien liegen bei jedem Einschalten woanders.'], correct: 0, ok: 'Das nutzt die <b>Spektralanalyse</b>: Aus dem Licht kann man ablesen, welcher Stoff leuchtet.' });
   mc(t, { id: 'sp_unb', q: 'Wähle „Unbekanntes Gas“. Um welches Element handelt es sich?', opts: ['Wasserstoff', 'Natrium', 'Quecksilber', 'Helium'], correct: 3, fb: { 0: 'Vergleiche die Lage der Linien genau.', 1: 'Natrium hat im Sichtbaren nur die gelbe Linie.', 2: 'Vergleiche die Lage der Linien genau.' }, ok: 'Helium wurde 1868 tatsächlich zuerst im Spektrum der Sonne entdeckt, noch bevor man es auf der Erde fand.' });
-  mc(t, { id: 'sp_sonne', q: 'Im Sonnenspektrum fehlen einzelne Wellenlängen (dunkle Linien). Zwei davon liegen genau bei 656 nm und 486 nm. Was folgt daraus?', opts: ['In den äußeren Schichten der Sonne gibt es Wasserstoff. Er verschluckt genau das Licht, das er selbst aussenden kann.', 'Die Sonne sendet zufällig manche Farben nicht aus.', 'Das Gitter ist an diesen Stellen beschädigt.'], correct: 0, ok: 'Emissions- und Absorptionslinien eines Stoffes liegen an denselben Stellen.' });
   mc(t, { id: 'sp_folg', q: 'Ein Atom sendet nur Photonen mit ganz bestimmten Energien aus. Was sagt das über das Atom?', opts: ['Es kann Energie nur in bestimmten Portionen abgeben. Es hat nur bestimmte, feste Energiezustände.', 'Es kann jede beliebige Energie haben.', 'Es enthält kleine Farbfilter.'], correct: 0 });
   nextBtn(t);
 
@@ -563,6 +672,7 @@ function build() {
   nextBtn(t, 'Weiter zum Training →');
 }
 
+
 /* ---------- Training ---------- */
 const GEN = [
   () => { const b = pick([1, 2, 2, 3]), a = b + pick([1, 2, 3]), dE = En(a) - En(b), l = HC / dE; return { q: `Wasserstoff: Welche Wellenlänge hat das Photon beim Übergang von n = ${a} nach n = ${b}?`, given: 'E<sub>n</sub> = −13,6 eV / n²', label: 'λ =', unit: 'nm', value: l, tol: .02, d: 0, sol: `E_${a} = ${fmt(En(a), 2)} eV · E_${b} = ${fmt(En(b), 2)} eV\nΔE = ${fmt(dE, 2)} eV\nλ = 1240 eV·nm / ${fmt(dE, 2)} eV = ${fmt(l, 0)} nm (${farbe(l)})` }; },
@@ -585,6 +695,7 @@ const QUIZ = [
   { q: 'Was zeigt der Franck-Hertz-Versuch?', o: ['Atome nehmen bei Stößen nur bestimmte Energiebeträge auf.', 'Elektronen haben eine Wellenlänge.', 'Licht löst Elektronen aus Metallen.'] },
   { q: 'Die Spannung einer Röntgenröhre wird verdoppelt. Die Grenzwellenlänge λ<sub>min</sub> …', o: ['halbiert sich', 'verdoppelt sich', 'bleibt gleich'] },
   { q: 'Wovon hängt die Lage der charakteristischen Röntgenlinien ab?', o: ['Vom Material der Anode', 'Von der Röhrenspannung', 'Von der Heizung der Kathode'] },
+  { q: 'Was sind die Fraunhofer-Linien?', o: ['Dunkle Absorptionslinien im Sonnenspektrum', 'Helle Linien einer Quecksilberlampe', 'Die Striche auf einem Gitter'] },
   { q: 'Warum haben Absorptions- und Emissionslinien eines Gases dieselben Wellenlängen?', o: ['Beide gehören zu denselben Energiedifferenzen im Atom.', 'Das ist Zufall.', 'Weil Gase alle Wellenlängen gleich behandeln.'] }
 ];
 
@@ -597,13 +708,16 @@ chips('#hFrom', [2, 3, 4, 5, 6].map(n => [n, n]), () => HA.from, k => { HA.from 
 chips('#hTo', [1, 2, 3, 4, 5].map(n => [n, n]), () => HA.to, k => { HA.to = +k; hDraw(); });
 seg('#ptMode', m => { PT.mode = m; ptDraw(); }); bind('#ptL', v => { PT.L = v; ptDraw(); });
 bind('#fhU', v => { const a = Math.round(Math.min(FH.U, v) * 10), b = Math.round(Math.max(FH.U, v) * 10); for (let i = a; i <= b; i++) FH.seen[i] = 1; FH.U = v; if (!S.x.fh && Object.keys(FH.seen).length >= 270) { S.x.fh = 1; appChanged(); } fhDraw(); });
+seg('#eaM', m => { EA.m = m; eaAll(); });
+chips('#eaGas', Object.keys(GAS).map(k => [k, GAS[k][0]]), () => EA.gas, k => { EA.gas = k; eaAll(); });
 seg('#xAn', m => { XR.an = m; xDraw(); }); bind('#xU', v => { XR.U = v; xDraw(); });
 function betDraw(c, k) { const [x, w, h] = fit(c); x.fillStyle = '#060A10'; x.fillRect(0, 0, w, h); if (k === 0) for (let i = 6; i < w - 6; i++) { x.fillStyle = css(rgb(400 + (i - 6) / (w - 12) * 300), 1); x.fillRect(i, 8, 1.5, h - 16); } if (k === 1) [656, 486, 434, 410].forEach(l => { x.fillStyle = css(rgb(l), 1); x.fillRect(6 + (l - 400) / 300 * (w - 12), 8, 3, h - 16); }); if (k === 2) { x.fillStyle = '#F4D7E4'; x.fillRect(w / 2 - 14, 8, 28, h - 16); } }
 start({
-  tabs: [['Wette', 's0', 'bet'], ['Spektren', 's1'], ['Energieniveaus', 's2'], ['Potentialtopf', 's3'], ['Franck-Hertz', 's4'], ['Röntgen', 's5'], ['Training', 's6', 'train'], ['Exit-Check', 's7', 'quiz']],
+  tabs: [['Wette', 's0', 'bet'], ['Spektren', 's1'], ['Energieniveaus', 's2'], ['Absorption', 's8'], ['Sonnenspektrum', 's9'], ['Potentialtopf', 's3'], ['Franck-Hertz', 's4'], ['Röntgen', 's5'], ['Training', 's6', 'train'], ['Exit-Check', 's7', 'quiz']],
   bet: { opts: ['Ein durchgehendes Farbband wie bei einer Glühlampe', 'Nur einige wenige farbige Linien', 'Einen einzelnen rosa Streifen'], correct: 1, draw: betDraw, later: 'Gleich vergleichst du die Spektren verschiedener Lichtquellen.', reveal: 'Leuchtender Wasserstoff sendet im Sichtbaren nur vier scharfe Linien aus. Ihre Mischung sieht rosa aus.' },
-  x: { fh: 0 }, build, gen: GEN, quiz: QUIZ,
-  draw: a => { if (a === 's1') spDraw(); if (a === 's2') hDraw(); if (a === 's3') ptDraw(); if (a === 's4') fhDraw(); if (a === 's5') xDraw(); }
+  x: { fh: 0, ea: {}, sun: [] }, build: () => { build(); buildEA(); }, gen: GEN, quiz: QUIZ,
+  draw: a => { if (a === 's1') spDraw(); if (a === 's2') hDraw(); if (a === 's3') ptDraw(); if (a === 's4') fhDraw(); if (a === 's5') xDraw(); if (a === 's8') eaAll(); if (a === 's9') soAll(); },
+  detail: { s9: () => 'Auswahl: ' + (S.x.sun.map(k => EL[k][0]).join(', ') || 'keine') }
 });
 
 </script>
