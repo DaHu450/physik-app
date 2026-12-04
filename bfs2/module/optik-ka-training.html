@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fit für die Optik-Klassenarbeit</title>
+<style>
+:root{
+  --h:#0B50C4; --text:#0B1626; --sub:#37465A; --rand:#A7B7CA; --navy:#13305A; --ok:#22703C;
+  --merke-l:#E0A800; --merke-f:#FFF6CC; --merke-t:#7A5C00; --bad:#9B2C2C; --bg:#F5F7FA;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);font-size:18px;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+.bar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.bar b{font-size:18px}
+.bar .sp{flex:1}
+.bar .pkt{background:#fff;color:var(--navy);border-radius:20px;padding:4px 14px;font-weight:700}
+h1{color:var(--h);font-size:28px;margin:12px 0 4px}
+h2{color:var(--h);font-size:22px;margin:4px 0 10px}
+.subtxt{color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+.card{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:16px;cursor:pointer;min-height:120px;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit}
+.card:hover{border-color:var(--navy)}
+.card .nr{color:var(--h);font-weight:800;font-size:15px;letter-spacing:.04em}
+.card .tt{font-weight:700;font-size:20px}
+.card .st{color:var(--sub);font-size:15px;margin-top:auto}
+.card.done{border-color:var(--ok)}
+.card.done .st{color:var(--ok);font-weight:700}
+.prog{height:10px;background:#E3E9F1;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--navy);width:0}
+.card.done .prog i{background:var(--ok)}
+.task{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:18px;margin-top:14px}
+.task .kopf{display:flex;justify-content:space-between;color:var(--sub);font-size:15px;margin-bottom:6px}
+.frage{font-size:19px;font-weight:600;margin:4px 0 12px}
+button.opt,button.btn,button.chip,select{font:inherit;min-height:48px;border-radius:10px}
+button.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--rand);padding:10px 14px;margin:8px 0;color:var(--text);cursor:pointer}
+button.opt:hover{border-color:var(--navy)}
+button.opt.right{border-color:var(--ok);background:#EAF4EC;color:var(--ok);font-weight:700}
+button.opt.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+button.btn{background:var(--navy);color:#fff;border:0;padding:10px 20px;cursor:pointer;font-weight:700}
+button.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.btn:disabled{opacity:.4;cursor:default}
+button.chip{background:#fff;border:2px solid var(--navy);color:var(--navy);padding:6px 14px;margin:4px;cursor:pointer;font-weight:600}
+button.chip.used{opacity:.3}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;display:none}
+.fb.show{display:block}
+.fb.ok{background:#EAF4EC;border:2px solid var(--ok);color:#174d29}
+.fb.no{background:#FBEDED;border:2px solid var(--bad);color:#6b1f1f}
+.merke{background:var(--merke-f);border:2px solid var(--merke-l);color:var(--merke-t);border-radius:10px;padding:10px 14px;margin:12px 0}
+.merke b{color:var(--merke-t)}
+.luecke{display:inline-block;min-width:120px;min-height:40px;border-bottom:3px solid var(--navy);margin:2px 4px;padding:2px 8px;vertical-align:middle;cursor:pointer;color:var(--navy);font-weight:700;text-align:center;background:#F2F5F9;border-radius:6px 6px 0 0}
+.luecke.ok{border-color:var(--ok);color:var(--ok);background:#EAF4EC}
+.luecke.no{border-color:var(--bad);color:var(--bad)}
+.satz{line-height:2.4;font-size:18px}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:56px;padding:6px;border:2px dashed var(--rand);border-radius:10px;margin:8px 0}
+.reihe .pf{color:var(--sub);font-weight:700}
+svg.fig{width:100%;height:auto;display:block;background:#fff;border:2px solid var(--rand);border-radius:10px;margin:6px 0}
+.lab{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 14px;margin-top:8px}
+.lab label{display:flex;align-items:center;gap:8px;min-width:0}
+.lab .num{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border:2px solid var(--navy);border-radius:50%;font-weight:700;color:var(--navy)}
+select{border:2px solid var(--rand);background:#fff;padding:6px 10px;flex:1;color:var(--text)}
+select.ok{border-color:var(--ok);color:var(--ok);font-weight:700}
+select.no{border-color:var(--bad)}
+input[type=range]{width:100%;height:44px;accent-color:var(--navy)}
+.wert{font-size:22px;font-weight:800;color:var(--navy)}
+.sortgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sortgrid .cell{border:2px solid var(--rand);border-radius:10px;padding:6px;text-align:center}
+.sortgrid select{width:100%;font-size:15px;padding:4px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.end{text-align:center;padding:24px}
+.end .big{font-size:42px;font-weight:800;color:var(--ok)}
+@media (max-width:560px){.sortgrid{grid-template-columns:repeat(2,1fr)} body{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="bar"><b>Fit für die Optik-KA</b><span class="sp"></span><span class="pkt" id="pkt">0 Punkte</span></div>
+<div class="wrap" id="app"></div>
+
+<script src="../bridge.js"></script>
+<script>
+(function(){
+"use strict";
+var C={navy:'#13305A',h:'#0B50C4',ok:'#22703C',rot:'#C0392B',grau:'#8A97A8',rand:'#A7B7CA',wasser:'#D6E8F5',glas:'#E3E7EC',gold:'#E0A800'};
+function rad(d){return d*Math.PI/180}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function el(tag,attrs,html){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}if(html!=null)e.innerHTML=html;return e}
+
+/* ---------- SVG-Helfer ---------- */
+function line(x1,y1,x2,y2,c,w,dash){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+(w||3)+'" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'}
+function ray(x1,y1,x2,y2,c,w){ // mit Pfeil in der Mitte
+  var mx=x1+(x2-x1)*.55,my=y1+(y2-y1)*.55,a=Math.atan2(y2-y1,x2-x1),s=11;
+  var p1=[mx-s*Math.cos(a-0.45),my-s*Math.sin(a-0.45)],p2=[mx-s*Math.cos(a+0.45),my-s*Math.sin(a+0.45)];
+  return line(x1,y1,x2,y2,c,w||3)+'<polygon points="'+mx+','+my+' '+p1+' '+p2+'" fill="'+c+'"/>';
+}
+function mirror(cx,cy,ang,len,back){ // ang in Grad (mathematisch, y nach oben), back: Seite der Schraffur (+1/-1)
+  var dx=Math.cos(rad(ang)),dy=-Math.sin(rad(ang)),h=len/2,s='';
+  var nx=-dy*back,ny=dx*back;
+  s+=line(cx-dx*h,cy-dy*h,cx+dx*h,cy+dy*h,C.navy,6);
+  for(var t=-h+6;t<h;t+=12){var px=cx+dx*t,py=cy+dy*t;s+=line(px,py,px+(nx-dx*0.4)*10,py+(ny-dy*0.4)*10,C.navy,1.5)}
+  return s;
+}
+function txt(x,y,t,c,size,anchor,weight){return '<text x="'+x+'" y="'+y+'" fill="'+(c||C.navy)+'" font-size="'+(size||16)+'" text-anchor="'+(anchor||'middle')+'" font-weight="'+(weight||700)+'" font-family="Segoe UI,Arial,sans-serif">'+t+'</text>'}
+function circNum(x,y,n){return '<circle cx="'+x+'" cy="'+y+'" r="14" fill="#fff" stroke="'+C.navy+'" stroke-width="2"/>'+txt(x,y+5,n,C.navy,15)}
+function arc(cx,cy,r,a1,a2,c){ // Winkel mathematisch in Grad
+  var x1=cx+r*Math.cos(rad(a1)),y1=cy-r*Math.sin(rad(a1)),x2=cx+r*Math.cos(rad(a2)),y2=cy-r*Math.sin(rad(a2));
+  var large=Math.abs(a2-a1)>180?1:0,sweep=a2>a1?0:1;
+  return '<path d="M'+x1+' '+y1+' A'+r+' '+r+' 0 '+large+' '+sweep+' '+x2+' '+y2+'" fill="none" stroke="'+c+'" stroke-width="2.5"/>';
+}
+function svg(w,h,inner){return '<svg class="fig" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
+
+/* ---------- feste Bilder ---------- */
+function bildMueller(){
+  var s='';[[60,'A',true],[150,'B',false]].forEach(function(r){var y=r[0],inn=r[2],k=inn?40:-40;
+    s+=line(110,y,410,y,C.navy,4);
+    [[110,1],[410,-1]].forEach(function(e){s+=line(e[0],y,e[0]+e[1]*k,y-34,C.navy,4)+line(e[0],y,e[0]+e[1]*k,y+34,C.navy,4)});
+    s+=txt(40,y+7,r[1],C.h,22)});
+  return svg(520,210,s);
+}
+function bildReflexLabel(){
+  var cx=260,cy=230,a=40,L=190,s='';
+  s+=mirror(cx,cy,0,380,1)+line(cx,cy,cx,30,C.grau,2,'7 6');
+  var sx=cx-L*Math.sin(rad(a)),sy=cy-L*Math.cos(rad(a)),rx=cx+L*Math.sin(rad(a));
+  s+=ray(sx,sy,cx,cy,C.rot)+ray(cx,cy,rx,sy,C.rot);
+  s+=arc(cx,cy,60,90,130,C.ok)+arc(cx,cy,78,50,90,C.ok);
+  s+=circNum(cx+150,cy+28,1)+circNum(cx+22,45,2)+circNum(cx-130,cy-95,3)+circNum(cx+130,cy-95,4)+circNum(cx-26,cy-88,5)+circNum(cx+30,cy-104,6);
+  return svg(520,270,s);
+}
+function linsenForm(x,kind){
+  var h=80,pts=[],i,t,L=[],R=[];
+  for(i=0;i<=30;i++){t=-h+i*2*h/30;var q=1-(t/h)*(t/h);
+    var l,r;
+    if(kind==='bikonvex'){l=x-12-22*q;r=x+12+22*q}
+    else if(kind==='plankonvex'){l=x-14;r=x+6+30*q}
+    else if(kind==='bikonkav'){l=x-30+20*q;r=x+30-20*q}
+    else if(kind==='platte'){l=x-16;r=x+16}
+    else {l=x-24;r=x+30-24*q}
+    L.push([l,100+t]);R.push([r,100+t])}
+  pts=L.concat(R.reverse());
+  return '<polygon points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="'+C.wasser+'" stroke="'+C.navy+'" stroke-width="3"/>';
+}
+var FORMEN=[['A','bikonvex','Sammellinse'],['B','bikonkav','Zerstreuungslinse'],['C','platte','keine Linse'],['D','plankonvex','Sammellinse'],['E','plankonkav','Zerstreuungslinse']];
+function bildLinsen(){var s='';FORMEN.forEach(function(f,i){var x=60+i*110;s+=linsenForm(x,f[1])+txt(x,215,f[0],C.h,24)});return svg(560,230,s)}
+function bildSammel(){
+  var s='',cx=260,cy=130,F=150;
+  s+=line(20,cy,560,cy,C.grau,2,'7 6');
+  s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="16" ry="105" fill="'+C.wasser+'" stroke="'+C.navy+'" stroke-width="3"/>';
+  [-60,0,60].forEach(function(y){s+=ray(30,cy+y,cx,cy+y,C.rot,2.5);var k=-y/F;s+=line(cx,cy+y,cx+260,cy+y+k*260,C.rot,2.5)});
+  s+='<circle cx="'+(cx+F)+'" cy="'+cy+'" r="6" fill="'+C.navy+'"/>';
+  s+=line(cx,cy+118,cx+F,cy+118,C.navy,2)+'<polygon points="'+(cx+F)+','+(cy+118)+' '+(cx+F-10)+','+(cy+112)+' '+(cx+F-10)+','+(cy+124)+'" fill="'+C.navy+'"/><polygon points="'+cx+','+(cy+118)+' '+(cx+10)+','+(cy+112)+' '+(cx+10)+','+(cy+124)+'" fill="'+C.navy+'"/>';
+  s+=circNum(cx+40,cy-112,1)+circNum(cx+F+20,cy-22,2)+circNum(60,cy+22,3)+circNum(cx+F/2,cy+146,4);
+  return svg(580,290,s);
+}
+function periskopGrund(){
+  var s='';
+  s+='<rect x="30" y="140" width="110" height="200" fill="#E1E5EA" stroke="'+C.grau+'"/>'+txt(85,250,'Mauer','#55606E',16);
+  s+=line(220,110,220,340,C.navy,4)+line(290,60,290,280,C.navy,4)+line(220,340,290,340,C.navy,4)+line(220,60,290,60,C.navy,4);
+  s+=mirror(255,85,-45,90,-1)+mirror(255,305,-45,90,1);
+  s+='<circle cx="60" cy="85" r="18" fill="'+C.gold+'" stroke="'+C.navy+'" stroke-width="2"/>';
+  s+='<ellipse cx="405" cy="305" rx="22" ry="12" fill="#fff" stroke="'+C.navy+'" stroke-width="2"/><circle cx="397" cy="305" r="6" fill="'+C.navy+'"/>';
+  return s;
+}
+function bildPeriskop(variante){
+  var s=periskopGrund();
+  if(variante==null||variante===0) s+=ray(80,85,255,85,C.rot)+ray(255,85,255,305,C.rot)+ray(255,305,380,305,C.rot);
+  else if(variante===1) s+=ray(80,85,255,85,C.rot)+ray(255,85,380,180,C.rot);
+  else if(variante===2) s+=ray(80,85,255,85,C.rot)+ray(255,85,255,305,C.rot)+ray(255,305,150,380,C.rot);
+  else if(variante===-1) s+=ray(80,85,200,85,C.rot);
+  return svg(460,380,s);
+}
+function bildFisch(){
+  var s='<rect x="0" y="150" width="460" height="150" fill="'+C.wasser+'"/>'+line(0,150,460,150,C.navy,2);
+  s+='<ellipse cx="290" cy="240" rx="38" ry="16" fill="'+C.gold+'" stroke="'+C.navy+'" stroke-width="2"/><polygon points="325,240 350,222 350,258" fill="'+C.gold+'" stroke="'+C.navy+'" stroke-width="2"/>';
+  s+='<ellipse cx="60" cy="60" rx="24" ry="13" fill="#fff" stroke="'+C.navy+'" stroke-width="2"/><circle cx="68" cy="60" r="7" fill="'+C.navy+'"/>'+txt(60,95,'Angler',C.navy,14);
+  s+=txt(440,288,'Wasser',C.navy,15,'end');
+  return svg(460,300,s);
+}
+/* ---------- Aufgaben ---------- */
+var STATIONEN=[
+ {id:'sehen',nr:'Station 1',titel:'Optische Täuschungen',info:'Warum sich das Gehirn manchmal täuscht – und wie du es merkst.',aufgaben:[
+  {id:'s2',typ:'mc',bild:bildMueller,frage:'Welche Linie ist länger?',opt:['A','B','beide gleich lang'],r:2,erkl:'Beide sind gleich lang! Die Pfeilspitzen täuschen das Gehirn.'},
+  {id:'s5',typ:'mc',frage:'Wie findest du sicher heraus, ob zwei Linien gleich lang sind?',opt:['genau hinschauen','mit dem Lineal nachmessen','den Nachbarn fragen'],r:1,erkl:'Den Augen kann man nicht immer trauen. Messen ist sicher.'},
+  {id:'s6',typ:'mc',frage:'Warum sieht Linie B länger aus, obwohl sie gleich lang ist?',opt:['Das Lineal ist ungenau.','Das Gehirn vergleicht mit der Umgebung.','Das Licht ist zu schwach.'],r:1,erkl:'Das Gehirn schaut nie nur auf ein Ding allein. Es vergleicht immer mit der Umgebung – hier mit den Pfeilspitzen.'},
+  {id:'s4',typ:'luecke',frage:'Ergänze den Merksatz.',satz:'Bei einer optischen Täuschung sehen wir etwas anders, als es {wirklich} ist. Das {Gehirn} vergleicht immer mit der {Umgebung}.',extra:['Licht','Lineal']}
+ ]},
+ {id:'spiegel',nr:'Station 2',titel:'Licht am Spiegel',info:'Das Reflexionsgesetz – und wo man die Winkel misst.',aufgaben:[
+  {id:'r1b',typ:'eintippen',bild:bildReflexLabel,frage:'Beschrifte das Bild. <b>Schreib</b> die Begriffe selbst – wie in der Klassenarbeit.',namen:['Spiegel','Lot','einfallender Strahl','reflektierter Strahl','Einfallswinkel','Reflexionswinkel'],
+    gilt:[['spiegel'],['lot'],['einfallender strahl','einfallende strahl','einfallender lichtstrahl','einfallende lichtstrahl'],['reflektierter strahl','reflektierte strahl','reflektierter lichtstrahl','ausfallender strahl','ausfallende strahl'],['einfallswinkel','einfallswinkel alpha','einfallswinkel a','alpha'],['reflexionswinkel','reflexionswinkel beta','ausfallswinkel','beta']],
+    erkl:'Das Lot steht senkrecht auf dem Spiegel. α und β liegen zwischen Strahl und Lot.'},
+  {id:'r1c',typ:'lot',frage:'Schiefer Spiegel: Welche gestrichelte Linie ist das Lot? Tippe auf A, B oder C.',erkl:'Das Lot steht immer senkrecht (90°) auf dem Spiegel – auch wenn der Spiegel schief ist. Es ist also nicht einfach die senkrechte Linie nach oben.'},
+  {id:'r2',typ:'mc',frage:'Die Winkel α und β misst man immer …',opt:['zum Spiegel','zum Lot','zum Boden'],r:1,erkl:'Immer zum Lot! Das ist der häufigste Fehler in der Klassenarbeit.'},
+  {id:'r3',typ:'winkel',frage:'Stell den reflektierten Strahl richtig ein.',erkl:'Einfallswinkel α = Reflexionswinkel β. Beide zum Lot gemessen.'},
+  {id:'r4',typ:'mc',frage:'Ein Strahl trifft auf einen Spiegel. Zwischen Strahl und <b>Spiegel</b> sind 60°. Wie groß ist der Einfallswinkel α?',opt:['60°','30°','120°','90°'],r:1,erkl:'Lot und Spiegel bilden 90°. Also α = 90° − 60° = 30°.'},
+  {id:'r5',typ:'mc',frage:'α = 25°. Wie groß ist β?',opt:['25°','65°','50°'],r:0,erkl:'Reflexionsgesetz: β = α = 25°.'}
+ ]},
+ {id:'periskop',nr:'Station 3',titel:'Um die Ecke schauen',info:'Spiegel richtig stellen – vom Laser-Tresor bis zum Periskop.',aufgaben:[
+  {id:'p1',typ:'stellen',frage:'Dreh den Spiegel so, dass das Licht die Zielscheibe trifft.',erkl:'Der Spiegel steht genau in der Mitte zwischen ankommendem und weitergehendem Strahl. Dann sind α und β gleich.'},
+  {id:'p1b',typ:'pfad',frage:'Periskop: Welcher Weg des Lichts stimmt? Tippe auf A, B oder C.',erkl:'Das Licht geht waagrecht zu Spiegel 1, wird senkrecht nach unten gespiegelt und an Spiegel 2 waagrecht ins Auge.'},
+  {id:'p2',typ:'mc',bild:bildPeriskop,frage:'Um wie viel Grad biegt das Licht an jedem Spiegel im Periskop ab?',opt:['45°','90°','180°'],r:1,erkl:'Die Spiegel stehen unter 45°. Das Licht biegt an jedem Spiegel um 90° ab.'},
+  {id:'p3',typ:'mc',frage:'Mit einem Spiegel sieht man Spiegelschrift. Warum kann man im Periskop normal lesen?',opt:['Der zweite Spiegel dreht es wieder zurück.','Das Rohr ist lang genug.','Das Licht wird schneller.'],r:0,erkl:'Zweimal vertauscht ist wieder richtig herum.'},
+  {id:'p4',typ:'mc',frage:'Zwei Spiegel im rechten Winkel (wie ein offenes Buch). Licht fällt schräg hinein. Was passiert?',opt:['Es kommt immer dorthin zurück, wo es herkam.','Es geht jedes Mal woanders hin.','Es bleibt zwischen den Spiegeln.'],r:0,erkl:'Das ist der Trick vom Katzenauge am Fahrrad.'}
+ ]},
+ {id:'brechung',nr:'Station 4',titel:'Licht macht einen Knick',info:'Brechung: zum Lot hin, vom Lot weg – und der Fisch-Trick.',aufgaben:[
+  {id:'b1',typ:'knick',frage:'Wie läuft der Strahl weiter? Tippe auf A, B oder C.',erkl:'Luft → Wasser/Glas: zum Lot hin. Wasser/Glas → Luft: vom Lot weg. Senkrecht: gerade durch.'},
+  {id:'b2',typ:'luecke',frage:'Ergänze den Merksatz.',satz:'Licht geht schräg von Luft in Wasser. Es macht einen Knick. Das nennt man {Brechung}. Von Luft in Glas knickt das Licht {zum Lot hin}. Von Glas in Luft knickt das Licht {vom Lot weg}. Trifft das Licht {senkrecht} auf, geht es gerade durch.',extra:['Spiegelung','parallel']},
+  {id:'b3',typ:'mc',frage:'Ein Stift im Wasserglas sieht geknickt aus. Warum?',opt:['Das Licht wird an der Wasseroberfläche gebrochen.','Das Wasser biegt den Stift.','Das Licht wird am Glas gespiegelt.'],r:0,erkl:'Das Licht vom Stift macht an der Oberfläche einen Knick. Das Auge merkt den Knick nicht.'},
+  {id:'b4a',typ:'mc',bild:bildFisch,frage:'Der Angler schaut auf den Fisch im Wasser. Der Fisch sieht für ihn so aus, als wäre er …',opt:['höher','tiefer','genau da, wo er wirklich ist'],r:0,erkl:'Das Licht vom Fisch knickt an der Wasseroberfläche. Das Auge verlängert den Strahl gerade nach hinten – darum sieht der Fisch höher aus.'},
+  {id:'b4b',typ:'mc',bild:bildFisch,frage:'Wohin muss der Angler mit dem Speer zielen?',opt:['etwas höher','etwas tiefer','genau dorthin, wo er den Fisch sieht'],r:1,erkl:'Der echte Fisch ist tiefer, als er aussieht. Also tiefer zielen.'},
+  {id:'b5',typ:'mc',frage:'Eine Münze liegt in einer Tasse und ist gerade nicht zu sehen. Man gießt Wasser ein – die Münze taucht auf. Warum?',opt:['Das Licht knickt an der Oberfläche und kommt über den Rand ins Auge.','Das Wasser hebt die Münze hoch.','Das Wasser macht die Münze heller.'],r:0,erkl:'Brechung: Das Licht wird an der Wasseroberfläche vom Lot weg gebrochen.'},
+  {id:'b6',typ:'mc',frage:'Licht im Glas trifft sehr schräg auf Luft. Es kommt nicht raus und wird komplett zurückgespiegelt. Wo nutzt man das?',opt:['im Glasfaserkabel','in der Lupe','im Badspiegel'],r:0,erkl:'Totalreflexion: So läuft Licht im Glasfaserkabel um jede Kurve.'}
+ ]},
+ {id:'linsen',nr:'Station 5',titel:'Linsen',info:'Sammellinse, Zerstreuungslinse, Brennpunkt und Brennweite.',aufgaben:[
+  {id:'l1',typ:'sortieren',bild:bildLinsen,frage:'Was ist was? Wähle für jeden Glaskörper aus.',erkl:'Mitte dick (konvex) = Sammellinse. Mitte dünn (konkav) = Zerstreuungslinse. Eine Glasplatte ist keine Linse.'},
+  {id:'l2',typ:'beschriften',bild:bildSammel,frage:'Beschrifte die Sammellinse.',namen:['Linse','Brennpunkt F','optische Achse','Brennweite f'],erkl:'Paralleles Licht trifft sich im Brennpunkt F. Der Abstand Linse – F ist die Brennweite f.'},
+  {id:'l3',typ:'mc',frage:'Je dicker eine Sammellinse ist, desto …',opt:['kleiner ist ihre Brennweite.','größer ist ihre Brennweite.','heller ist das Licht.'],r:0,erkl:'Dicke Linse knickt stärker – das Licht trifft sich früher. F rückt näher an die Linse.'},
+  {id:'l4',typ:'mc',frage:'Was macht paralleles Licht hinter einer Zerstreuungslinse?',opt:['Es trifft sich im Brennpunkt.','Es läuft auseinander.','Es geht gerade weiter.'],r:1,erkl:'Es läuft auseinander. Der Brennpunkt ist nur scheinbar (virtuell).'},
+  {id:'l5',typ:'mc',frage:'Ein Pfeil hinter einem runden Wasserglas dreht sich plötzlich um. Was wirkt hier wie eine Sammellinse?',opt:['das Wasser im runden Glas','die Luft im Raum','der Tisch'],r:0,erkl:'Das runde Wasserglas ist in der Mitte dick – wie eine Sammellinse.'},
+  {id:'l7',typ:'mc',frage:'„Mit einem Stück Eis kann man ein Feuer anzünden.“',opt:['stimmt','stimmt nicht'],r:0,erkl:'Stimmt! Ein Eisklotz in Linsenform bündelt das Sonnenlicht wie ein Brennglas.'}
+ ]}
+];
+var ALLE={};STATIONEN.forEach(function(s){s.aufgaben.forEach(function(a){ALLE[a.id]=a})});
+
+/* ---------- Stand ---------- */
+var stand={punkte:0,erg:{}}; // erg[id]={ok:true,pkt:n,versuche:n}
+var ready=false;
+function changed(){ if(ready && window.AppBridge && AppBridge.changed) try{AppBridge.changed()}catch(e){} }
+function erledigtIn(s){return s.aufgaben.filter(function(a){return stand.erg[a.id]&&stand.erg[a.id].ok}).length}
+function versuch(id){var e=stand.erg[id]||(stand.erg[id]={ok:false,pkt:0,versuche:0});e.versuche++;return e}
+function geloest(id){var e=stand.erg[id]||versuch(id);if(e.ok)return 0;e.ok=true;var p=e.versuche<=1?2:1;e.pkt=p;stand.punkte+=p;updPkt();changed();return p}
+function falsch(id){changed()}
+function updPkt(){document.getElementById('pkt').textContent=stand.punkte+' Punkte'}
+
+/* ---------- Ansichten ---------- */
+var app=document.getElementById('app');
+function start(){
+  app.innerHTML='';
+  app.appendChild(el('h1',null,'Fit für die Optik-Klassenarbeit'));
+  app.appendChild(el('p',{class:'subtxt'},'Fünf Stationen, alles aus dem Unterricht. Du darfst so oft probieren, wie du willst. Klappt es beim ersten Mal, gibt es 2 Punkte, sonst 1.'));
+  app.appendChild(el('div',{class:'merke'},'<b>Merke für die KA:</b> Immer mit Lineal und Geodreieck zeichnen. Winkel misst man <b>immer zum Lot</b>.'));
+  var g=el('div',{class:'grid'});
+  STATIONEN.forEach(function(s){
+    var n=erledigtIn(s),t=s.aufgaben.length,done=n===t;
+    var c=el('button',{class:'card'+(done?' done':''),type:'button'});
+    c.innerHTML='<span class="nr">'+s.nr.toUpperCase()+'</span><span class="tt">'+s.titel+'</span><span class="subtxt" style="font-size:15px">'+s.info+'</span><span class="st">'+(done?'✓ geschafft':n+' von '+t+' Aufgaben')+'</span><div class="prog"><i style="width:'+(100*n/t)+'%"></i></div>';
+    c.onclick=function(){station(s,0)};
+    g.appendChild(c)});
+  app.appendChild(g);
+  var alle=STATIONEN.every(function(s){return erledigtIn(s)===s.aufgaben.length});
+  if(alle){app.appendChild(el('div',{class:'task end'},'<div class="big">Alles geschafft!</div><p>Du hast '+stand.punkte+' Punkte. Du bist fit für die Klassenarbeit.</p>'))}
+  window.scrollTo(0,0);
+}
+function station(s,i){
+  app.innerHTML='';
+  var top=el('div',{class:'top'});
+  var zur=el('button',{class:'btn ghost',type:'button'},'← Übersicht');zur.onclick=start;top.appendChild(zur);
+  app.appendChild(top);
+  app.appendChild(el('h2',null,s.nr+': '+s.titel));
+  var a=s.aufgaben[i];
+  var box=el('div',{class:'task'});
+  box.appendChild(el('div',{class:'kopf'},'<span>Aufgabe '+(i+1)+' von '+s.aufgaben.length+'</span><span>'+((stand.erg[a.id]&&stand.erg[a.id].ok)?'✓ gelöst':'')+'</span>'));
+  if(a.bild) box.insertAdjacentHTML('beforeend',a.bild());
+  box.appendChild(el('div',{class:'frage'},a.frage));
+  var fb=el('div',{class:'fb'});
+  var nav=el('div',{class:'row'});
+  var weiter=el('button',{class:'btn',type:'button'},i<s.aufgaben.length-1?'Weiter →':'Station fertig ✓');
+  weiter.onclick=function(){ if(i<s.aufgaben.length-1) station(s,i+1); else start(); };
+  var zurueck=el('button',{class:'btn ghost',type:'button'},'← Zurück'); zurueck.onclick=function(){station(s,i-1)}; if(i===0) zurueck.disabled=true;
+  function ok(msg){var p=geloest(a.id);fb.className='fb ok show';fb.innerHTML='<b>Richtig!</b> '+(p?'+'+p+' P. ':'')+(msg||a.erkl||'');box.querySelector('.kopf span:last-child').textContent='✓ gelöst'}
+  function no(msg){falsch(a.id);fb.className='fb no show';fb.innerHTML='<b>Noch nicht.</b> '+(msg||'Schau nochmal genau hin und probier es erneut.')}
+  TYPEN[a.typ](a,box,ok,no);
+  box.appendChild(fb);
+  nav.appendChild(zurueck);nav.appendChild(weiter);
+  box.appendChild(nav);
+  app.appendChild(box);
+  window.scrollTo(0,0);
+}
+
+/* ---------- Aufgabentypen ---------- */
+var TYPEN={};
+TYPEN.mc=function(a,box,ok,no){
+  var idx=shuffle(a.opt.map(function(_,i){return i}));
+  var fertig=stand.erg[a.id]&&stand.erg[a.id].ok;
+  idx.forEach(function(k){
+    var b=el('button',{class:'opt',type:'button'},a.opt[k]);
+    if(fertig&&k===a.r)b.classList.add('right');
+    b.onclick=function(){
+      if(box.dataset.fertig)return;
+      versuch(a.id);
+      if(k===a.r){b.classList.add('right');box.dataset.fertig=1;ok()}else{b.classList.add('wrong');no()}
+    };
+    box.appendChild(b)});
+};
+TYPEN.reihe=function(a,box,ok,no){
+  var reihe=el('div',{class:'reihe'}),pool=el('div',{class:'row'}),gew=[];
+  function zeichne(){reihe.innerHTML=gew.length?gew.map(function(w,i){return '<span class="pf">'+(i?'→ ':'')+'</span><b>'+w+'</b>'}).join(' '):'<span class="subtxt">tippe unten …</span>'}
+  shuffle(a.teile).forEach(function(w){var c=el('button',{class:'chip',type:'button'},w);c.onclick=function(){if(c.classList.contains('used'))return;c.classList.add('used');gew.push(w);zeichne();
+    if(gew.length===a.teile.length){versuch(a.id);if(gew.join()===a.teile.join())ok();else{no('Die Reihenfolge stimmt noch nicht. Womit fängt alles an? Tippe auf „Neu starten“.');}}};pool.appendChild(c)});
+  var reset=el('button',{class:'btn ghost',type:'button'},'Neu starten');reset.onclick=function(){gew=[];zeichne();pool.querySelectorAll('.chip').forEach(function(c){c.classList.remove('used')})};
+  zeichne();box.appendChild(reihe);box.appendChild(pool);var r=el('div',{class:'row'});r.appendChild(reset);box.appendChild(r);
+};
+TYPEN.luecke=function(a,box,ok,no){
+  var teile=a.satz.split(/\{([^}]+)\}/),ziel=[],satz=el('div',{class:'satz'}),aktiv=null,slots=[];
+  teile.forEach(function(t,i){if(i%2===0)satz.appendChild(document.createTextNode(t));else{ziel.push(t);var s=el('span',{class:'luecke',tabindex:0},'&nbsp;');s.dataset.i=slots.length;slots.push(s);s.onclick=function(){if(s.dataset.w){frei(s)}};satz.appendChild(s)}});
+  var pool=el('div',{class:'row'});
+  function frei(s){var w=s.dataset.w;s.innerHTML='&nbsp;';delete s.dataset.w;s.classList.remove('no','ok');pool.querySelectorAll('.chip').forEach(function(c){if(c.textContent===w&&c.classList.contains('used')&&!c.dataset.back){c.classList.remove('used')}})}
+  shuffle(ziel.concat(a.extra||[])).forEach(function(w){var c=el('button',{class:'chip',type:'button'},w);c.onclick=function(){if(c.classList.contains('used'))return;var s=slots.filter(function(x){return !x.dataset.w})[0];if(!s)return;s.dataset.w=w;s.textContent=w;c.classList.add('used')};pool.appendChild(c)});
+  var pr=el('button',{class:'btn',type:'button'},'Prüfen');
+  pr.onclick=function(){if(slots.some(function(s){return !s.dataset.w})){no('Füll erst alle Lücken.');return}
+    versuch(a.id);var alle=true;slots.forEach(function(s,i){var r=s.dataset.w===ziel[i];s.classList.toggle('ok',r);s.classList.toggle('no',!r);if(!r)alle=false});
+    if(alle)ok();else no('Die rot markierten Lücken stimmen nicht. Tipp drauf, dann wird das Wort wieder frei.')};
+  box.appendChild(satz);box.appendChild(el('p',{class:'subtxt'},'Tippe ein Wort an – es kommt in die nächste freie Lücke. Tippe auf eine Lücke, um sie zu leeren.'));box.appendChild(pool);var r=el('div',{class:'row'});r.appendChild(pr);box.appendChild(r);
+};
+TYPEN.beschriften=function(a,box,ok,no){
+  var g=el('div',{class:'lab'}),sel=[];
+  a.namen.forEach(function(n,i){var l=el('label');l.innerHTML='<span class="num">'+(i+1)+'</span>';var s=el('select');s.innerHTML='<option value="">– wählen –</option>'+shuffle(a.namen).map(function(x){return '<option>'+x+'</option>'}).join('');l.appendChild(s);sel.push(s);g.appendChild(l)});
+  var pr=el('button',{class:'btn',type:'button'},'Prüfen');
+  pr.onclick=function(){if(sel.some(function(s){return !s.value})){no('Wähl für jede Zahl etwas aus.');return}
+    versuch(a.id);var alle=true;sel.forEach(function(s,i){var r=s.value===a.namen[i];s.className=r?'ok':'no';if(!r)alle=false});
+    if(alle)ok();else no('Die rot umrandeten stimmen noch nicht.')};
+  box.appendChild(g);var r=el('div',{class:'row'});r.appendChild(pr);box.appendChild(r);
+};
+TYPEN.sortieren=function(a,box,ok,no){
+  var g=el('div',{class:'sortgrid'}),sel=[];
+  FORMEN.forEach(function(f){var c=el('div',{class:'cell'});c.innerHTML='<b style="color:#0B50C4;font-size:20px">'+f[0]+'</b>';var s=el('select');s.innerHTML='<option value="">?</option><option>Sammellinse</option><option>Zerstreuungslinse</option><option>keine Linse</option>';c.appendChild(s);sel.push(s);g.appendChild(c)});
+  var pr=el('button',{class:'btn',type:'button'},'Prüfen');
+  pr.onclick=function(){if(sel.some(function(s){return !s.value})){no('Wähl für jeden Glaskörper etwas aus.');return}
+    versuch(a.id);var alle=true;sel.forEach(function(s,i){var r=s.value===FORMEN[i][2];s.className=r?'ok':'no';if(!r)alle=false});
+    if(alle)ok();else no('Schau auf die Mitte: dick oder dünn?')};
+  box.appendChild(g);var r=el('div',{class:'row'});r.appendChild(pr);box.appendChild(r);
+};
+
+/* Winkel-Trainer: 3 Runden */
+TYPEN.winkel=function(a,box,ok,no){
+  var RUNDEN=[{tilt:0,alpha:40,text:'Der Einfallswinkel ist α = 40°.'},{tilt:0,alpha:25,spiegel:true,text:'Zwischen Strahl und <b>Spiegel</b> sind 65°.'},{tilt:15,alpha:35,text:'Schiefer Spiegel! Der Einfallswinkel ist α = 35°.'}];
+  var runde=0,beta=10,lot=false;
+  var info=el('p',{style:'font-weight:600'}),fig=el('div'),wert=el('div',{class:'row'}),sl=el('input',{type:'range',min:0,max:85,step:1,value:10});
+  var lotBtn=el('button',{class:'btn ghost',type:'button'},'Lot zeigen'),pr=el('button',{class:'btn',type:'button'},'Prüfen');
+  function draw(){
+    var R=RUNDEN[runde],cx=280,cy=240,L=200,n=90+R.tilt,s='';
+    s+=mirror(cx,cy,R.tilt,440,1);
+    if(lot)s+=line(cx,cy,cx+210*Math.cos(rad(n)),cy-210*Math.sin(rad(n)),C.grau,2,'7 6');
+    var ain=n+R.alpha,aout=n-beta;
+    s+=ray(cx+L*Math.cos(rad(ain)),cy-L*Math.sin(rad(ain)),cx,cy,C.rot);
+    s+=line(cx,cy,cx+L*Math.cos(rad(aout)),cy-L*Math.sin(rad(aout)),C.h,4)+'<circle cx="'+(cx+L*Math.cos(rad(aout)))+'" cy="'+(cy-L*Math.sin(rad(aout)))+'" r="9" fill="'+C.h+'"/>';
+    if(lot){s+=arc(cx,cy,60,n,ain,C.ok)+arc(cx,cy,75,aout,n,C.h)}
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+C.navy+'"/>'+txt(cx+14,cy+28,'P',C.navy,16);
+    fig.innerHTML=svg(560,290,s);
+    info.innerHTML='Runde '+(runde+1)+' von 3: '+R.text+' Stell den blauen Strahl mit dem Regler ein.';
+    wert.innerHTML='<span>Winkel blauer Strahl zum Lot: </span><span class="wert">'+beta+'°</span>';
+  }
+  sl.oninput=function(){beta=+sl.value;draw()};
+  lotBtn.onclick=function(){lot=!lot;lotBtn.textContent=lot?'Lot ausblenden':'Lot zeigen';draw()};
+  pr.onclick=function(){var R=RUNDEN[runde];
+    if(Math.abs(beta-R.alpha)<=2){ if(runde<2){runde++;beta=10;sl.value=10;lot=false;lotBtn.textContent='Lot zeigen';draw();
+        var f=box.querySelector('.fb');f.className='fb ok show';f.innerHTML='<b>Genau!</b> β = α = '+R.alpha+'°. Weiter mit Runde '+(runde+1)+'.'} else {pr.disabled=true;ok()} }
+    else { versuch(a.id);
+      no(R.spiegel?'Achtung: 65° sind zum Spiegel gemessen. Zum Lot sind es 90° − 65° = 25°.':(lot?'Vergleiche die beiden Bögen. Sie müssen gleich groß sein.':'Tipp: Lass dir das Lot anzeigen.'))}
+  };
+  if(stand.erg[a.id]&&stand.erg[a.id].ok){runde=2}
+  box.appendChild(info);box.appendChild(fig);box.appendChild(wert);box.appendChild(sl);var r=el('div',{class:'row'});r.appendChild(lotBtn);r.appendChild(pr);box.appendChild(r);draw();
+};
+
+/* Spiegel stellen: 3 Runden */
+TYPEN.stellen=function(a,box,ok,no){
+  var RUNDEN=[{ziel:90,text:'Das Licht soll nach oben.'},{ziel:-90,text:'Jetzt soll es nach unten.'},{ziel:150,text:'Und jetzt schräg nach links oben.'}];
+  var runde=0,m=150;
+  var info=el('p',{style:'font-weight:600'}),fig=el('div'),wert=el('div',{class:'row'}),sl=el('input',{type:'range',min:0,max:179,step:1,value:150});
+  var pr=el('button',{class:'btn',type:'button'},'Prüfen');
+  function aus(){ // einfallend Richtung (1,0), Spiegel unter m Grad
+    var dx=Math.cos(rad(m)),dy=Math.sin(rad(m)),nx=-dy,ny=dx,dot=1*nx;
+    var rx=1-2*dot*nx,ry=0-2*dot*ny;return Math.atan2(ry,rx)*180/Math.PI }
+  function draw(){
+    var R=RUNDEN[runde],cx=300,cy=170,s='',out=aus(),L=150;
+    var tx=cx+140*Math.cos(rad(R.ziel)),ty=cy-140*Math.sin(rad(R.ziel));
+    s+='<circle cx="'+tx+'" cy="'+ty+'" r="22" fill="#fff" stroke="'+C.navy+'" stroke-width="3"/><circle cx="'+tx+'" cy="'+ty+'" r="12" fill="'+C.gold+'"/><circle cx="'+tx+'" cy="'+ty+'" r="4" fill="'+C.navy+'"/>';
+    s+=txt(40,cy-14,'Laser',C.navy,14,'start')+'<rect x="20" y="'+(cy-10)+'" width="40" height="20" rx="4" fill="'+C.navy+'"/>';
+    s+=ray(60,cy,cx,cy,C.rot);
+    s+=mirror(cx,cy,m,110,1);
+    s+=line(cx,cy,cx+L*1.4*Math.cos(rad(out)),cy-L*1.4*Math.sin(rad(out)),C.rot,3);
+    fig.innerHTML=svg(600,340,s);
+    info.innerHTML='Runde '+(runde+1)+' von 3: '+R.text+' Dreh den Spiegel mit dem Regler.';
+    wert.innerHTML='<span>Spiegel gedreht um: </span><span class="wert">'+m+'°</span>';
+  }
+  function diff(a,b){var d=((a-b)%360+540)%360-180;return Math.abs(d)}
+  sl.oninput=function(){m=+sl.value;draw()};
+  pr.onclick=function(){var R=RUNDEN[runde];
+    if(diff(aus(),R.ziel)<=5){ if(runde<2){runde++;draw();var f=box.querySelector('.fb');f.className='fb ok show';f.innerHTML='<b>Treffer!</b> Weiter mit Runde '+(runde+1)+'.'} else {pr.disabled=true;ok()} }
+    else {versuch(a.id);no('Daneben. Tipp: Der Spiegel steht genau in der Mitte zwischen ankommendem und weitergehendem Strahl.')}
+  };
+  box.appendChild(info);box.appendChild(fig);box.appendChild(wert);box.appendChild(sl);var r=el('div',{class:'row'});r.appendChild(pr);box.appendChild(r);draw();
+};
+
+/* Begriffe selbst eintippen, kleine Tippfehler erlaubt */
+function norm(t){return (t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/α/g,'alpha').replace(/β/g,'beta').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(der|die|das|ein|eine|einen) /,'')}
+function abst(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function passt(ein,liste){var e=norm(ein);if(!e)return false;return liste.some(function(z){z=norm(z);var tol=z.length>9?2:(z.length>4?1:0);return abst(e,z)<=tol})}
+TYPEN.eintippen=function(a,box,ok,no){
+  var g=el('div',{class:'lab'}),inp=[];
+  a.namen.forEach(function(n,i){var l=el('label');l.innerHTML='<span class="num">'+(i+1)+'</span>';
+    var t=el('input',{type:'text',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'Begriff '+(i+1)});
+    t.style.cssText='flex:1;min-width:0;width:100%;min-height:48px;font:inherit;font-size:17px;border:2px solid #A7B7CA;border-radius:10px;padding:6px 10px';
+    l.appendChild(t);inp.push(t);g.appendChild(l)});
+  var pr=el('button',{class:'btn',type:'button'},'Prüfen'),hilfe=el('button',{class:'btn ghost',type:'button'},'Tipp: Anfangsbuchstaben');
+  hilfe.onclick=function(){inp.forEach(function(t,i){if(!t.value)t.placeholder=a.namen[i].charAt(0)+' …'})};
+  pr.onclick=function(){if(inp.some(function(t){return !t.value.trim()})){no('Schreib in jedes Feld einen Begriff.');return}
+    versuch(a.id);var alle=true;inp.forEach(function(t,i){var r=passt(t.value,a.gilt[i]);t.style.borderColor=r?'#22703C':'#9B2C2C';t.style.color=r?'#22703C':'';if(!r)alle=false});
+    if(alle)ok();else no('Die rot umrandeten stimmen noch nicht. Kleine Tippfehler sind okay – aber der Begriff muss stimmen.')};
+  box.appendChild(g);var r=el('div',{class:'row'});r.appendChild(pr);r.appendChild(hilfe);box.appendChild(r);
+};
+
+/* Lot finden am schiefen Spiegel: 2 Runden */
+TYPEN.lot=function(a,box,ok,no){
+  var RUNDEN=[{tilt:20,alpha:35},{tilt:-25,alpha:30}];
+  var runde=0,fig=el('div'),info=el('p',{style:'font-weight:600'}),kn=el('div',{class:'row'}),richtig;
+  function draw(){
+    var R=RUNDEN[runde],cx=280,cy=215,s='',L=180,n=90+R.tilt;
+    s+=mirror(cx,cy,R.tilt,380,1);
+    var ain=n+R.alpha;s+=ray(cx+210*Math.cos(rad(ain)),cy-210*Math.sin(rad(ain)),cx,cy,C.rot);
+    var kand=shuffle([{w:n,ok:true},{w:90,ok:false},{w:n+(R.tilt>0?-55:55),ok:false}]),labs=['A','B','C'];richtig=null;
+    kand.forEach(function(k,i){var ex=cx+L*Math.cos(rad(k.w)),ey=cy-L*Math.sin(rad(k.w));
+      s+=line(cx,cy,ex,ey,C.h,3,'9 7')+'<circle cx="'+ex+'" cy="'+ey+'" r="16" fill="#fff" stroke="'+C.h+'" stroke-width="2.5"/>'+txt(ex,ey+6,labs[i],C.h,17);
+      if(k.ok)richtig=labs[i]});
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+C.navy+'"/>';
+    fig.innerHTML=svg(560,290,s);
+    info.innerHTML='Runde '+(runde+1)+' von 2';
+    kn.innerHTML='';
+    labs.forEach(function(Lb){var bt=el('button',{class:'btn',type:'button'},Lb);bt.onclick=function(){
+      if(Lb===richtig){if(runde<1){runde++;draw();var f=box.querySelector('.fb');f.className='fb ok show';f.innerHTML='<b>Richtig!</b> Das Lot steht senkrecht auf dem Spiegel. Noch eine Runde.'}else{kn.querySelectorAll('button').forEach(function(x){x.disabled=true});ok()}}
+      else{versuch(a.id);no('Leg dein Geodreieck gedanklich an den Spiegel: Das Lot bildet mit dem Spiegel einen rechten Winkel (90°).')}};kn.appendChild(bt)});
+  }
+  box.appendChild(info);box.appendChild(fig);box.appendChild(kn);draw();
+};
+
+/* Periskop: richtigen Lichtweg wählen */
+TYPEN.pfad=function(a,box,ok,no){
+  var reihe=shuffle([0,1,2]),labs=['A','B','C'],g=el('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px'});
+  reihe.forEach(function(v,i){var b=el('button',{class:'opt',type:'button',style:'padding:6px;text-align:center'});
+    b.innerHTML='<b style="color:#0B50C4;font-size:20px">'+labs[i]+'</b>'+bildPeriskop(v);
+    b.onclick=function(){if(box.dataset.fertig)return;versuch(a.id);
+      if(v===0){b.classList.add('right');box.dataset.fertig=1;ok()}else{b.classList.add('wrong');no(v===1?'An einem Spiegel geht das Licht nicht einfach schräg weiter. Bei 45° biegt es um 90° ab.':'Schau auf Spiegel 2: Wohin muss das Licht, damit es ins Auge kommt?')}};
+    g.appendChild(b)});
+  box.appendChild(g);
+};
+
+/* Knick-Trainer: 3 Fälle */
+TYPEN.knick=function(a,box,ok,no){
+  var FAELLE=shuffle([{oben:'Luft',unten:'Wasser',vonUnten:false,alpha:50,n1:1,n2:1.33,richtig:'zum Lot hin'},{oben:'Luft',unten:'Glas',vonUnten:true,alpha:30,n1:1.5,n2:1,richtig:'vom Lot weg'},{oben:'Luft',unten:'Glas',vonUnten:false,alpha:0,n1:1,n2:1.5,richtig:'gerade durch'}]);
+  var fall=0,fig=el('div'),info=el('p',{style:'font-weight:600'}),knoepfe=el('div',{class:'row'}),richtigeTaste;
+  function draw(){
+    var F=FAELLE[fall],cx=280,cy=170,s='',L=185;
+    s+='<rect x="0" y="'+cy+'" width="560" height="220" fill="'+(F.unten==='Wasser'?C.wasser:C.glas)+'"/>'+line(0,cy,560,cy,C.navy,2);
+    s+=txt(20,30,F.oben,C.navy,17,'start')+txt(20,cy+205,F.unten,C.navy,17,'start');
+    s+=line(cx,20,cx,380,C.grau,2,'7 6');
+    var a1=rad(F.alpha);
+    var sx=cx-L*Math.sin(a1),sy=F.vonUnten?cy+L*Math.cos(a1):cy-L*Math.cos(a1);
+    s+=ray(sx,sy,cx,cy,C.rot);
+    var b=Math.asin(Math.min(1,Math.sin(a1)*F.n1/F.n2));
+    var kand=[{name:'zum Lot hin',w:F.alpha===0?null:Math.min(b,a1)*0.35},{name:'gerade durch',w:a1},{name:'vom Lot weg',w:F.alpha===0?null:Math.min(rad(78),Math.max(b,a1)+rad(25))}];
+    // richtige Richtung exakt
+    kand.forEach(function(k){if(k.name===F.richtig)k.w=b});
+    if(F.alpha===0){kand=[{name:'gerade durch',w:0},{name:'zum Lot hin',w:-rad(25)},{name:'vom Lot weg',w:rad(25)}]}
+    var labels=['A','B','C'],gem=shuffle(kand);richtigeTaste=null;
+    gem.forEach(function(k,i){var dir=F.vonUnten?-1:1,ex=cx+L*Math.sin(k.w),ey=cy+dir*L*Math.cos(k.w);
+      s+=line(cx,cy,ex,ey,C.h,3,'2 0')+'<circle cx="'+ex+'" cy="'+ey+'" r="16" fill="#fff" stroke="'+C.h+'" stroke-width="2.5"/>'+txt(ex,ey+6,labels[i],C.h,17);
+      if(k.name===F.richtig)richtigeTaste=labels[i]});
+    fig.innerHTML=svg(560,390,s);
+    info.innerHTML='Fall '+(fall+1)+' von 3: Licht geht von <b>'+(F.vonUnten?F.unten:F.oben)+'</b> in <b>'+(F.vonUnten?F.oben:F.unten)+'</b>'+(F.alpha===0?' – es trifft senkrecht auf':'')+'.';
+    knoepfe.innerHTML='';
+    labels.forEach(function(L){var bt=el('button',{class:'btn',type:'button'},L);bt.onclick=function(){
+      if(L===richtigeTaste){ if(fall<2){fall++;draw();var f=box.querySelector('.fb');f.className='fb ok show';f.innerHTML='<b>Richtig: '+F.richtig+'.</b> Weiter mit Fall '+(fall+1)+'.'} else {knoepfe.querySelectorAll('button').forEach(function(x){x.disabled=true});ok()} }
+      else {versuch(a.id);no('Überleg: Kommt das Licht aus der Luft oder geht es in die Luft? Und wo ist das Lot?')} };knoepfe.appendChild(bt)});
+  }
+  box.appendChild(info);box.appendChild(fig);box.appendChild(knoepfe);draw();
+};
+
+/* ---------- App-Anbindung ---------- */
+function getState(){
+  var erledigt=STATIONEN.filter(function(s){return erledigtIn(s)===s.aufgaben.length}).map(function(s){return s.id});
+  var details={};STATIONEN.forEach(function(s){details[s.id]={geloest:erledigtIn(s),aufgaben:s.aufgaben.length}});
+  return {punkte:stand.punkte,stationen:STATIONEN.map(function(s){return s.id}),erledigt:erledigt,details:details,daten:{erg:stand.erg,punkte:stand.punkte}};
+}
+function setState(s){
+  try{ if(s&&s.daten&&s.daten.erg){stand.erg=s.daten.erg;stand.punkte=+s.daten.punkte||0} }catch(e){}
+  ready=true;updPkt();start();
+}
+start();updPkt();
+if(window.AppBridge&&AppBridge.register){
+  try{AppBridge.register({getState:getState,setState:setState})}catch(e){}
+}
+setTimeout(function(){ready=true},1500);
+})();
+</script>
+</body>
+</html>

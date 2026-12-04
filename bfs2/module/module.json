@@ -65,6 +65,18 @@
       "farbe": "#6A3DC4",
       "icon": "linse",
       "gesperrt": true
+    },
+    {
+      "id": "optik-ka-training",
+      "titel": "Fit für die Optik-KA",
+      "untertitel": "Täuschungen, Spiegel, Periskop, Brechung, Linsen",
+      "datei": "optik-ka-training.html",
+      "klassen": [
+        "61"
+      ],
+      "freigegeben": true,
+      "farbe": "#13305A",
+      "icon": "linse"
     }
   ]
 }
