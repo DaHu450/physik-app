@@ -203,6 +203,19 @@ button:disabled{opacity:.3;cursor:default}
 .bspruch{font-family:var(--mono);color:#FF8A8A;margin-top:6px;font-size:.88rem}
 header{flex-wrap:wrap}
 @media (max-width:600px){header .logo{font-size:1rem}header .gesamt{font-size:.68rem}}
+.boss{display:flex;gap:12px;align-items:center}
+.bbild{flex:0 0 auto;width:150px}
+.binfo{flex:1;min-width:0}
+.sigma-svg{display:block;width:100%;height:auto}
+.sigma-svg.gross{width:200px;margin:0 auto}
+.boss.trifft .bbild{animation:treffer .5s}
+@keyframes treffer{0%{filter:brightness(3) saturate(0);transform:translateX(0)}30%{transform:translateX(-6px) rotate(-4deg)}60%{transform:translateX(5px) rotate(3deg)}100%{filter:none;transform:none}}
+.boss.heilt .bbild{animation:heilen .7s}
+@keyframes heilen{0%,100%{filter:none}40%{filter:drop-shadow(0 0 14px #FF2B2B) brightness(1.4)}}
+.bossbrief{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 4px;padding:8px;border:1px solid var(--rotd);background:rgba(255,43,43,.04)}
+.bossbrief .sigma-svg.gross{width:150px;margin:0}
+.befoerd .sigma-svg.gross{width:170px;margin:6px auto}
+@media (max-width:560px){.bbild{width:104px}}
 @media (max-width:720px){.zentrale{grid-template-columns:1fr}.karte{max-height:62vh}.m{font-size:1.3rem}.heft .gl{font-size:1.3rem}.reihe .lbl{width:100%}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
@@ -523,6 +536,7 @@ function briefing(i,neu){
     b.innerHTML=h;return}
   if(neu===i)h+='<div class="status ok">▲ ZUGANG FREIGEGEBEN</div>';
   else if(fertig)h+='<div class="status ok">SEKTOR GESÄUBERT</div>';
+  if(w.id==='w5')h+='<div class="bossbrief">'+sigmaSVG(Math.round(ST.hp),ST.sigmaTot,true)+'<div class="mono">'+(ST.sigmaTot?'STATUS: <b style="color:var(--gruen)">ZERSTÖRT</b>':'EINHEIT Σ · HP <b style="color:var(--rot)">'+Math.round(ST.hp)+'%</b><br><span class="neben">Bewaffnung: Summen, Klammern, Quadrate, Minuszeichen</span>')+'</div></div>';
   h+='<div class="mono" style="margin:8px 0">'+w.brief.map((z,k)=>'<div class="zeile" style="animation-delay:'+(0.15+k*0.35)+'s">&gt; '+z+'</div>').join('')+'</div>';
   const lw=liste(w);let zn=0;
   h+='<div class="status" style="border-color:var(--amber);background:rgba(255,176,32,.06);color:#FFD68A">REGEL: Ziel nicht fehlerfrei erledigt (Fehler oder Analyse) → 1 Nachschub-Ziel extra.<br>◎ SCAN-JOKER: Die erste Analyse im Sektor ist gratis – '+(ST.joker[w.id]?'<b>verbraucht</b>':'<b>noch verfügbar</b>')+'.</div>';
@@ -782,7 +796,7 @@ function render(fertigSterne){
     const sauber=fehlerHier===0&&strafTipps()===0;
     h+='<div class="mono" style="font-size:.78rem;letter-spacing:.12em;margin-top:8px;color:'+(!ersterVersuch?'var(--neben)':sauber?'var(--gruen)':'var(--amber)')+'">'+
       (!ersterVersuch?'◇ TRAININGSLAUF – zählt nicht für Nachschub':sauber?'● FEHLERFREI · SERIE '+ST.serie:'▲ NACHSCHUB DROHT – Zusatzziel nach diesem Einsatz')+'</div>'}
-  if(w.id==='w5')h+=bossHTML(fx==='elim');
+  if(w.id==='w5')h+=bossHTML(fx==='elim',fx==='ruckel');
   h+='<div class="auftrag"><span class="kennung">Isoliere</span><span class="fadenkreuz">'+zielHTML()+'</span><span class="neben">aus</span>'+MM(norm(A.L))+' <span class="m">=</span> '+MM(norm(A.R))+'</div>';
   h+='<div class="hud buehne'+(fx==='ruckel'?' ruckel':'')+'" style="position:relative">';
   if(fx==='elim'&&!fertigSterne)h+='<div class="elim">Eliminiert</div>';
@@ -796,7 +810,7 @@ function render(fertigSterne){
       '<div class="praezgross">PRÄZISION '+'<b>▰</b>'.repeat(fertigSterne)+'▱'.repeat(3-fertigSterne)+'</div>'+
       '<p class="neben">'+(fertigSterne===3?'Sauberer Einsatz – kein Umweg, keine Analyse.':fertigSterne===2?'Mit kleinem Umweg oder Analyse.':'Ziel erledigt. Beim nächsten Mal geht’s präziser.')+'</p>'+
       (befoerderung?'<div class="befoerd"><div class="kennung">Beförderung</div><div class="chrom">'+befoerderung+'</div><div class="mono neben" style="font-size:.8rem">'+ST.serie+' fehlerfreie Ziele in Folge</div></div>':'')+
-      (sigmaFinale?'<div class="befoerd sigma"><div class="kennung">Endgegner</div><div class="chrom">Σ zerstört</div><div class="mono neben" style="font-size:.8rem">Die Einheit Σ ist Geschichte. Mission erfüllt.</div></div>':'')+
+      (sigmaFinale?'<div class="befoerd sigma"><div class="kennung">Endgegner</div>'+sigmaSVG(0,true,true)+'<div class="chrom">Σ zerstört</div><div class="mono neben" style="font-size:.8rem">Die Einheit Σ ist Geschichte. Mission erfüllt.</div></div>':'')+
       (videoFaellig?'<div class="status gelb">⚠ Zwei Nachschub-Ziele hintereinander. Zeit für ein <b>Trainingsvideo</b> – danach kommt noch ein letztes Zusatzziel.</div>':
        neuNachschub?'<div class="status gelb">⚠ NACHSCHUB: Nicht fehlerfrei – ein Zusatzziel gleicher Bauart ist in diesem Sektor gelandet. Erledige es direkt.</div>':
        kettenEnde?'<div class="status gelb">Nachschub-Kette beendet. Kein weiteres Zusatzziel – aber nutz ruhig die Analyse, wenn’s hakt.</div>':'')+
@@ -848,11 +862,59 @@ function bossTrifft(){
 function bossHeilt(){
   if(W0.id!=='w5'||ST.sigmaTot)return;
   ST.hp=Math.min(100,ST.hp+4);bossSpruch=zuf(SPRUCH.heil)}
-function bossHTML(treffer){
-  if(ST.sigmaTot)return '<div class="boss tot"><div class="bkopf"><span class="kennung">Einheit Σ</span><span class="mono">ZERSTÖRT</span></div><div class="bspruch">Trainingslauf – Σ ist schon Geschichte.</div></div>';
+function bossHTML(treffer,heilt){
+  if(ST.sigmaTot)return '<div class="boss tot"><div class="bbild">'+sigmaSVG(0,true)+'</div><div class="binfo"><div class="bkopf"><span class="kennung">Einheit Σ</span><span class="mono">ZERSTÖRT</span></div><div class="bspruch">Trainingslauf – Σ ist schon Geschichte.</div></div></div>';
   const hp=Math.round(ST.hp);
-  return '<div class="boss'+(treffer?' trifft':'')+'"><div class="bkopf"><span class="kennung">Einheit Σ</span><span class="mono">HP '+hp+'%</span></div>'+
-    '<div class="bbar"><div style="width:'+hp+'%"></div></div>'+(bossSpruch?'<div class="bspruch">Σ: '+bossSpruch+'</div>':'')+'</div>'}
+  return '<div class="boss'+(treffer?' trifft':'')+(heilt?' heilt':'')+'"><div class="bbild">'+sigmaSVG(hp,false)+'</div><div class="binfo"><div class="bkopf"><span class="kennung">Einheit Σ</span><span class="mono">HP '+hp+'%</span></div>'+
+    '<div class="bbar"><div style="width:'+hp+'%"></div></div>'+(bossSpruch?'<div class="bspruch">Σ: '+bossSpruch+'</div>':'')+'</div></div>'}
+
+/* ============ Σ-Grafik ============ */
+function sigmaSVG(hp,tot,gross){
+  const id='sg'+Math.random().toString(36).slice(2,7);
+  const r1=!tot&&hp<70,r2=!tot&&hp<40,r3=!tot&&hp<20;
+  let s='<svg class="sigma-svg'+(gross?' gross':'')+'" viewBox="0 0 200 200" role="img" aria-label="'+(tot?'Einheit Σ, zerstört':'Einheit Σ, Endgegner')+'">'+
+   '<defs><linearGradient id="'+id+'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F7FA"/><stop offset=".35" stop-color="#AEB8C3"/><stop offset=".5" stop-color="#3B434C"/><stop offset=".56" stop-color="#9AA5B1"/><stop offset="1" stop-color="#E3E8ED"/></linearGradient>'+
+   '<radialGradient id="'+id+'e"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#FF5A5A"/><stop offset=".7" stop-color="#B0000F"/><stop offset="1" stop-color="#3A0006"/></radialGradient>'+
+   '<radialGradient id="'+id+'g"><stop offset="0" stop-color="#FF2B2B" stop-opacity=".55"/><stop offset="1" stop-color="#FF2B2B" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="'+id+'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#FF7A1A"/><stop offset="1" stop-color="#FF2B2B" stop-opacity="0"/></linearGradient></defs>';
+  if(!tot)s+='<circle cx="100" cy="100" r="92" fill="url(#'+id+'g)"/>';
+  // Schildring mit Rechenzeichen
+  if(!tot)s+='<g opacity=".9"><circle cx="100" cy="100" r="86" fill="none" stroke="#5A0F15" stroke-width="1.5" stroke-dasharray="3 7"/>'+
+    '<g font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="700" font-size="16" fill="#FF4D4D" text-anchor="middle">'+
+    '<text x="100" y="20">+</text><text x="186" y="106">²</text><text x="100" y="194">·</text><text x="14" y="106">√</text><text x="161" y="45">:</text><text x="39" y="166">−</text>'+
+    '<animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="14s" repeatCount="indefinite"/></g></g>';
+  s+='<g'+(tot?' transform="rotate(14 100 120) translate(6 18)"':'')+'>';
+  // Triebwerke
+  if(!tot)s+='<g><path d="M70 162 l8 26 l8 -26z" fill="url(#'+id+'f)"><animate attributeName="opacity" values="1;.55;1" dur=".35s" repeatCount="indefinite"/></path>'+
+    '<path d="M114 162 l8 26 l8 -26z" fill="url(#'+id+'f)"><animate attributeName="opacity" values=".6;1;.6" dur=".3s" repeatCount="indefinite"/></path></g>';
+  s+='<rect x="66" y="156" width="24" height="9" fill="#2A3139" stroke="#0B0F14"/><rect x="110" y="156" width="24" height="9" fill="#2A3139" stroke="#0B0F14"/>';
+  // Kanonen
+  s+='<g fill="#2A3139" stroke="#0B0F14" stroke-width="1.5"><rect x="150" y="44" width="34" height="9"/><rect x="180" y="41" width="8" height="15"/>'+
+    '<rect x="150" y="147" width="34" height="9"/><rect x="180" y="144" width="8" height="15"/></g>';
+  if(!tot)s+='<g fill="#FF2B2B"><circle cx="190" cy="48.5" r="2.5"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle><circle cx="190" cy="151.5" r="2.5"><animate attributeName="opacity" values=".2;1;.2" dur="1.2s" repeatCount="indefinite"/></circle></g>';
+  // Antennen
+  s+='<g stroke="#8F9AA6" stroke-width="2"><line x1="62" y1="36" x2="52" y2="14"/><line x1="138" y1="36" x2="148" y2="10"/></g>'+
+    '<circle cx="52" cy="13" r="3" fill="'+(tot?'#3A4552':'#FF2B2B')+'"/><circle cx="148" cy="9" r="3" fill="'+(tot?'#3A4552':'#FF2B2B')+'"/>';
+  // Körper: großes Σ
+  s+='<path d="M44 34 H156 V64 H88 L122 100 L88 136 H156 V166 H44 V140 L82 100 L44 60 Z" fill="'+(tot?'#5B646E':'url(#'+id+'c)')+'" stroke="#0B0F14" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M50 40 H150 V58 H82" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="2"/>';
+  // Panzerplatten und Nieten
+  s+='<g fill="#0B0F14" opacity=".55"><circle cx="52" cy="42" r="2"/><circle cx="148" cy="42" r="2"/><circle cx="148" cy="58" r="2"/><circle cx="52" cy="158" r="2"/><circle cx="148" cy="158" r="2"/><circle cx="148" cy="142" r="2"/></g>'+
+    '<g stroke="#0B0F14" stroke-opacity=".5" stroke-width="1.5"><line x1="100" y1="34" x2="100" y2="64"/><line x1="100" y1="136" x2="100" y2="166"/></g>';
+  // Kernauge
+  s+='<circle cx="92" cy="100" r="17" fill="#0B0F14" stroke="#2A3139" stroke-width="3"/>';
+  if(tot)s+='<circle cx="92" cy="100" r="11" fill="#1A1E23"/><path d="M84 92 L100 108 M100 92 L84 108" stroke="#3A4552" stroke-width="3"/>';
+  else s+='<circle cx="92" cy="100" r="12" fill="url(#'+id+'e)"><animate attributeName="r" values="12;10.5;12" dur="1.6s" repeatCount="indefinite"/></circle><rect x="90.5" y="91" width="3" height="18" rx="1.5" fill="#1A0003"/>';
+  // Schäden
+  const riss=(d)=>'<path d="'+d+'" fill="none" stroke="#0B0F14" stroke-width="2.5"/><path d="'+d+'" fill="none" stroke="#FF6A1A" stroke-width="1" stroke-opacity=".8"/>';
+  if(r1||tot)s+=riss('M140 36 L132 48 L138 54 L128 62');
+  if(r2||tot)s+=riss('M48 150 L60 146 L58 156 L72 160')+riss('M110 136 L116 146 L108 152');
+  if(r3||tot)s+=riss('M60 54 L70 68 L64 72 L76 84')+'<g fill="#FFD166"><circle cx="134" cy="50" r="1.8"><animate attributeName="opacity" values="1;0;1" dur=".4s" repeatCount="indefinite"/></circle><circle cx="70" cy="74" r="1.5"><animate attributeName="opacity" values="0;1;0" dur=".5s" repeatCount="indefinite"/></circle></g>';
+  s+='</g>';
+  if(tot)s+='<g fill="#3A4552" opacity=".7"><circle cx="120" cy="40" r="14"><animate attributeName="cy" values="44;20;44" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="3s" repeatCount="indefinite"/></circle>'+
+    '<circle cx="80" cy="50" r="10"><animate attributeName="cy" values="54;26;54" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="3.6s" repeatCount="indefinite"/></circle></g>'+
+    '<path d="M150 150 l6 -14 l4 10 l8 -12 l-2 16 l10 -4 l-12 12z" fill="#FF7A1A" opacity=".85"><animate attributeName="opacity" values=".9;.3;.9" dur=".6s" repeatCount="indefinite"/></path>';
+  return s+'</svg>'}
 
 /* ============ Trainingsvideo ============ */
 function erklaere(op,E){
