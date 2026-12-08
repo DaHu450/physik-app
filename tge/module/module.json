@@ -18,6 +18,22 @@
       "icon": "tacho"
     },
     {
+      "id": "terminator",
+      "art": "mission",
+      "titel": "TERMINATOR",
+      "untertitel": "Formeln umstellen · Terme eliminieren",
+      "datei": "terminator.html",
+      "klassen": [
+        "41"
+      ],
+      "freigegeben": true,
+      "gesperrt": true,
+      "gesperrtText": "TERMINATOR ist noch gesperrt. Kommt bald.",
+      "farbe": "#14181F",
+      "icon": "spiel",
+      "lehreransicht": true
+    },
+    {
       "id": "bad-einstein",
       "titel": "1:0 für Bad Einstein",
       "untertitel": "Wie schnell war Opa wirklich?",

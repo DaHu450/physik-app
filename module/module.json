@@ -5,6 +5,22 @@
  },
  "module": [
   {
+   "id": "terminator",
+   "art": "mission",
+   "titel": "TERMINATOR",
+   "untertitel": "Formeln umstellen · Terme eliminieren",
+   "datei": "terminator.html",
+   "klassen": [
+    "21"
+   ],
+   "freigegeben": true,
+   "gesperrt": true,
+   "gesperrtText": "TERMINATOR ist noch gesperrt. Kommt bald.",
+   "farbe": "#14181F",
+   "icon": "spiel",
+   "lehreransicht": true
+  },
+  {
    "id": "wellen-training",
    "titel": "Wellen",
    "untertitel": "Training für die Klassenarbeit",
