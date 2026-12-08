@@ -589,6 +589,17 @@ function skizzeSpalt(c) { // Ausschnitt am Doppelspalt: Spaltmittenabstand g und
   x.font = it(15); x.fillText('α', x0 + 6, y1 + 42); x.font = it(11); x.fillText('k', x0 + 15, y1 + 46);
   x.font = sm; x.fillStyle = mu; x.textAlign = 'right'; x.fillText('→ zum Schirm (weit weg)', w - 10, 270); x.textAlign = 'start';
 }
+function skizzeBrechung(c) { // Lichtstrahl von Luft (oben) in Wasser (unten), Lot gestrichelt
+  const [x, w, h] = fit(c, 260), ink = cv('--ink'), mu = cv('--muted'), red = '#E0331F', it = s => 'italic ' + s + 'px "Times New Roman",Georgia,serif', sm = '13px ' + cv('--f-body');
+  const cx = w / 2, cy = 130, al = rad(50), be = Math.asin(Math.sin(al) / 1.33), L = 120;
+  x.fillStyle = 'rgba(80,150,230,.18)'; x.fillRect(0, cy, w, h - cy);
+  x.strokeStyle = ink; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, cy); x.lineTo(w, cy); x.stroke();
+  x.strokeStyle = mu; x.lineWidth = 1; x.setLineDash([6, 5]); x.beginPath(); x.moveTo(cx, 10); x.lineTo(cx, h - 10); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = red; x.lineWidth = 2.5; x.beginPath(); x.moveTo(cx - L * Math.sin(al), cy - L * Math.cos(al)); x.lineTo(cx, cy); x.lineTo(cx + L * Math.sin(be), cy + L * Math.cos(be)); x.stroke();
+  x.strokeStyle = ink; x.lineWidth = 1.3; x.beginPath(); x.arc(cx, cy, 46, -Math.PI / 2 - al, -Math.PI / 2); x.stroke(); x.beginPath(); x.arc(cx, cy, 46, Math.PI / 2 - be, Math.PI / 2); x.stroke();
+  x.fillStyle = ink; x.font = it(20); x.fillText('α', cx - 30, cy - 52); x.fillText('β', cx + 12, cy + 64);
+  x.font = sm; x.fillStyle = ink; x.fillText('Luft: n₁ = 1,00', 12, 24); x.fillText('Wasser: n₂ = 1,33', 12, h - 14); x.fillStyle = mu; x.textAlign = 'right'; x.fillText('Lot', cx - 6, 20); x.textAlign = 'start';
+}
 function formeln(m) {
   const c = el('div', 'card');
   c.innerHTML = `<h2>Formeln · Interferenz</h2><p class="src">So stehen sie in der IQB-Formelsammlung (Abschnitt Wellenoptik). Gestrichelte Kästen: brauchst du oft, stehen aber <b>nicht</b> in der Formelsammlung.</p>
@@ -602,6 +613,15 @@ function formeln(m) {
     <div class="fbox extra"><h3>Winkel aus der Messung am Schirm<span class="tag">nicht in der FS</span></h3><div class="fx"><span>tan <i>α</i><sub><i>k</i></sub> =</span><span class="frac"><span><i>d</i><sub><i>k</i></sub></span><span><i>a</i></span></span></div><p class="bed">rechtwinkliges Dreieck in Abb. 1 – im Abi selbst aufstellen</p></div>
     <div class="fbox extra"><h3>Gangunterschied<span class="tag">nicht in der FS</span></h3><div class="fx"><span>Δ<i>s</i> = <i>g</i> · sin <i>α</i><sub><i>k</i></sub></span></div><p class="bed">hell (Maximum): Δ<i>s</i> = <i>k</i> · <i>λ</i> &nbsp;·&nbsp; dunkel (Minimum): Δ<i>s</i> = (2<i>k</i> − 1) · <i>λ</i>/2</p></div>
   </div>
+  <h3 style="margin:18px 0 6px">Brechung von Licht <span class="small" style="font-weight:400">(IQB-Formelsammlung, Abschnitt Geometrische Optik)</span></h3>
+  <div class="mat"><div class="mh">Abb. 3: Brechung an der Grenzfläche (Übergang ins optisch dichtere Medium, n₂ &gt; n₁)</div><canvas id="skC"></canvas></div>
+  <div class="fgrid">
+    <div class="fbox"><h3>Brechungsgesetz</h3><div class="fx"><span class="frac"><span>sin <i>α</i></span><span>sin <i>β</i></span></span><span>=</span><span class="frac"><span><i>n</i><sub>2</sub></span><span><i>n</i><sub>1</sub></span></span><span>=</span><span class="frac"><span><i>c</i><sub>1</sub></span><span><i>c</i><sub>2</sub></span></span></div><p class="bed"><i>α</i>: Einfallswinkel, <i>β</i>: Brechungswinkel (beide gegen das Lot gemessen)</p></div>
+    <div class="fbox"><h3>Brechzahl</h3><div class="fx"><span><i>n</i> =</span><span class="frac"><span><i>c</i><sub>Vakuum</sub></span><span><i>c</i><sub>Medium</sub></span></span></div><p class="bed">Luft: <i>n</i> ≈ 1,00 · Wasser: <i>n</i> ≈ 1,33 · Glas: <i>n</i> ≈ 1,5</p></div>
+    <div class="fbox"><h3>Grenzwinkel der Totalreflexion</h3><div class="fx"><span>sin <i>α</i><sub>G</sub> =</span><span class="frac"><span><i>n</i><sub>2</sub></span><span><i>n</i><sub>1</sub></span></span></div><p class="bed">nur beim Übergang ins optisch dünnere Medium (<i>n</i><sub>2</sub> &lt; <i>n</i><sub>1</sub>), z. B. von Glas in Luft</p></div>
+    <div class="fbox extra"><h3>Wellenlänge im Medium<span class="tag">nicht in der FS</span></h3><div class="fx"><span><i>n</i> =</span><span class="frac"><span><i>λ</i><sub>Luft</sub></span><span><i>λ</i><sub>Medium</sub></span></span></div><p class="bed">Die Frequenz bleibt beim Übergang gleich, nur <i>c</i> und <i>λ</i> werden kleiner. So steht es z. B. in Abi BW 2026, Material 4.</p></div>
+  </div>
+  <p class="small">Achtung: Beim Brechungsgesetz heißt der Einfallswinkel α. Das ist ein anderer Winkel als α<sub>k</sub> bei Doppelspalt und Gitter.</p>
   <div class="merk"><b>Merke:</b> Rechne immer in zwei Schritten: erst <b>α<sub>k</sub> aus tan α<sub>k</sub> = d<sub>k</sub>/a</b>, dann <b>λ oder g aus sin α<sub>k</sub> = k · λ/g</b>. Die Abkürzung d<sub>k</sub> ≈ k · λ · a/g (Kleinwinkelnäherung, sin α ≈ tan α) darfst du nur bei kleinen Winkeln (wenige Grad) nehmen, also meist beim Doppelspalt mit Licht – beim Gitter fast nie. Wenn du sie benutzt, schreib dazu, dass α klein ist.</div>
   <h3 style="margin:18px 0 6px">Formelzeichen</h3>
   <table class="aus sym">
@@ -615,11 +635,15 @@ function formeln(m) {
     <tr><td>a</td><td>Abstand Doppelspalt bzw. Gitter – Schirm <span class="small">(nicht in der FS; in IQB-Aufgaben heißt er e)</span></td><td class="u">m</td></tr>
     <tr><td>d<sub>k</sub></td><td>Abstand zwischen dem Maximum 0. Ordnung und dem Maximum k-ter Ordnung auf dem Schirm <span class="small">(nicht in der FS; in IQB-Aufgaben heißt er a<sub>k</sub>)</span></td><td class="u">m</td></tr>
     <tr><td>Δs</td><td>Gangunterschied der beiden Wellen <span class="small">(nicht in der FS)</span></td><td class="u">m</td></tr>
+    <tr><td>α, β</td><td>Einfallswinkel und Brechungswinkel, jeweils gegen das Lot gemessen</td><td class="u">°</td></tr>
+    <tr><td>n₁, n₂</td><td>Brechzahlen der beiden optischen Medien</td><td class="u">–</td></tr>
+    <tr><td>c₁, c₂</td><td>Lichtgeschwindigkeiten in den beiden Medien</td><td class="u">m/s</td></tr>
+    <tr><td>α<sub>G</sub></td><td>Grenzwinkel der Totalreflexion</td><td class="u">°</td></tr>
   </table>
   <p class="small" style="margin-top:12px">Tipp: Ist der Abstand zwischen den beiden Maxima k-ter Ordnung (links und rechts) gegeben, ist d<sub>k</sub> die Hälfte davon.</p>`;
   m.appendChild(c);
   const A = c.querySelector('#skA'), B = c.querySelector('#skB');
-  redraw = () => { skizzeAufbau(A); skizzeSpalt(B); }; redraw();
+  const C = c.querySelector('#skC'); redraw = () => { skizzeAufbau(A); skizzeSpalt(B); skizzeBrechung(C); }; redraw();
 }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => redraw && redraw(), 120); });
 show(0, true);
