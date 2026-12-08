@@ -125,6 +125,18 @@
    "icon": "spektrum"
   },
   {
+   "id": "uebung-interferenz",
+   "titel": "Üben: Interferenz und Spektren",
+   "untertitel": "Übungsblatt mit Hilfen und Lösungen, dazu Abi BW 2026 und 2024",
+   "datei": "uebung-interferenz.html",
+   "klassen": [
+    "21"
+   ],
+   "freigegeben": true,
+   "farbe": "#A8201A",
+   "icon": "abi"
+  },
+  {
    "id": "quanten-photoeffekt",
    "titel": "Quanten 1 · Photoeffekt",
    "untertitel": "Hallwachs, Photozelle, Einstein-Gleichung, Photonen",
