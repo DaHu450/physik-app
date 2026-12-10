@@ -176,6 +176,23 @@ input[type=range]{accent-color:var(--accent)}
   <div class="card" id="t1"></div>
 </section>
 
+<section class="st" id="s7" hidden>
+  <div class="card stage">
+    <h2>Die Grenzwellenlänge</h2>
+    <canvas id="c7" height="250"></canvas>
+    <canvas id="c7b" height="78" style="margin-top:8px"></canvas>
+    <p class="small" style="margin:10px 0 4px">Metall auf dem Elektroskop (negativ geladen):</p>
+    <div class="chips" id="gwMat"></div>
+    <p class="small" style="margin:10px 0 4px">Lichtquellen vom Arbeitsblatt:</p>
+    <div class="chips" id="gwSrc"></div>
+    <div class="slider"><label for="gwL">Wellenlänge λ</label><input type="range" id="gwL" min="200" max="750" step="1" value="450"><output id="gwLO"></output></div>
+    <div class="row" style="margin:2px 0 0"><button class="btn ghost" type="button" id="gwM">−1 nm</button><button class="btn ghost" type="button" id="gwP">+1 nm</button></div>
+    <div class="slider"><label for="gwI">Helligkeit</label><input type="range" id="gwI" min="1" max="10" step="1" value="5"><output id="gwIO"></output></div>
+    <div class="read" id="gwRead"></div>
+  </div>
+  <div class="card" id="t7"></div>
+</section>
+
 <section class="st" id="s2" hidden>
   <div class="card stage">
     <h2>Photozelle mit Gegenspannung</h2>
@@ -531,6 +548,52 @@ function phDraw() {
   x.fillStyle = '#9BABBD'; x.font = '12px ' + cv('--f-mono'); x.fillText(farbe(PH.lam), 10, 18);
 }
 
+/* ---------- 1b Grenzwellenlänge ---------- */
+const GWM = { Zn: ['Zink', 288], Na: ['Natrium', 540], Cs: ['Cäsium', 640] }; // Grenzwellenlängen in nm (versteckt, die Schüler finden sie selbst)
+const GWS = [[254, 'UV-Lampe 254 nm'], [465, 'blaue LED 465 nm'], [525, 'grüne LED 525 nm'], [630, 'rote LED 630 nm']];
+const GW = { mat: 'Zn', lam: 450, I: 5, dots: [], t: 0, n: 0, rate: 0, q: 1 };
+const gwOn = () => GW.lam < GWM[GW.mat][1] && GW.q > 0;
+function gwDraw() {
+  const [x, w, h] = fit($('#c7')), ink = cv('--ink'), mu = cv('--muted'), cx = w * .62, py = 74, c = rgb(GW.lam), on = gwOn();
+  x.font = '13px ' + cv('--f-mono');
+  const lx = Math.max(44, w * .13), ly = 48, a = .12 + GW.I * .05;
+  const g = x.createLinearGradient(lx, ly, cx, py); g.addColorStop(0, css(c, .35 + GW.I * .06)); g.addColorStop(1, css(c, .15));
+  x.globalAlpha = a + .3; x.fillStyle = g; x.beginPath(); x.moveTo(lx + 16, ly - 6); x.lineTo(cx + 62, py - 8); x.lineTo(cx - 62, py + 2); x.lineTo(lx + 8, ly + 16); x.fill(); x.globalAlpha = 1;
+  x.fillStyle = css(c); x.beginPath(); x.arc(lx, ly, 17, 0, 7); x.fill(); x.strokeStyle = mu; x.lineWidth = 1; x.stroke();
+  x.fillStyle = ink; x.fillText(GW.lam + ' nm', lx - 26, ly + 36); x.fillStyle = mu; x.fillText(farbe(GW.lam), lx - 26, ly + 52);
+  x.fillStyle = '#9AA7B5'; x.fillRect(cx - 60, py - 6, 120, 9); x.fillStyle = ink; x.fillText(GWM[GW.mat][0], cx + 68, py + 4);
+  x.strokeStyle = ink; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, py + 3); x.lineTo(cx, py + 150); x.stroke();
+  x.lineWidth = 2; x.strokeStyle = mu; x.beginPath(); x.arc(cx, py + 110, 62, 0, 7); x.stroke();
+  const za = rad(8 + 52 * GW.q); x.strokeStyle = cv('--orange'); x.lineWidth = 4; x.beginPath(); x.moveTo(cx, py + 80); x.lineTo(cx + 62 * Math.sin(za), py + 80 + 62 * Math.cos(za)); x.stroke();
+  x.fillStyle = cv('--blue'); x.font = 'bold 17px ' + cv('--f-mono'); const nq = Math.round(GW.q * 7); for (let i = 0; i < nq; i++) x.fillText('−', cx - 52 + i * 16, py - 12);
+  GW.dots.forEach(d => { x.beginPath(); x.arc(d.x, d.y, 3.5, 0, 7); x.fill(); });
+  x.font = 'bold 15px ' + cv('--f-body'); x.fillStyle = on ? cv('--good') : cv('--bad');
+  x.fillText(GW.q <= 0 ? 'Platte entladen' : on ? 'Elektronen treten aus' : 'kein einziges Elektron', 12, h - 12);
+}
+function gwBar() { // Spektrum 200–750 nm mit Markierung der eingestellten Wellenlänge
+  const [x, w, h] = fit($('#c7b')), X0 = 10, W = w - 20, X = l => X0 + (l - 200) / 550 * W, mu = cv('--muted'), ink = cv('--ink');
+  for (let i = 0; i < W; i++) { const l = 200 + i / W * 550; x.fillStyle = css(rgb(l), l < 380 || l > 750 ? .5 : 1); x.fillRect(X0 + i, 6, 1.3, 26); }
+  x.fillStyle = mu; x.font = '12px ' + cv('--f-mono'); x.textAlign = 'center';
+  for (let l = 200; l <= 750; l += 50) { x.fillRect(X(l), 32, 1, 5); x.fillText(l, X(l), 50); }
+  x.fillText('UV', X(290), 23); x.fillStyle = '#fff'; x.fillText('sichtbar', X(565), 23);
+  const m = X(GW.lam); x.strokeStyle = ink; x.lineWidth = 2.5; x.beginPath(); x.moveTo(m, 2); x.lineTo(m, 36); x.stroke();
+  x.fillStyle = ink; x.font = 'bold 13px ' + cv('--f-mono'); x.fillText('▲ ' + GW.lam + ' nm', Math.min(w - 50, Math.max(50, m)), 70); x.textAlign = 'start';
+}
+function gwStep(dt) {
+  const cx = $('#c7').clientWidth * .62; GW.t += dt;
+  if (gwOn()) GW.q = Math.max(0, GW.q - dt * .006 * GW.I);
+  if (gwOn() && Math.random() < .1 * GW.I) { GW.dots.push({ x: cx - 55 + Math.random() * 110, y: 66, vx: (Math.random() - .5) * 60, vy: -40 - Math.random() * 50 }); GW.n++; }
+  if (GW.t > 1) { GW.rate = GW.n; GW.n = 0; GW.t = 0; gwRead(); }
+  GW.dots.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; }); GW.dots = GW.dots.filter(d => d.y > -5);
+  if (!S.x.gw[GW.mat]) { S.x.gw[GW.mat] = 1; appChanged(); gwRead(); }
+}
+function gwRead() {
+  $('#gwLO').textContent = GW.lam + ' nm'; $('#gwIO').textContent = GW.I + ' von 10';
+  $('#gwRead').innerHTML = `${GWM[GW.mat][0]} · λ = <b>${GW.lam} nm</b> (${farbe(GW.lam)}) · Helligkeit ${GW.I} von 10<br>Austretende Elektronen: <b>${gwOn() ? 'ja, etwa ' + GW.rate + ' pro Sekunde' : GW.q <= 0 ? 'keine mehr, die Platte ist entladen (neu einstellen lädt sie wieder auf)' : 'keine'}</b>`;
+}
+const gwAll = () => { gwRead(); chips('#gwSrc', GWS, () => GW.lam, k => gwSet(+k)); if (active === 's7') { gwDraw(); gwBar(); } };
+const gwSet = l => { GW.lam = Math.max(200, Math.min(750, l)); $('#gwL').value = GW.lam; GW.dots = []; GW.q = 1; gwAll(); };
+
 /* ---------- Aufgaben ---------- */
 function build() {
   let t = begin('s1'); betReveal(t);
@@ -541,6 +604,18 @@ function build() {
   mc(t, { id: 'hw_glas', q: 'Eine Glasscheibe vor der UV-Lampe stoppt die Entladung. Warum?', opts: ['Glas lässt sichtbares Licht durch, aber kein UV-Licht.', 'Glas macht das Licht insgesamt zu dunkel.', 'Glas lädt die Platte wieder auf.'], correct: 0, ok: 'Es kommt also auf die <i>Art</i> des Lichts an, nicht auf die Helligkeit.' });
   mc(t, { id: 'hw_welle', q: 'Stell die Glühlampe auf volle Helligkeit. Nach dem Wellenmodell bringt helleres Licht mehr Energie. Was müsste man erwarten, und was passiert?', opts: ['Erwartung: Irgendwann reicht die Energie, die Platte entlädt sich. Beobachtung: Es passiert nichts, egal wie hell.', 'Erwartung und Beobachtung stimmen überein: Die Platte entlädt sich langsam.', 'Erwartung: nichts. Beobachtung: Die Platte entlädt sich.'], correct: 0, ok: 'Genau das ist der Widerspruch. Das Wellenmodell kann den Hallwachs-Versuch nicht erklären.' });
   merk(t, '<b>Merke:</b> Licht kann Elektronen aus Metallen herauslösen (Photoeffekt). Ob das klappt, hängt von der Frequenz des Lichts ab, nicht von der Helligkeit.'); nextBtn(t);
+
+  t = begin('s7');
+  txt(t, 'Jedes Metall hat eine <b>Grenzwellenlänge</b> λ<sub>G</sub>: Nur Licht mit kleinerer Wellenlänge löst Elektronen aus. Finde sie selbst heraus. Stell eine kleine Wellenlänge ein und schieb sie langsam nach rechts, bis kein Elektron mehr austritt. Die letzten Nanometer gehst du mit „+1 nm“.');
+  num(t, { id: 'gw_zn', q: 'Bestimme die Grenzwellenlänge von <b>Zink</b>.', label: 'λ<sub>G</sub> =', unit: 'nm', value: 288, abs: 6, d: 0, p: 1, sol: 'Bis etwa 288 nm treten Elektronen aus, darüber nicht mehr. λ<sub>G</sub> ≈ 290 nm, das liegt im UV.' });
+  num(t, { id: 'gw_na', q: 'Bestimme die Grenzwellenlänge von <b>Natrium</b>.', label: 'λ<sub>G</sub> =', unit: 'nm', value: 540, abs: 6, d: 0, p: 1, sol: 'λ<sub>G</sub> ≈ 540 nm (grün).' });
+  num(t, { id: 'gw_cs', q: 'Bestimme die Grenzwellenlänge von <b>Cäsium</b>.', label: 'λ<sub>G</sub> =', unit: 'nm', value: 640, abs: 6, d: 0, p: 1, sol: 'λ<sub>G</sub> ≈ 640 nm (rot).' });
+  mc(t, { id: 'gw_hell', q: 'Natrium, λ = 560 nm (knapp über der Grenze). Dreh die Helligkeit ganz auf. Was passiert?', opts: ['Kein einziges Elektron tritt aus, egal wie hell.', 'Ab einer bestimmten Helligkeit treten Elektronen aus.', 'Es treten Elektronen aus, aber erst nach einer Weile.'], correct: 0, fb: { 1: 'Probier es aus: Helligkeit 10 bei 560 nm.', 2: 'Warte ruhig eine Minute. Es kommt keins.' }, ok: 'Über der Grenzwellenlänge hilft keine Helligkeit der Welt.' });
+  mc(t, { id: 'gw_schwach', q: 'Jetzt Natrium mit λ = 450 nm und Helligkeit 1. Was passiert?', opts: ['Elektronen treten sofort aus, nur wenige pro Sekunde.', 'Es tritt erst nach einiger Zeit ein Elektron aus.', 'Gar nichts, das Licht ist zu schwach.'], correct: 0, ok: 'Die Helligkeit bestimmt nur, <i>wie viele</i> Elektronen pro Sekunde austreten. <i>Ob</i> welche austreten, entscheidet die Wellenlänge.' });
+  num(t, { id: 'gw_f', q: '<b>Berechne</b> die Grenzfrequenz f<sub>G</sub> = c / λ<sub>G</sub> von Natrium.', given: 'λ<sub>G</sub> = 540 nm · c = 3,00 · 10⁸ m/s', label: 'f<sub>G</sub> =', unit: '· 10¹⁴ Hz', value: 5.56, tol: .02, d: 2, p: 2, sol: 'f<sub>G</sub> = c / λ<sub>G</sub> = 3,00 · 10⁸ m/s / 540 · 10⁻⁹ m ≈ 5,56 · 10¹⁴ Hz' });
+  mc(t, { id: 'gw_src', q: 'Klick die vier Lichtquellen vom Arbeitsblatt bei <b>Cäsium</b> durch. Welche lösen Elektronen aus?', opts: ['Alle vier: UV, blau, grün und rot.', 'Nur UV.', 'UV, blau und grün, aber nicht rot.'], correct: 0, ok: 'Cäsium hat die größte Grenzwellenlänge (640 nm). Darum steckt Cäsium in Photozellen und Lichtschranken: Schon rotes Licht reicht.' });
+  mc(t, { id: 'gw_halo', q: 'Ein Halogenstrahler sendet sichtbares Licht und Infrarot, also nur Wellenlängen über 380 nm. Warum entlädt er die Zinkplatte nicht?', opts: ['Alle seine Wellenlängen liegen über der Grenzwellenlänge von Zink (ca. 290 nm).', 'Er ist zu dunkel.', 'Er macht die Platte zu warm.'], correct: 0, ok: 'Auch 500 W helfen nicht, solange keine Wellenlänge unter λ<sub>G</sub> dabei ist.' });
+  merk(t, '<b>Merke:</b> Elektronen treten nur aus, wenn λ &lt; λ<sub>G</sub> ist, also f &gt; f<sub>G</sub> = c / λ<sub>G</sub>. Jedes Metall hat seine eigene Grenze. Die Helligkeit ändert nur die Anzahl der Elektronen pro Sekunde. Warum es diese Grenze gibt, kann das Wellenmodell nicht erklären. Die Erklärung kommt von Einstein.'); nextBtn(t);
 
   t = begin('s2');
   txt(t, 'Jetzt wird gemessen. In der Photozelle löst Licht Elektronen aus der Kathode. Sie fliegen zur Anode, man misst einen kleinen Strom. Mit einer <b>Gegenspannung U</b> bremst man die Elektronen. Bei der Spannung U₀ schafft es gerade keines mehr: Dann ist <span class="formel">E<sub>kin,max</sub> = e · U₀</span>.');
@@ -626,15 +701,19 @@ $('#pzSave').onclick = () => {
 };
 bind('#eLam', v => { EB.lam = v; ebDraw(); });
 bind('#phP', v => { PH.P = v; phRead(); phDraw(); }); bind('#phL', v => { PH.lam = v; phRead(); phDraw(); });
+chips('#gwMat', Object.keys(GWM).map(k => [k, GWM[k][0]]), () => GW.mat, k => { GW.mat = k; GW.dots = []; GW.q = 1; gwAll(); });
+chips('#gwSrc', GWS, () => GW.lam, k => gwSet(+k));
+bind('#gwL', v => { GW.lam = v; GW.dots = []; GW.q = 1; gwAll(); }); bind('#gwI', v => { GW.I = v; gwAll(); });
+$('#gwM').onclick = () => gwSet(GW.lam - 1); $('#gwP').onclick = () => gwSet(GW.lam + 1);
 let last = 0;
 function loop(ts) { const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
-  if (active === 's1') { hwStep(dt); hwDraw(); } if (active === 's2') { pzStep(dt); pzDrawA(); } if (active === 's4' && !reduce) { PH.ph += dt; phDraw(); }
+  if (active === 's1') { hwStep(dt); hwDraw(); } if (active === 's7') { gwStep(dt); gwDraw(); } if (active === 's2') { pzStep(dt); pzDrawA(); } if (active === 's4' && !reduce) { PH.ph += dt; phDraw(); }
   requestAnimationFrame(loop); }
 start({
-  tabs: [['Wette', 's0', 'bet'], ['Hallwachs', 's1'], ['Photozelle', 's2'], ['Einstein', 's3'], ['Photon', 's4'], ['Training', 's5', 'train'], ['Exit-Check', 's6', 'quiz']],
+  tabs: [['Wette', 's0', 'bet'], ['Hallwachs', 's1'], ['Grenzwellenlänge', 's7'], ['Photozelle', 's2'], ['Einstein', 's3'], ['Photon', 's4'], ['Training', 's5', 'train'], ['Exit-Check', 's6', 'quiz']],
   bet: { opts: ['Mit einer sehr hellen Glühlampe', 'Mit einer schwachen UV-Lampe', 'Mit beiden, mit der hellen nur schneller', 'Mit keiner von beiden'], correct: 1, later: 'Ob das stimmt, probierst du gleich selbst aus.', reveal: 'Nur das UV-Licht entlädt die Platte, auch wenn es schwach ist. Die Glühlampe schafft es nie, egal wie hell.' },
-  x: { hw: {}, mess: {} }, build, gen: GEN, quiz: QUIZ,
-  draw: a => { if (a === 's1') { hwRead(); hwDraw(); } if (a === 's2') pzAll(); if (a === 's3') ebDraw(); if (a === 's4') { phRead(); phDraw(); } },
+  x: { hw: {}, mess: {}, gw: {} }, build, gen: GEN, quiz: QUIZ,
+  draw: a => { if (a === 's1') { hwRead(); hwDraw(); } if (a === 's7') { gwAll(); } if (a === 's2') pzAll(); if (a === 's3') ebDraw(); if (a === 's4') { phRead(); phDraw(); } },
   detail: { s2: () => 'Messwerte: ' + (Object.keys(S.x.mess).map(k => MAT[k][0] + ' ' + Object.keys(S.x.mess[k]).length).join(', ') || 'keine') }
 });
 requestAnimationFrame(loop);
