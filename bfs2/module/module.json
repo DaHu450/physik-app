@@ -5,6 +5,20 @@
   },
   "module": [
     {
+      "id": "terminator",
+      "art": "mission",
+      "titel": "TERMINATOR",
+      "untertitel": "Formeln umstellen · Terme eliminieren",
+      "datei": "terminator.html",
+      "klassen": [
+        "61"
+      ],
+      "freigegeben": true,
+      "farbe": "#14181F",
+      "icon": "spiel",
+      "lehreransicht": true
+    },
+    {
       "id": "optik-s01",
       "titel": "Station 1 · Linsen bündeln Licht",
       "untertitel": "Optik: Sammellinse, Brennpunkt und Brennweite",

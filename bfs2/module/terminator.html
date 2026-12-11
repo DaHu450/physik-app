@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TERMINATOR – Formeln umstellen</title>
+<style>
+:root{--bg:#06080B;--panel:#0D1217;--panel2:#121A21;--linie:#2B3540;--rot:#FF2B2B;--rotd:#8E0F16;--text:#E9EFF5;--neben:#98A6B4;--gruen:#3DFF8F;--amber:#FFB020;--stahl:#C9D2DB;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  --heavy:"Avenir Next Condensed","Arial Narrow",Impact,"Arial Black",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;line-height:1.4;min-height:100vh;
+  background-image:radial-gradient(ellipse at 50% 0%,rgba(255,43,43,.10),transparent 60%),radial-gradient(ellipse at 50% 120%,rgba(255,43,43,.08),transparent 55%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+header{background:linear-gradient(#0B0F14,#06080B);border-bottom:2px solid var(--rotd);padding:8px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+header .logo{font-family:var(--heavy);font-weight:900;font-size:1.25rem;letter-spacing:.22em;flex:1}
+header .gesamt{font-family:var(--mono);font-size:.85rem;color:var(--neben);white-space:nowrap}
+header .gesamt b{color:var(--rot)}
+main{max-width:980px;margin:0 auto;padding:14px 14px 50px}
+p{margin:.4em 0}
+.mono{font-family:var(--mono)}
+.neben{color:var(--neben)}
+
+/* Chrom-Schrift */
+.chrom{font-family:var(--heavy);font-weight:900;text-transform:uppercase;letter-spacing:.14em;
+  background:linear-gradient(180deg,#FFFFFF 0%,#DDE3E9 30%,#6B7682 48%,#2C333B 52%,#B9C3CD 62%,#F4F7FA 85%,#8995A2 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.25);
+  filter:drop-shadow(0 0 6px rgba(255,43,43,.55)) drop-shadow(0 3px 0 #1a0003)}
+.titel{position:relative;text-align:center;margin:10px 0 2px;line-height:1}
+.titel .chrom{font-size:clamp(2.6rem,9.5vw,5.2rem);display:inline-block;transform:scaleY(1.25);letter-spacing:.16em;padding:0 .1em}
+.titel .glitch{position:absolute;inset:0;font-family:var(--heavy);font-weight:900;font-size:clamp(2.6rem,9.5vw,5.2rem);letter-spacing:.16em;transform:scaleY(1.25);text-transform:uppercase;pointer-events:none;color:var(--rot);opacity:0;mix-blend-mode:screen;animation:glitch 6s infinite steps(1)}
+@keyframes glitch{0%,91%,100%{opacity:0;transform:scaleY(1.25) translate(0,0)}92%{opacity:.75;transform:scaleY(1.25) translate(-6px,1px);clip-path:inset(10% 0 55% 0)}94%{opacity:.6;transform:scaleY(1.25) translate(5px,-2px);clip-path:inset(60% 0 8% 0)}96%{opacity:.7;transform:scaleY(1.25) translate(-3px,0);clip-path:inset(30% 0 40% 0)}}
+.claim{text-align:center;font-family:var(--mono);color:var(--neben);letter-spacing:.18em;font-size:.82rem;margin:14px 0 4px}
+.claim b{color:var(--rot);font-weight:700}
+
+/* HUD-Elemente */
+.hud{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--linie);padding:14px}
+.hud:before,.hud:after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--rot)}
+.hud:before{left:-2px;top:-2px;border-right:none;border-bottom:none}
+.hud:after{right:-2px;bottom:-2px;border-left:none;border-top:none}
+.kennung{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;color:var(--rot);text-transform:uppercase}
+button{font:inherit;cursor:pointer;min-height:44px;color:var(--text);background:#141C24;border:2px solid #3A4552;padding:6px 14px;-webkit-tap-highlight-color:transparent;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+button:hover:not(:disabled){border-color:var(--stahl)}
+button.primaer{background:var(--rot);border-color:var(--rot);color:#fff;font-family:var(--mono);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+button.primaer:hover:not(:disabled){background:#ff4545;border-color:#ff4545}
+button:disabled{opacity:.3;cursor:default}
+.knopftext{font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;font-size:.85rem}
+
+/* Einsatzzentrale */
+.zentrale{display:grid;grid-template-columns:minmax(280px,370px) 1fr;gap:18px;margin-top:16px;align-items:start}
+.karte{width:100%;display:block;background:#080B0F;border:1px solid var(--linie)}
+.karte .knoten{cursor:pointer}
+.karte .knoten.zu{cursor:default}
+.karte .seg{fill:none;stroke-width:3}
+.karte .seg.an{stroke:var(--rot);filter:drop-shadow(0 0 4px rgba(255,43,43,.7))}
+.karte .seg.zu{stroke:#2A333D;stroke-dasharray:4 6}
+.karte .seg.neu{stroke-dasharray:100;stroke-dashoffset:100;animation:zeichne 1.6s ease .3s forwards}
+@keyframes zeichne{to{stroke-dashoffset:0}}
+.karte .knoten.neu{animation:flacker 1.4s steps(2) 1.6s both}
+@keyframes flacker{0%{opacity:.2}20%{opacity:1}35%{opacity:.3}50%{opacity:1}65%{opacity:.4}100%{opacity:1}}
+.karte text{font-family:ui-monospace,Menlo,Consolas,monospace}
+.briefing h2{margin:4px 0 6px;font-size:1.7rem}
+.briefing .zeile{opacity:0;animation:tipp .35s ease forwards}
+@keyframes tipp{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.ziele{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.zielz{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:10px;text-align:left;padding:8px 12px}
+.zielz .nr{font-family:var(--mono);color:var(--neben);font-size:.8rem}
+.zielz .m{font-size:1.15rem}
+.praez{font-family:var(--mono);letter-spacing:2px;color:#3A4552}
+.praez b{color:var(--rot);font-weight:400}
+.status{font-family:var(--mono);font-size:.85rem;padding:8px 10px;border-left:3px solid var(--rot);background:rgba(255,43,43,.07);margin:10px 0}
+.status.ok{border-color:var(--gruen);background:rgba(61,255,143,.06);color:var(--gruen)}
+.status.zu{border-color:#3A4552;background:#0E1318;color:var(--neben)}
+.sieg{text-align:center;margin:14px 0;padding:14px}
+.sieg .chrom{font-size:2.2rem}
+
+/* Mathe */
+.m{font-family:"Cambria Math","Times New Roman",Times,serif;font-size:1.55rem;white-space:nowrap;color:#F3F7FB}
+.m i{font-style:italic;padding:0 .02em}
+.m sub{font-size:.6em;font-style:normal}
+.m sup{font-size:.6em}
+.ziel{color:var(--rot)!important;font-weight:700;text-shadow:0 0 8px rgba(255,43,43,.75);border-bottom:2px solid var(--rot)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .08em;font-size:.92em}
+.fr>span{display:block;padding:0 .2em;line-height:1.2}
+.fr>.nu{border-bottom:2px solid currentColor}
+.wu{display:inline-flex;align-items:stretch;vertical-align:middle}
+.wu>.wz{font-size:1.15em;line-height:1}
+.wu>.wi{border-top:2px solid currentColor;padding:.05em .12em 0}
+
+/* Einsatz */
+.kopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kopf .wt{flex:1}
+.punkte{display:flex;gap:5px}
+.punkte span{width:16px;height:16px;border:2px solid #3A4552;transform:rotate(45deg)}
+.punkte span.ok{background:var(--rot);border-color:var(--rot)}
+.punkte span.jetzt{border-color:var(--stahl);box-shadow:0 0 6px var(--stahl)}
+.auftrag{margin:12px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.auftrag .kennung{font-size:.85rem}
+.fadenkreuz{display:inline-flex;align-items:center;justify-content:center;position:relative;padding:4px 14px}
+.fadenkreuz:before,.fadenkreuz:after{content:"";position:absolute;top:0;bottom:0;width:10px;border:2px solid var(--rot)}
+.fadenkreuz:before{left:0;border-right:none}
+.fadenkreuz:after{right:0;border-left:none}
+.buehne{margin:10px 0;overflow:hidden}
+.buehne.ruckel{animation:ruckel .45s}
+@keyframes ruckel{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.heft{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;column-gap:10px;row-gap:8px;overflow-x:auto;padding:4px 2px}
+.heft .li{text-align:right;justify-self:end}
+.heft .re{justify-self:start}
+.heft .gl{font-family:"Times New Roman",serif;font-size:1.55rem;color:var(--stahl)}
+.heft .op{color:var(--neben);font-family:var(--mono);font-size:.95rem;white-space:nowrap;border-left:2px solid var(--rotd);padding-left:8px;min-height:1.6em;display:flex;align-items:center;gap:4px}
+.heft .op .m{font-size:1.1rem;color:var(--neben)}
+.zeile2{display:contents}
+.zeile2.alt>*{opacity:.45}
+.zeile2.falsch .li .m,.zeile2.falsch .re .m,.zeile2.falsch .li,.zeile2.falsch .re{color:var(--amber)}
+.zeile2.end .li,.zeile2.end .re{background:rgba(255,43,43,.12);border:1px solid var(--rot);padding:2px 8px}
+.zeile2.frage .li,.zeile2.frage .re{color:var(--neben)}
+.zeile2.neu .li,.zeile2.neu .re{animation:auf .5s ease}
+@keyframes auf{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+
+/* Waage (Kalibrierung) */
+.waage{position:relative;max-width:560px;margin:4px auto 14px;padding-top:6px}
+.kipp{transform-origin:50% 6px}
+.kipp.wackel{animation:wackel .9s ease}
+@keyframes wackel{0%{transform:rotate(0)}25%{transform:rotate(4deg)}55%{transform:rotate(-2.5deg)}80%{transform:rotate(1deg)}100%{transform:rotate(0)}}
+.balken{height:10px;background:linear-gradient(#E1E7ED,#6E7884);margin:0 4%;box-shadow:0 0 8px rgba(255,43,43,.4)}
+.arme{display:flex;justify-content:space-between;padding:0 2%}
+.schale{width:44%;display:flex;flex-direction:column;align-items:center}
+.stab{width:3px;height:16px;background:var(--stahl)}
+.schuessel{width:100%;min-height:78px;border:2px solid var(--rot);border-top:none;border-radius:0 0 40px 40px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:5px;padding:8px 10px 10px;background:rgba(255,43,43,.05)}
+.saeule{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:0;height:100%;pointer-events:none}
+.saeule:before{content:"";position:absolute;left:-18px;top:14px;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:24px solid #6E7884}
+.saeule:after{content:"";position:absolute;left:-5px;top:36px;width:10px;bottom:-8px;background:#6E7884}
+.sockel{width:120px;height:8px;background:#6E7884;margin:8px auto 0}
+.kachel{min-width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;padding:0 8px;font-family:"Times New Roman",serif;font-size:1.3rem}
+.kachel.x{background:var(--rot);color:#fff;font-style:italic;box-shadow:0 0 10px rgba(255,43,43,.6)}
+.kachel.zahl{background:linear-gradient(#DDE3E9,#7D8894);color:#0B1015}
+.kachel.minus{background:transparent;color:var(--amber);border:2px dashed var(--amber)}
+.kachel.term{background:#0B1015;border:1px solid #3A4552;height:auto;min-height:40px;font-weight:400}
+.waage.blass{opacity:.28;max-width:420px;transform:scale(.9);filter:grayscale(.6)}
+.waage.blass .schuessel{min-height:54px}
+
+/* Bedienung */
+.feld{margin:10px 0}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:5px 0}
+.reihe .lbl{width:84px;font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--neben);text-transform:uppercase}
+.opb{min-width:58px;font-size:1.4rem;font-weight:700}
+.opb.an,.chip.an{border-color:var(--rot);background:rgba(255,43,43,.18);box-shadow:0 0 10px rgba(255,43,43,.5)}
+.chip{min-width:54px}
+.chip .m{font-size:1.3rem}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rueck.puls{animation:puls 1.1s ease infinite;border-color:var(--amber)}
+@keyframes puls{50%{box-shadow:0 0 0 4px rgba(255,176,32,.35)}}
+.rm{font-family:var(--mono);font-size:.95rem;padding:10px 14px;margin:10px 0;border-left:3px solid #3A4552;background:#0D1217;min-height:46px}
+.rm:before{content:"> ";color:var(--neben)}
+.rm .m{font-size:1.1rem}
+.rm.gut{border-color:var(--gruen);color:var(--gruen);background:rgba(61,255,143,.06)}
+.rm.gut b{color:#fff}
+.rm.schlecht{border-color:var(--amber);color:#FFD68A;background:rgba(255,176,32,.07)}
+.rm.tipp{border-color:#5AA9FF;color:#BFDBFF;background:rgba(90,169,255,.07)}
+.rm b{color:#fff}
+.wahl{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.wahl button{text-align:left;padding:10px 14px}
+.wahl button.falsch{border-color:var(--amber)}
+.merke{border:1px solid var(--amber);background:rgba(255,176,32,.06);color:#FFD68A;padding:10px 14px;margin:12px 0;font-size:.95rem}
+.merke b{color:var(--amber)}
+.elim{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:var(--heavy);font-weight:900;letter-spacing:.2em;font-size:1.6rem;color:var(--rot);text-shadow:0 0 12px rgba(255,43,43,.9);pointer-events:none;white-space:nowrap;animation:elim 1.1s ease forwards;z-index:3}
+@keyframes elim{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+
+/* Abschluss */
+.fertigbox{text-align:center;padding:10px}
+.stempel{display:inline-block;border:3px solid var(--rot);padding:6px 18px;margin:6px 0 10px;transform:rotate(-4deg);animation:stempel .5s cubic-bezier(.2,1.6,.4,1)}
+.stempel .chrom{font-size:2rem}
+@keyframes stempel{from{transform:rotate(-4deg) scale(2.4);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+.praezgross{font-family:var(--mono);font-size:1.4rem;letter-spacing:6px;color:#3A4552}
+.praezgross b{color:var(--rot);font-weight:400}
+
+/* Upgrade-Sequenz */
+.verw{display:block;width:100%;max-width:420px;margin:0 auto}
+.verw .weg{animation:weg 1.2s ease .8s forwards}
+.verw .b1{transform-box:fill-box;transform-origin:center;animation:b1 1.6s ease 1.8s forwards}
+.verw .b2{transform-box:fill-box;transform-origin:center;opacity:0;animation:b2 1.6s ease 1.8s forwards}
+@keyframes weg{to{opacity:0}}
+@keyframes b1{to{transform:translateY(-16px) scaleX(.55)}}
+@keyframes b2{0%{opacity:0;transform:translateY(0) scaleX(.55)}40%{opacity:1}100%{opacity:1;transform:translateY(16px) scaleX(.55)}}
+.terminal{font-family:var(--mono);font-size:.88rem;color:var(--gruen);margin:10px 0}
+.terminal div{opacity:0;animation:tipp .3s ease forwards}
+
+.status.gelb{border-color:var(--amber);background:rgba(255,176,32,.08);color:#FFD68A;text-align:left}
+.befoerd{display:inline-block;margin:10px auto;padding:10px 22px;border:2px solid var(--gruen);background:rgba(61,255,143,.06);animation:stempel .6s cubic-bezier(.2,1.6,.4,1)}
+.befoerd .chrom{font-size:2.1rem}
+.befoerd .kennung{color:var(--gruen)}
+.befoerd.sigma{border-color:var(--rot);background:rgba(255,43,43,.08)}
+.befoerd.sigma .kennung{color:var(--rot)}
+.boss{margin:10px 0;padding:10px 12px;border:1px solid var(--rotd);background:rgba(255,43,43,.05)}
+.boss.trifft{animation:ruckel .45s}
+.boss.tot{opacity:.6}
+.bkopf{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.bkopf .mono{font-family:var(--mono);color:#FF8A8A;font-size:.85rem}
+.bbar{height:14px;background:#1A0A0C;border:1px solid var(--rotd)}
+.bbar div{height:100%;background:linear-gradient(90deg,#8E0F16,#FF2B2B);box-shadow:0 0 10px rgba(255,43,43,.6);transition:width .8s ease}
+.bspruch{font-family:var(--mono);color:#FF8A8A;margin-top:6px;font-size:.88rem}
+header{flex-wrap:wrap}
+@media (max-width:600px){header .logo{font-size:1rem}header .gesamt{font-size:.68rem}}
+.boss{display:flex;gap:12px;align-items:center}
+.bbild{flex:0 0 auto;width:150px}
+.binfo{flex:1;min-width:0}
+.sigma-svg{display:block;width:100%;height:auto}
+.sigma-svg.gross{width:200px;margin:0 auto}
+.boss.trifft .bbild{animation:treffer .5s}
+@keyframes treffer{0%{filter:brightness(3) saturate(0);transform:translateX(0)}30%{transform:translateX(-6px) rotate(-4deg)}60%{transform:translateX(5px) rotate(3deg)}100%{filter:none;transform:none}}
+.boss.heilt .bbild{animation:heilen .7s}
+@keyframes heilen{0%,100%{filter:none}40%{filter:drop-shadow(0 0 14px #FF2B2B) brightness(1.4)}}
+.bossbrief{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 4px;padding:8px;border:1px solid var(--rotd);background:rgba(255,43,43,.04)}
+.bossbrief .sigma-svg.gross{width:150px;margin:0}
+.befoerd .sigma-svg.gross{width:170px;margin:6px auto}
+@media (max-width:560px){.bbild{width:104px}}
+@media (max-width:720px){.zentrale{grid-template-columns:1fr}.karte{max-height:62vh}.m{font-size:1.3rem}.heft .gl{font-size:1.3rem}.reihe .lbl{width:100%}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<header><span class="logo chrom">Terminator</span><span class="gesamt" id="gesamt"></span></header>
+<main id="main"></main>
+
+<script src="../bridge.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ============ Ausdrücke ============ */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function N(p,q){q=q||1;if(q<0){p=-p;q=-q}const g=gcd(p,q);return {t:'num',p:p/g,q:q/g}}
+function V(n,s){return {t:'var',n:n,s:s||'',k:n+(s||'')}}
+function neg(e){return {neg:e}}
+function S(){return {t:'sum',terms:[].slice.call(arguments).map(x=>x.neg?{s:-1,e:x.neg}:{s:1,e:x})}}
+function P(){return {t:'prod',f:[].slice.call(arguments)}}
+function F(n,d){return {t:'frac',n:n,d:d}}
+function Q(a){return {t:'sq',a:a}}
+function W(a){return {t:'sqrt',a:a}}
+const HALB=N(1,2);
+function rmul(a,b){return N(a.p*b.p,a.q*b.q)}
+function radd(a,b){return N(a.p*b.q+b.p*a.q,a.q*b.q)}
+function rinv(a){return N(a.q,a.p)}
+
+function key(e){switch(e.t){
+  case 'var':return 'v'+e.k;
+  case 'num':return 'n'+e.p+'/'+e.q;
+  case 'sum':return 's('+e.terms.map(t=>(t.s<0?'-':'+')+key(t.e)).sort().join(',')+')';
+  case 'prod':return 'p('+e.f.map(key).sort().join(',')+')';
+  case 'frac':return 'f('+key(e.n)+'|'+key(e.d)+')';
+  case 'sq':return 'q('+key(e.a)+')';
+  case 'sqrt':return 'r('+key(e.a)+')';}}
+function kinder(e){switch(e.t){case 'sum':return e.terms.map(t=>t.e);case 'prod':return e.f;case 'frac':return [e.n,e.d];case 'sq':case 'sqrt':return [e.a];default:return []}}
+function hat(e,k){return e.t==='var'?e.k===k:kinder(e).some(c=>hat(c,k))}
+function groesse(e){return 1+kinder(e).reduce((s,c)=>s+groesse(c),0)}
+function tiefe(e,k){
+  if(e.t==='var')return 0;
+  if(e.t==='sum'){const t=e.terms.find(t=>hat(t.e,k));return 1+(t.s<0?1:0)+tiefe(t.e,k)}
+  if(e.t==='frac')return hat(e.n,k)?1+tiefe(e.n,k):2+tiefe(e.d,k);
+  return 1+tiefe(kinder(e).find(c=>hat(c,k)),k)}
+function besser(neu,alt,k){const a=tiefe(neu,k),b=tiefe(alt,k);return a<b||(a===b&&groesse(neu)<groesse(alt))}
+function alle(e,out){out=out||[];out.push(e);kinder(e).forEach(c=>alle(c,out));return out}
+
+function norm(e){switch(e.t){
+  case 'var':return e;
+  case 'num':return N(e.p,e.q);
+  case 'sq':{const a=norm(e.a);if(a.t==='sqrt')return a.a;if(a.t==='num')return N(a.p*a.p,a.q*a.q);return {t:'sq',a:a}}
+  case 'sqrt':{const a=norm(e.a);if(a.t==='sq')return a.a;
+    if(a.t==='num'&&a.p>=0){const rp=Math.round(Math.sqrt(a.p)),rq=Math.round(Math.sqrt(a.q));if(rp*rp===a.p&&rq*rq===a.q)return N(rp,rq)}
+    return {t:'sqrt',a:a}}
+  case 'sum':{
+    const terms=[];
+    e.terms.forEach(t=>{const x=norm(t.e);if(x.t==='sum')x.terms.forEach(u=>terms.push({s:t.s*u.s,e:u.e}));else terms.push({s:t.s,e:x})});
+    const out=[];
+    terms.forEach(t=>{const i=out.findIndex(u=>u.s===-t.s&&key(u.e)===key(t.e));if(i>=0)out.splice(i,1);else out.push(t)});
+    let r=N(0);const rest=[];
+    out.forEach(t=>{if(t.e.t==='num')r=radd(r,N(t.s*t.e.p,t.e.q));else rest.push(t)});
+    if(r.p!==0)rest.push(r.p>0?{s:1,e:r}:{s:-1,e:N(-r.p,r.q)});
+    if(!rest.length)return N(0);
+    if(rest.length===1&&rest[0].s===1)return rest[0].e;
+    return {t:'sum',terms:rest}}
+  case 'prod':{
+    const fs=[];
+    e.f.forEach(f=>{const x=norm(f);if(x.t==='prod')fs.push.apply(fs,x.f);else fs.push(x)});
+    if(fs.some(f=>f.t==='frac')){
+      const nu=[],de=[];
+      fs.forEach(f=>{if(f.t==='frac'){nu.push(f.n);de.push(f.d)}else nu.push(f)});
+      return norm({t:'frac',n:{t:'prod',f:nu},d:{t:'prod',f:de}})}
+    let r=N(1);const rest=[];
+    fs.forEach(f=>{if(f.t==='num')r=rmul(r,f);else rest.push(f)});
+    if(r.p===0)return N(0);
+    if(!(r.p===1&&r.q===1))rest.unshift(r);
+    if(!rest.length)return N(1);
+    if(rest.length===1)return rest[0];
+    return {t:'prod',f:rest}}
+  case 'frac':{
+    const n=norm(e.n),d=norm(e.d);
+    if(n.t==='frac')return norm({t:'frac',n:n.n,d:{t:'prod',f:[n.d,d]}});
+    if(d.t==='frac')return norm({t:'frac',n:{t:'prod',f:[n,d.d]},d:d.n});
+    let nf=n.t==='prod'?n.f.slice():[n],df=d.t==='prod'?d.f.slice():[d];
+    for(let i=nf.length-1;i>=0;i--){if(nf[i].t==='num')continue;const j=df.findIndex(x=>x.t!=='num'&&key(x)===key(nf[i]));if(j>=0){nf.splice(i,1);df.splice(j,1)}}
+    let r=N(1);
+    nf=nf.filter(f=>{if(f.t==='num'){r=rmul(r,f);return false}return true});
+    df=df.filter(f=>{if(f.t==='num'){r=rmul(r,rinv(f));return false}return true});
+    if(r.p===0)return N(0);
+    if(!df.length){
+      if(r.q===1)return norm({t:'prod',f:[N(r.p)].concat(nf)});
+      if(!nf.length)return r;
+      return {t:'frac',n:norm({t:'prod',f:[N(r.p)].concat(nf)}),d:N(r.q)}}
+    return {t:'frac',n:norm({t:'prod',f:[N(r.p)].concat(nf)}),d:norm({t:'prod',f:[N(r.q)].concat(df)})}}
+}}
+
+const GEGEN={'+':'−','−':'+','·':':',':':'·','²':'√','√':'²','±':'±'};
+function anwenden(seite,op,E){
+  let e;
+  switch(op){
+    case '+':e={t:'sum',terms:[{s:1,e:seite},{s:1,e:E}]};break;
+    case '−':e={t:'sum',terms:[{s:1,e:seite},{s:-1,e:E}]};break;
+    case '·':e={t:'prod',f:[seite,E]};break;
+    case ':':e={t:'frac',n:seite,d:E};break;
+    case '²':e={t:'sq',a:seite};break;
+    case '√':e={t:'sqrt',a:seite};break;
+    case '±':e=seite.t==='sum'?{t:'sum',terms:seite.terms.map(t=>({s:-t.s,e:t.e}))}:{t:'sum',terms:[{s:-1,e:seite}]};break;}
+  return norm(e)}
+
+/* ============ Darstellung ============ */
+let ZIEL='';
+function zahl(e){if(e.q===1)return String(e.p).replace('-','−');if(e.p===1&&e.q===2)return '½';return '<span class="fr"><span class="nu">'+e.p+'</span><span class="de">'+e.q+'</span></span>'}
+function M(e){switch(e.t){
+  case 'var':return '<i'+(e.k===ZIEL?' class="ziel"':'')+'>'+e.n+(e.s?'<sub>'+e.s+'</sub>':'')+'</i>';
+  case 'num':return zahl(e);
+  case 'sum':{let ts=e.terms;if(ts[0].s<0){const k=ts.findIndex(t=>t.s>0);if(k>0)ts=[ts[k]].concat(ts.filter((_,i)=>i!==k))}return ts.map((t,i)=>(i===0?(t.s<0?'−':''):(t.s<0?' − ':' + '))+(t.e.t==='sum'?'('+M(t.e)+')':M(t.e))).join('')}
+  case 'prod':return e.f.map(f=>f.t==='sum'?'('+M(f)+')':M(f)).join('·');
+  case 'frac':return '<span class="fr"><span class="nu">'+M(e.n)+'</span><span class="de">'+M(e.d)+'</span></span>';
+  case 'sq':{const b=e.a;const k=(b.t==='var'||(b.t==='num'&&b.q===1));return (k?M(b):'('+M(b)+')')+'<sup>2</sup>'}
+  case 'sqrt':return '<span class="wu"><span class="wz">√</span><span class="wi">'+M(e.a)+'</span></span>';}}
+function MM(e){return '<span class="m">'+M(e)+'</span>'}
+function opText(op,E){if(op==='±')return '<span class="m">·(−1)</span>';if(op==='²')return '<span class="m">( )<sup>2</sup></span>';if(op==='√')return '<span class="m">√</span>';return op+' '+MM(E)}
+
+/* ============ Sektoren und Ziele ============ */
+const s0=V('s','0'),v0=V('v','0');
+const WELTEN=[
+ {id:'w1',titel:'Kalibrierung',ut:'Die Waage · Zahlen',modus:'waage',ops:['+','−','·',':'],
+  brief:['Bevor du ins Feld gehst: Systemkalibrierung.','Die Gleichung ist eine Waage im Gleichgewicht.','Isoliere x. Jede Aktion trifft immer <b>beide</b> Schalen.'],
+  aufgaben:[
+   {L:S(V('x'),N(3)),R:N(7),z:'x'},
+   {L:N(12),R:S(V('x'),N(5)),z:'x'},
+   {L:P(N(3),V('x')),R:N(12),z:'x'},
+   {L:S(V('x'),neg(N(4))),R:N(6),z:'x'},
+   {L:S(P(N(2),V('x')),N(1)),R:N(9),z:'x'},
+   {L:S(P(N(3),V('x')),neg(N(2))),R:N(13),z:'x'}]},
+ {id:'w2',titel:'System-Upgrade',ut:'Physik-Formeln · 1 Schritt',modus:'blass',ops:['+','−','·',':'],
+  brief:['Upgrade installiert: echte Physik-Formeln.','Die Waage läuft nur noch als Restbild im Hintergrund.','Ab jetzt übernimmt das <b>=</b>.'],
+  aufgaben:[
+   {L:V('F'),R:P(V('m'),V('a')),z:'a'},
+   {L:V('U'),R:P(V('R'),V('I')),z:'R'},
+   {L:V('ρ'),R:F(V('m'),V('V')),z:'m'},
+   {L:V('v'),R:F(V('s'),V('t')),z:'s'},
+   {L:V('P'),R:P(V('U'),V('I')),z:'I'},
+   {L:V('v'),R:F(V('s'),V('t')),z:'t'}]},
+ {id:'w3',titel:'Zielerfassung',ut:'Zwei Schritte · Heft-Protokoll',modus:'heft',ops:['+','−','·',':','±'],
+  brief:['Mehrere Terme schützen jetzt das Ziel.','Eliminiere sie <b>von außen nach innen</b>.','Rechts vom Strich steht dein Protokoll – genau so wie im Heft.'],
+  merke:'<b>Von außen nach innen:</b> Erst Summanden weg (mit + oder −), dann Faktoren (mit · oder :).<br><b>Minus vor dem Ziel?</b> Nimm beide Seiten mal (−1) – dann kippen alle Vorzeichen.',
+  aufgaben:[
+   {L:V('s'),R:S(P(V('v'),V('t')),s0),z:'t'},
+   {L:V('v'),R:S(P(V('a'),V('t')),v0),z:'a'},
+   {L:V('ρ'),R:F(V('m'),V('V')),z:'V'},
+   {L:V('E'),R:P(V('m'),V('g'),V('h')),z:'h'},
+   {L:V('p'),R:F(V('F'),V('A')),z:'A'},
+   {L:V('E'),R:P(HALB,V('m'),Q(V('v'))),z:'m'},
+   {L:V('s'),R:S(s0,neg(P(V('v'),V('t')))),z:'t'}]},
+ {id:'w4',titel:'Handbetrieb',ut:'Autopilot aus · du schreibst die Zeile',modus:'netz',ops:['+','−','·',':','²','√'],
+  brief:['Autopilot deaktiviert.','Du wählst die Aktion – und bestimmst die nächste Zeile selbst.','Neue Waffen: Quadrat und Wurzel.'],
+  merke:'<b>Quadrat und Wurzel</b> heben sich gegenseitig auf. Die Wurzel kommt erst, wenn nur noch das Quadrat übrig ist.',
+  aufgaben:[
+   {L:V('y'),R:S(P(V('m'),V('x')),V('b')),z:'x'},
+   {L:V('R'),R:F(V('U'),V('I')),z:'I'},
+   {L:V('s'),R:S(P(V('v'),V('t')),s0),z:'v'},
+   {L:V('E'),R:P(HALB,V('m'),Q(V('v'))),z:'v'},
+   {L:V('v'),R:W(P(N(2),V('g'),V('h'))),z:'h'}]},
+ {id:'w5',titel:'Endgegner Σ',ut:'Lange Summen · Klammern · Quadrate',modus:'heft',ops:['+','−','·',':','²','√','±'],
+  brief:['Warnung: Einheit Σ erkannt.','Lange Summen, Klammern, Quadrate – Σ verteidigt ihr Ziel mit allem.','Was du mit einer Summe machst, trifft <b>jeden</b> Summanden.'],
+  merke:'<b>Summen-Falle:</b> Aus Summen kürzen nur die … Erst alle Summanden ohne die Zielgröße eliminieren!',
+  aufgaben:[
+   {L:V('U'),R:S(V('U','1'),V('U','2'),V('U','3')),z:'U2'},
+   {L:V('y'),R:S(P(V('m'),V('x')),V('b')),z:'m'},
+   {L:V('Q'),R:P(V('c'),V('m'),S(V('T','2'),neg(V('T','1')))),z:'T2'},
+   {L:V('Q'),R:P(V('c'),V('m'),S(V('T','2'),neg(V('T','1')))),z:'T1'},
+   {L:V('s'),R:S(P(HALB,V('a'),Q(V('t'))),P(v0,V('t')),s0),z:'v0'},
+   {L:V('s'),R:S(P(HALB,V('a'),Q(V('t'))),P(v0,V('t')),s0),z:'a'},
+   {L:V('h'),R:S(V('h','0'),neg(P(HALB,V('g'),Q(V('t'))))),z:'t'}]}
+];
+const TYPEN={w1:['plus','plusR','mal','minus','malplus','malminus'],w2:['prod1','prod1','quotZ','quotZ','prod1','quotN'],
+  w3:['lin','linA','quotN','prod3','quotN','halb','minusLin'],w4:['lin','quotN','linA','halbW','wurzel'],w5:['sum3','linA','klammer','klammerMinus','quadrV','quadrA','minusQuadr']};
+WELTEN.forEach(w=>w.aufgaben.forEach((a,i)=>{a.id=w.id+'-'+(i+1);a.welt=w;a.typ=TYPEN[w.id][i]}));
+const ALLE=[].concat.apply([],WELTEN.map(w=>w.aufgaben));
+const ORIG=new Set(ALLE.map(a=>a.id));
+const MAXP=ALLE.length*3;
+
+/* ============ Nachschub: Zusatzziele gleichen Typs ============ */
+const E0=V('E','0'),U0=V('U','0'),g=V('g');
+const POOL={
+ prod1:[{L:V('W'),R:P(V('F'),V('s')),z:'s'},{L:V('p'),R:P(V('m'),V('v')),z:'v'},{L:V('Q'),R:P(V('I'),V('t')),z:'t'},{L:V('F'),R:P(V('m'),g),z:'m'},{L:V('E'),R:P(V('P'),V('t')),z:'P'},{L:V('W'),R:P(V('F'),V('s')),z:'F'}],
+ quotZ:[{L:V('I'),R:F(V('Q'),V('t')),z:'Q'},{L:V('p'),R:F(V('F'),V('A')),z:'F'},{L:V('P'),R:F(V('W'),V('t')),z:'W'},{L:V('a'),R:F(V('v'),V('t')),z:'v'}],
+ quotN:[{L:V('I'),R:F(V('Q'),V('t')),z:'t'},{L:V('P'),R:F(V('W'),V('t')),z:'t'},{L:V('a'),R:F(V('v'),V('t')),z:'t'},{L:V('p'),R:F(V('F'),V('A')),z:'A'},{L:V('ρ'),R:F(V('m'),V('V')),z:'V'},{L:V('R'),R:F(V('U'),V('I')),z:'I'}],
+ lin:[{L:V('v'),R:S(P(V('a'),V('t')),v0),z:'t'},{L:V('s'),R:S(P(V('v'),V('t')),s0),z:'t'},{L:V('y'),R:S(P(V('m'),V('x')),V('b')),z:'x'},{L:V('E'),R:S(P(V('P'),V('t')),E0),z:'t'},{L:V('U'),R:S(P(V('R'),V('I')),U0),z:'I'}],
+ linA:[{L:V('v'),R:S(P(V('a'),V('t')),v0),z:'a'},{L:V('s'),R:S(P(V('v'),V('t')),s0),z:'v'},{L:V('y'),R:S(P(V('m'),V('x')),V('b')),z:'m'},{L:V('U'),R:S(P(V('R'),V('I')),U0),z:'R'},{L:V('E'),R:S(P(V('P'),V('t')),E0),z:'P'}],
+ prod3:[{L:V('E'),R:P(V('m'),g,V('h')),z:'h'},{L:V('E'),R:P(V('m'),g,V('h')),z:'m'},{L:V('V'),R:P(V('l'),V('b'),V('h')),z:'b'},{L:V('p'),R:P(V('ρ'),g,V('h')),z:'h'}],
+ halb:[{L:V('s'),R:P(HALB,V('a'),Q(V('t'))),z:'a'},{L:V('E'),R:P(HALB,V('D'),Q(V('s'))),z:'D'},{L:V('E'),R:P(HALB,V('m'),Q(V('v'))),z:'m'},{L:V('E'),R:P(HALB,V('C'),Q(V('U'))),z:'C'}],
+ halbW:[{L:V('E'),R:P(HALB,V('m'),Q(V('v'))),z:'v'},{L:V('s'),R:P(HALB,V('a'),Q(V('t'))),z:'t'},{L:V('E'),R:P(HALB,V('D'),Q(V('s'))),z:'s'},{L:V('E'),R:P(HALB,V('C'),Q(V('U'))),z:'U'}],
+ wurzel:[{L:V('v'),R:W(P(N(2),g,V('h'))),z:'h'},{L:V('v'),R:W(P(N(2),V('a'),V('s'))),z:'a'},{L:V('v'),R:W(P(N(2),V('a'),V('s'))),z:'s'}],
+ sum3:[{L:V('U'),R:S(V('U','1'),V('U','2'),V('U','3')),z:'U2'},{L:V('R'),R:S(V('R','1'),V('R','2'),V('R','3')),z:'R3'},{L:V('I'),R:S(V('I','1'),V('I','2'),V('I','3')),z:'I1'}],
+ klammer:[{L:V('Q'),R:P(V('c'),V('m'),S(V('T','2'),neg(V('T','1')))),z:'T2'},{L:V('W'),R:P(V('F'),S(V('s','2'),neg(V('s','1')))),z:'s2'},{L:V('s'),R:P(V('v'),S(V('t','2'),neg(V('t','1')))),z:'t2'}],
+ minusLin:[{L:V('s'),R:S(s0,neg(P(V('v'),V('t')))),z:'t'},{L:V('v'),R:S(v0,neg(P(g,V('t')))),z:'t'},{L:V('v'),R:S(v0,neg(P(V('a'),V('t')))),z:'a'},{L:V('U'),R:S(U0,neg(P(V('R'),V('I')))),z:'I'}],
+ klammerMinus:[{L:V('Q'),R:P(V('c'),V('m'),S(V('T','2'),neg(V('T','1')))),z:'T1'},{L:V('W'),R:P(V('F'),S(V('s','2'),neg(V('s','1')))),z:'s1'},{L:V('s'),R:P(V('v'),S(V('t','2'),neg(V('t','1')))),z:'t1'}],
+ minusQuadr:[{L:V('h'),R:S(V('h','0'),neg(P(HALB,g,Q(V('t'))))),z:'t'},{L:V('h'),R:S(V('h','0'),neg(P(HALB,g,Q(V('t'))))),z:'g'},{L:V('s'),R:S(s0,neg(P(HALB,V('a'),Q(V('t'))))),z:'a'}],
+ quadrV:[{L:V('s'),R:S(P(HALB,V('a'),Q(V('t'))),P(v0,V('t')),s0),z:'v0'},{L:V('y'),R:S(P(V('a'),Q(V('x'))),P(V('b'),V('x')),V('c')),z:'b'},{L:V('s'),R:S(P(HALB,g,Q(V('t'))),P(v0,V('t')),s0),z:'v0'}],
+ quadrA:[{L:V('s'),R:S(P(HALB,V('a'),Q(V('t'))),P(v0,V('t')),s0),z:'a'},{L:V('y'),R:S(P(V('a'),Q(V('x'))),P(V('b'),V('x')),V('c')),z:'a'},{L:V('s'),R:S(P(HALB,g,Q(V('t'))),P(v0,V('t')),s0),z:'g'}]
+};
+const GEN={plus:1,plusR:1,mal:1,minus:1,malplus:1,malminus:1};
+function zufall(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function zahlAufgabe(d){const x=V('x'),a=N(d.a),c=N(d.c),ax=P(a,x);
+  switch(d.typ){
+    case 'plus':return {L:S(x,a),R:N(d.x+d.a),z:'x'};
+    case 'plusR':return {L:N(d.x+d.a),R:S(x,a),z:'x'};
+    case 'mal':return {L:ax,R:N(d.a*d.x),z:'x'};
+    case 'minus':return {L:S(x,neg(a)),R:N(d.x-d.a),z:'x'};
+    case 'malplus':return {L:S(ax,c),R:N(d.a*d.x+d.c),z:'x'};
+    case 'malminus':return {L:S(ax,neg(c)),R:N(d.a*d.x-d.c),z:'x'};}}
+function gleichungsKey(t){return key(norm(t.L))+'='+key(norm(t.R))+'>'+t.z}
+const CACHE={};
+function bauExtra(w,d){
+  if(CACHE[d.id])return CACHE[d.id];
+  const roh=GEN[d.typ]?zahlAufgabe(d):POOL[d.typ][d.i];
+  const t={L:roh.L,R:roh.R,z:roh.z,typ:d.typ,id:d.id,welt:w,extra:true,tiefe:d.tiefe||1};
+  CACHE[d.id]=t;return t}
+function nachschub(w,quelle){
+  const typ=quelle.typ;let d;
+  if(GEN[typ]){
+    const a=zufall(2,6),x=zufall(2,9),c=zufall(1,9);
+    d={typ:typ,a:a,x:typ==='minus'?a+zufall(1,9):x,c:c}}
+  else{
+    const pool=POOL[typ],n=pool.length,k0=gleichungsKey(quelle);let i=(ST.zyk[typ]||0)%n;
+    for(let k=0;k<n;k++){if(gleichungsKey(pool[i])!==k0)break;i=(i+1)%n}
+    ST.zyk[typ]=i+1;d={typ:typ,i:i}}
+  ST.xz[w.id]=(ST.xz[w.id]||0)+1;
+  d.id=w.id+'-n'+ST.xz[w.id];d.nach=quelle.id;d.tiefe=quelle.extra?(quelle.tiefe||1)+1:1;
+  (ST.extra[w.id]=ST.extra[w.id]||[]).push(d);
+  return d}
+function liste(w){
+  const ex=(ST.extra[w.id]||[]),out=[],drin=new Set();
+  const add=t=>{out.push(t);drin.add(t.id);ex.filter(d=>d.nach===t.id).forEach(d=>add(bauExtra(w,d)))};
+  w.aufgaben.forEach(add);
+  ex.forEach(d=>{if(!drin.has(d.id))add(bauExtra(w,d))});
+  return out}
+
+/* ============ Stand ============ */
+let ST={best:{},fehler:{},arten:{},verw:false,frei:[0],extra:{},xz:{},zyk:{},joker:{},hp:100,sigmaTot:false,serie:0,serieMax:0,rang:0};
+const RAENGE=[{n:'Rekrut',s:0},{n:'Späher',s:3},{n:'Jäger',s:6},{n:'Elite',s:10},{n:'Terminator',s:15}];
+function rangFuer(serie){let r=0;RAENGE.forEach((x,i)=>{if(serie>=x.s)r=i});return r}
+let bereit=false;setTimeout(()=>{bereit=true},1500);
+function geaendert(){renderGesamt();if(bereit&&window.AppBridge&&AppBridge.changed){try{AppBridge.changed()}catch(e){}}}
+const APP_LEHRER=(function(){try{return window.parent!==window&&window.parent.lehrerFreiAktiv===true}catch(e){return false}})();
+let LEHRER=APP_LEHRER;
+let ALLE_OFFEN=/[?&]alle=1/.test(location.search)||APP_LEHRER;
+function weltFertig(w){return liste(w).every(a=>ST.best[a.id])}
+function weltOffen(i){return ALLE_OFFEN||i===0||weltFertig(WELTEN[i-1])}
+function punkte(){return Object.keys(ST.best).filter(k=>ORIG.has(k)).reduce((s,k)=>s+(ST.best[k]||0),0)}
+function offenBei(l,j){return ALLE_OFFEN||j===0||!!ST.best[l[j-1].id]}
+function renderGesamt(){document.getElementById('gesamt').innerHTML='RANG <b>'+RAENGE[ST.rang].n.toUpperCase()+'</b> · SERIE <b>'+ST.serie+'</b> · PRÄZISION <b>'+punkte()+'</b>/'+MAXP}
+function praez(n){return '<span class="praez">'+'<b>▰</b>'.repeat(n)+'▱'.repeat(3-n)+'</span>'}
+function nr2(n){return (n<10?'0':'')+n}
+
+/* ============ Einsatzzentrale (Karte) ============ */
+const main=document.getElementById('main');
+const PUNKTE=[[80,575],[255,462],[88,345],[255,228],[170,92]];
+let auswahl=null;
+function aktuelleWelt(){let i=0;WELTEN.forEach((w,j)=>{if(weltOffen(j))i=j});const k=WELTEN.findIndex((w,j)=>weltOffen(j)&&!weltFertig(w));return k<0?i:k}
+function karteSVG(sel,neu){
+  let s='<svg class="karte" viewBox="0 0 340 650" role="img" aria-label="Einsatzkarte mit fünf Sektoren">'+
+   '<defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#141C24" stroke-width="1"/></pattern>'+
+   '<radialGradient id="rg"><stop offset="0" stop-color="#FF2B2B" stop-opacity=".35"/><stop offset="1" stop-color="#FF2B2B" stop-opacity="0"/></radialGradient></defs>'+
+   '<rect width="340" height="650" fill="url(#gr)"/>'+
+   '<g transform="translate(170 92)" opacity=".9"><circle r="78" fill="none" stroke="#3A1015"/><circle r="52" fill="none" stroke="#3A1015"/><circle r="26" fill="none" stroke="#3A1015"/>'+
+   '<path d="M0 0 L78 0 A78 78 0 0 0 55 -55 Z" fill="url(#rg)"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="5s" repeatCount="indefinite"/></path></g>'+
+   '<text x="12" y="22" font-size="10" fill="#5B6875" letter-spacing="2">EINSATZKARTE // ZONE Σ</text>'+
+   '<text x="328" y="640" font-size="9" fill="#3A4552" text-anchor="end" letter-spacing="1">SCAN AKTIV</text>';
+  for(let i=1;i<PUNKTE.length;i++){
+    const a=PUNKTE[i-1],b=PUNKTE[i],my=(a[1]+b[1])/2;
+    const an=weltOffen(i);
+    s+='<path class="seg '+(an?'an':'zu')+(neu===i?' neu':'')+'" pathLength="100" d="M'+a[0]+' '+a[1]+' V'+my+' H'+b[0]+' V'+b[1]+'"/>';
+  }
+  WELTEN.forEach((w,i)=>{
+    const p=PUNKTE[i],offen=weltOffen(i),fertig=weltFertig(w),lw=liste(w),g=lw.filter(a=>ST.best[a.id]).length;
+    const rechts=p[0]<170,tx=rechts?p[0]+40:p[0]-40,anc=rechts?'start':'end';
+    const farbe=!offen?'#3A4552':fertig?'#FF2B2B':'#E9EFF5';
+    s+='<g class="knoten '+(offen?'offen':'zu')+(neu===i?' neu':'')+'" data-w="'+i+'" transform="translate('+p[0]+' '+p[1]+')" tabindex="0" role="button" aria-label="Sektor '+(i+1)+' '+w.titel+(offen?'':' gesperrt')+'">'+
+      '<circle r="34" fill="transparent"/>';
+    if(sel===i)s+='<circle r="30" fill="none" stroke="#FF2B2B" stroke-width="2" opacity=".8"><animate attributeName="r" values="28;38;28" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0;.9" dur="1.6s" repeatCount="indefinite"/></circle>';
+    s+='<polygon points="0,-26 22.5,-13 22.5,13 0,26 -22.5,13 -22.5,-13" fill="'+(fertig?'#3A0A0E':'#0D1217')+'" stroke="'+farbe+'" stroke-width="2.5"/>'+
+      '<line x1="-32" y1="0" x2="-24" y2="0" stroke="'+farbe+'" stroke-width="2"/><line x1="24" y1="0" x2="32" y2="0" stroke="'+farbe+'" stroke-width="2"/>'+
+      '<line x1="0" y1="-34" x2="0" y2="-28" stroke="'+farbe+'" stroke-width="2"/><line x1="0" y1="28" x2="0" y2="34" stroke="'+farbe+'" stroke-width="2"/>'+
+      '<text y="7" text-anchor="middle" font-size="'+(i===4?22:18)+'" font-weight="700" fill="'+farbe+'">'+(offen?(fertig?'✓':(i===4?'Σ':i+1)):'✕')+'</text>'+
+      '<text x="'+(tx-p[0])+'" y="-4" text-anchor="'+anc+'" font-size="11" fill="'+(offen?'#FF2B2B':'#3A4552')+'" letter-spacing="1.5">SEKTOR '+nr2(i+1)+'</text>'+
+      '<text x="'+(tx-p[0])+'" y="12" text-anchor="'+anc+'" font-size="13" font-weight="700" fill="'+(offen?'#E9EFF5':'#4A5562')+'">'+w.titel.toUpperCase()+'</text>'+
+      '<text x="'+(tx-p[0])+'" y="27" text-anchor="'+anc+'" font-size="10" fill="#6F7D8B">'+(offen?g+'/'+lw.length+' ZIELE':'ZUGRIFF VERWEIGERT')+'</text></g>';
+  });
+  return s+'</svg>'}
+function zentrale(){
+  ZIEL='';A=null;
+  // neu freigeschaltete Sektoren animieren
+  let neu=null;
+  WELTEN.forEach((w,i)=>{if(i>0&&weltOffen(i)&&!ALLE_OFFEN&&ST.frei.indexOf(i)<0&&neu===null)neu=i});
+  if(neu!==null){ST.frei.push(neu);geaendert();auswahl=neu}
+  if(auswahl===null)auswahl=aktuelleWelt();
+  const alleFertig=WELTEN.every(weltFertig);
+  let h='<div class="titel"><span class="chrom">Terminator</span><span class="glitch" aria-hidden="true">Terminator</span></div>'+
+    '<div class="claim"><b>TERM</b>E ELIMINIEREN // VARIABLE ISOLIEREN</div>'+rangZeile();
+  if(alleFertig)h+='<div class="hud sieg"><div class="kennung">Status</div><div class="chrom">Mission erfüllt</div><p class="neben">Alle Sektoren gesäubert. Einheit Σ ist Geschichte. Für mehr Präzision: Ziele nochmal angreifen.</p></div>';
+  h+='<div class="zentrale"><div>'+karteSVG(auswahl,neu)+'</div><div class="hud briefing" id="briefing"></div></div>';
+  main.innerHTML=h;
+  bindeKarte();
+  briefing(auswahl,neu);
+  window.scrollTo(0,0);
+}
+function bindeKarte(){main.querySelectorAll('.knoten').forEach(k=>{const go=()=>{auswahl=+k.dataset.w;main.querySelector('.karte').outerHTML=karteSVG(auswahl,null);bindeKarte();briefing(auswahl)};k.onclick=go;k.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()}})}
+function briefing(i,neu){
+  const w=WELTEN[i],offen=weltOffen(i),fertig=weltFertig(w);
+  const b=document.getElementById('briefing');
+  let h='<div class="kennung">Sektor '+nr2(i+1)+' // '+w.ut+'</div><h2 class="chrom">'+w.titel+'</h2>';
+  if(!offen){
+    h+='<div class="status zu">ZUGRIFF VERWEIGERT<br>Erst Sektor '+nr2(i)+' komplett säubern.</div>'+
+      '<p class="neben">Hier wartet: '+w.ut+'.</p>';
+    b.innerHTML=h;return}
+  if(neu===i)h+='<div class="status ok">▲ ZUGANG FREIGEGEBEN</div>';
+  else if(fertig)h+='<div class="status ok">SEKTOR GESÄUBERT</div>';
+  if(w.id==='w5')h+='<div class="bossbrief">'+sigmaSVG(Math.round(ST.hp),ST.sigmaTot,true)+'<div class="mono">'+(ST.sigmaTot?'STATUS: <b style="color:var(--gruen)">ZERSTÖRT</b>':'EINHEIT Σ · HP <b style="color:var(--rot)">'+Math.round(ST.hp)+'%</b><br><span class="neben">Bewaffnung: Summen, Klammern, Quadrate, Minuszeichen</span>')+'</div></div>';
+  h+='<div class="mono" style="margin:8px 0">'+w.brief.map((z,k)=>'<div class="zeile" style="animation-delay:'+(0.15+k*0.35)+'s">&gt; '+z+'</div>').join('')+'</div>';
+  const lw=liste(w);let zn=0;
+  h+='<div class="status" style="border-color:var(--amber);background:rgba(255,176,32,.06);color:#FFD68A">REGEL: Ziel nicht fehlerfrei erledigt (Fehler oder Analyse) → 1 Nachschub-Ziel extra.<br>◎ SCAN-JOKER: Die erste Analyse im Sektor ist gratis – '+(ST.joker[w.id]?'<b>verbraucht</b>':'<b>noch verfügbar</b>')+'.</div>';
+  h+='<div class="ziele">'+lw.map((a,j)=>{
+    const auf=offenBei(lw,j),lbl=a.extra?'<span style="color:var(--amber)">NACHSCHUB</span>':'ZIEL '+nr2(++zn);
+    ZIEL=a.z;const f=MM(norm(a.L))+' <span class="m">=</span> '+MM(norm(a.R));ZIEL='';
+    return '<button class="zielz" data-j="'+j+'"'+(auf?'':' disabled')+'><span class="nr">'+lbl+'</span><span>'+f+'</span>'+praez(ST.best[a.id]||0)+'</button>'}).join('')+'</div>';
+  h+='<button class="primaer" id="einsatz">'+(fertig?'Nochmal angreifen':'▶ Einsatz starten')+'</button>';
+  b.innerHTML=h;
+  const start=j=>{if(i===1&&!ST.verw)upgrade(()=>starte(w,j));else starte(w,j)};
+  b.querySelectorAll('.zielz').forEach(x=>x.onclick=()=>start(+x.dataset.j));
+  document.getElementById('einsatz').onclick=()=>{const j=lw.findIndex(a=>!ST.best[a.id]);start(j<0?0:j)};
+}
+
+/* ============ Upgrade-Sequenz: Waage → = ============ */
+function upgrade(weiter){
+  main.innerHTML='<div class="kennung" style="margin-top:8px">System-Upgrade v2.0</div><h2 class="chrom" style="font-size:2rem;margin:4px 0 10px">Aus der Waage wird das =</h2>'+
+  '<div class="hud"><svg class="verw" viewBox="0 0 300 200" aria-label="Die Waage verwandelt sich in ein Gleichheitszeichen">'+
+  '<g class="weg"><polygon points="150,76 136,100 164,100" fill="#6E7884"/><rect x="146" y="98" width="8" height="64" fill="#6E7884"/><rect x="105" y="160" width="90" height="9" fill="#6E7884"/>'+
+  '<rect x="58" y="80" width="3" height="22" fill="#C9D2DB"/><rect x="239" y="80" width="3" height="22" fill="#C9D2DB"/>'+
+  '<path d="M22 102 h76 a38 26 0 0 1 -76 0z" fill="rgba(255,43,43,.06)" stroke="#FF2B2B" stroke-width="2"/><path d="M202 102 h76 a38 26 0 0 1 -76 0z" fill="rgba(255,43,43,.06)" stroke="#FF2B2B" stroke-width="2"/></g>'+
+  '<rect class="b1" x="40" y="70" width="220" height="11" fill="#E1E7ED"/>'+
+  '<rect class="b2" x="40" y="70" width="220" height="11" fill="#E1E7ED"/></svg>'+
+  '<div class="terminal"><div style="animation-delay:.3s">&gt; Waagen-Modul ........ wird abgeschaltet</div><div style="animation-delay:1.6s">&gt; Balken wird umgebaut ...</div><div style="animation-delay:3.3s">&gt; Gleichheits-Protokoll .... <b style="color:#fff">AKTIV</b></div></div></div>'+
+  '<p style="margin-top:12px">Eine Waage im Gleichgewicht heißt: Links wiegt genauso viel wie rechts. Genau das bedeutet das <b>Gleichheitszeichen</b>.</p>'+
+  '<div class="merke"><b>Die Regel bleibt:</b> Was du auf der einen Seite vom = machst, machst du auch auf der anderen. Dann bleibt das = richtig – wie die Waage im Gleichgewicht.</div>'+
+  '<div class="knoepfe"><button class="knopftext" id="nochmal">↻ Nochmal ansehen</button><button class="primaer" id="los">Weiter</button></div>';
+  document.getElementById('nochmal').onclick=()=>upgrade(weiter);
+  document.getElementById('los').onclick=()=>{ST.verw=true;geaendert();weiter()};
+  window.scrollTo(0,0);
+}
+
+/* ============ Einsatz ============ */
+let ersterVersuch=true,neuNachschub=false,jokerHier=false,videoFaellig=false,kettenEnde=false,befoerderung='',sigmaFinale=false,bossSpruch='',A=null,W0=null,J=0,zeilen=[],gesperrt=false,fehlerHier=0,tippStufe=0,selOp=null,selE=null,wahl=null,chips=[],meldung=null,effekt=null;
+
+function starte(w,j){
+  W0=w;J=j;A=liste(w)[j];ZIEL=A.z;ersterVersuch=!ST.best[A.id];neuNachschub=false;jokerHier=false;videoFaellig=false;kettenEnde=false;befoerderung='';sigmaFinale=false;bossSpruch=w.id==='w5'?zuf(SPRUCH.start):'';
+  zeilen=[{L:norm(A.L),R:norm(A.R),op:null}];
+  gesperrt=false;fehlerHier=0;tippStufe=0;selOp=null;selE=null;wahl=null;effekt=null;
+  meldung={k:'',h:j===0?w.brief[w.brief.length-1]:'Ziel erfasst. Eliminiere alles, was um '+zielHTML()+' herum steht.'};
+  chips=chipsFuer(A);
+  render();window.scrollTo(0,0);
+}
+function chipsFuer(a){
+  const m=new Map();
+  alle(a.L).concat(alle(a.R)).forEach(e=>{
+    if(e.t==='sum')return;
+    if(hat(e,a.z)&&e.t!=='var')return;
+    m.set(key(e),e)});
+  if(alle(a.L).concat(alle(a.R)).some(e=>e.t==='num'&&e.q===2))m.set(key(N(2)),N(2));
+  const arr=[...m.values()].filter(e=>!(e.t==='num'&&e.p===1&&e.q===1&&!alle(a.L).concat(alle(a.R)).some(x=>x.t==='sum'&&x.terms.some(t=>t.e.t==='num'&&t.e.p===1&&t.e.q===1))));
+  arr.sort((x,y)=>groesse(x)-groesse(y));
+  return arr;
+}
+function akt(){return zeilen[zeilen.length-1]}
+function zielSeite(z){return hat(z.L,ZIEL)?'L':'R'}
+function istFertig(z){return (z.L.t==='var'&&z.L.k===ZIEL&&!hat(z.R,ZIEL))||(z.R.t==='var'&&z.R.k===ZIEL&&!hat(z.L,ZIEL))}
+
+function versuch(op,E){return versuchAuf(akt(),op,E)}
+function versuchAuf(z,op,E){
+  const zs=zielSeite(z),vorher=z[zs];
+  const L=anwenden(z.L,op,E),R=anwenden(z.R,op,E);
+  const hl=hat(L,ZIEL),hr=hat(R,ZIEL);
+  let ok=false,art='';
+  if(hl&&hr)art='beide';
+  else if(!hl&&!hr)art='weg';
+  else{const nz=hl?'L':'R';ok=besser(nz==='L'?L:R,vorher,ZIEL);if(!ok)art=einordnen(op,E,vorher)}
+  return {L:L,R:R,ok:ok,art:art,wechsel:ok&&(hl?'L':'R')!==zs}
+}
+function einordnen(op,E,vorher){
+  if(op!=='²'&&op!=='√'&&op!=='±'){
+    const inv=anwenden(vorher,GEGEN[op],E);
+    if(hat(inv,ZIEL)&&besser(inv,vorher,ZIEL))return 'gegen';
+    const k=key(E);
+    if(alle(vorher).some(x=>key(x)===k)){
+      if(vorher.t==='sum'&&(op==='·'||op===':'))return 'summe';
+      if((op==='+'||op==='−')&&istFaktor(vorher,k))return 'faktor';
+      return 'innen'}
+  }
+  if(op==='√'&&vorher.t!=='sq')return 'wurzel';
+  return 'sinnlos'
+}
+function istFaktor(e,k){if(e.t==='prod'&&e.f.some(f=>key(f)===k))return true;if(e.t==='frac'&&(key(e.d)===k||(e.d.t==='prod'&&e.d.f.some(f=>key(f)===k))))return true;return kinder(e).some(c=>istFaktor(c,k))}
+
+function zielHTML(){return '<span class="m">'+M(V(ZIEL.charAt(0),ZIEL.slice(1)))+'</span>'}
+function fehlerText(art,op,E){
+  const Z=zielHTML(),e=E?MM(E):'';
+  const waage=W0.modus==='waage'?' Die Waage bleibt zwar im Gleichgewicht, aber das bringt dich nicht weiter.':'';
+  switch(art){
+    case 'beide':return '<b>FEHLFUNKTION.</b> Jetzt steht '+Z+' auf <b>beiden</b> Seiten. Schritt rückgängig machen.';
+    case 'weg':return '<b>FEHLFUNKTION.</b> Ziel '+Z+' ist komplett verschwunden. Schritt rückgängig machen.';
+    case 'gegen':return '<b>Falsche Richtung.</b> Um '+e+' zu eliminieren, brauchst du die <b>Gegenoperation</b>: Plus ↔ Minus, mal ↔ geteilt.'+waage;
+    case 'summe':return '<b>SUMMEN-FALLE!</b> '+(op===':'?'Teilen durch ':'Mal ')+e+' trifft die <b>ganze</b> Seite – auch die anderen Summanden. Erst die Summanden eliminieren, in denen kein '+Z+' steckt.';
+    case 'faktor':return '<b>Falsche Waffe.</b> '+e+' hängt mit einem <b>Malpunkt</b> dran, nicht mit Plus. Einen Faktor erledigst du nur mit Teilen.';
+    case 'innen':return '<b>Ziel verfehlt.</b> '+e+' steckt weiter innen. Arbeite dich <b>von außen nach innen</b> vor: Was hängt ganz außen an '+Z+'?';
+    case 'wurzel':return '<b>Zu früh.</b> Die Wurzel hilft erst, wenn auf der Seite nur noch '+Z+'² steht. Erst alles andere eliminieren.';
+    default:return '<b>Kein Treffer.</b> Erlaubt ist das – beide Seiten gleich behandelt. Aber '+Z+' ist jetzt nicht freier als vorher.'+waage+' Schritt rückgängig machen.';}
+}
+
+const OPS_ALLE=['−','+',':','·','²','√','±'];
+function chipsMit(z,ch){
+  const m=new Map(ch.map(c=>[key(c),c]));
+  [z.L,z.R].forEach(sd=>{if(sd.t==='sum')sd.terms.forEach(t=>{if(!hat(t.e,ZIEL)&&!m.has(key(t.e)))m.set(key(t.e),t.e)})});
+  return [...m.values()]}
+function schrittAuf(z,ch){
+  ch=chipsMit(z,ch);
+  const zs=z[zielSeite(z)];
+  if(zs.t==='sum'&&zs.terms.length===1&&zs.terms[0].s<0&&versuchAuf(z,'±',null).ok)return {op:'±',E:null};
+  for(const op of OPS_ALLE){
+    const Es=(op==='²'||op==='√'||op==='±')?[null]:ch;
+    for(const E of Es){if(versuchAuf(z,op,E).ok)return {op:op,E:E}}}
+  return null}
+function chipsJetzt(){const g=zeilen.filter(x=>!x.falsch);return chipsMit(g[g.length-1],chips)}
+function tippSchritt(){return schrittAuf(akt(),chips)}
+function loesungsweg(a){
+  const alt=ZIEL;ZIEL=a.z;const ch=chipsFuer(a),weg=[];let z={L:norm(a.L),R:norm(a.R)};
+  for(let n=0;n<12&&!istFertig(z);n++){const t=schrittAuf(z,ch);if(!t)break;const r=versuchAuf(z,t.op,t.E);weg.push({L:z.L,R:z.R,op:t.op,E:t.E});z={L:r.L,R:r.R}}
+  weg.push({L:z.L,R:z.R,op:null});
+  ZIEL=alt;return weg}
+function tippText1(){
+  const z=akt(),s=z[zielSeite(z)],Z=zielHTML();
+  if(s.t==='sum')return 'Auf der Seite mit '+Z+' steht eine <b>Summe</b>. Welcher Summand enthält kein '+Z+'? Der ist zuerst dran.';
+  if(s.t==='prod')return Z+' ist mit etwas <b>malgenommen</b>. Gegenoperation von mal: geteilt.';
+  if(s.t==='frac')return hat(s.d,ZIEL)?Z+' steckt im <b>Nenner</b>. Hol es raus: Nimm beide Seiten mal '+Z+'.':Z+' wird durch etwas <b>geteilt</b>. Gegenoperation von geteilt: mal.';
+  if(s.t==='sq')return Z+' ist <b>quadriert</b>. Was macht ein Quadrat rückgängig?';
+  if(s.t==='sqrt')return Z+' steckt unter einer <b>Wurzel</b>. Was macht eine Wurzel rückgängig?';
+  return 'Scan: Was hängt ganz außen an '+Z+'?'}
+function tipp(){
+  if(gesperrt){meldung={k:'tipp',h:'ANALYSE: Erst rückgängig machen – dann geht’s weiter.'};render();return}
+  if(tippStufe===0&&ersterVersuch&&!ST.joker[W0.id]){ST.joker[W0.id]=true;jokerHier=true;geaendert()}
+  tippStufe++;
+  if(tippStufe===1)meldung={k:'tipp',h:(jokerHier?'<b>SCAN-JOKER eingesetzt</b> – diese Analyse ist gratis. ':'')+'ANALYSE: '+tippText1()};
+  else{const t=tippSchritt();meldung={k:'tipp',h:t?'ANALYSE: Empfohlene Aktion <b>'+opText(t.op,t.E)+'</b>':'ANALYSE: Erst rückgängig machen.'}}
+  render()}
+
+function waehle(op,E){
+  if(gesperrt||wahl)return;
+  if(op!==undefined)selOp=op;
+  if(E!==undefined)selE=E;
+  if(selOp==='²'||selOp==='√'||selOp==='±'){ausfuehren(selOp,null);return}
+  if(selOp&&selE){ausfuehren(selOp,selE);return}
+  render()}
+
+function ausfuehren(op,E){
+  selOp=null;selE=null;
+  const z=akt(),r=versuch(op,E);
+  z.op={op:op,E:E};
+  if(!r.ok){
+    fehlerHier++;ST.arten[r.art]=(ST.arten[r.art]||0)+1;
+    zeilen.push({L:r.L,R:r.R,op:null,falsch:true});gesperrt=true;
+    meldung={k:'schlecht',h:fehlerText(r.art,op,E)};effekt='ruckel';bossHeilt();geaendert();render();return}
+  if(W0.modus==='netz'){
+    wahl={r:r,opts:optionen(z,op,E,r),falsch:[],op:op,E:E};
+    meldung={k:'',h:'Aktion bestätigt. Welche Zeile steht als Nächstes im Heft?'};render();return}
+  weiter(r,op,E)}
+function eliminiertText(op,E){
+  if(op==='²')return 'Wurzel eliminiert';
+  if(op==='√')return 'Quadrat eliminiert';
+  if(op==='±')return 'Minuszeichen eliminiert';
+  return MM(E)+' eliminiert'}
+function weiter(r,op,E){
+  zeilen.push({L:r.L,R:r.R,op:null,neu:true});wahl=null;
+  let h='<b>TREFFER.</b> '+eliminiertText(op,E)+'.';
+  if(r.wechsel)h+=' Das Ziel ist auf die andere Seite gewechselt – egal, am Ende wird getauscht.';
+  meldung={k:'gut',h:h};effekt='elim';bossTrifft();
+  if(istFertig(akt()))return fertig();
+  render()}
+
+function optionen(z,op,E,r){
+  const zs=zielSeite(z),os=zs==='L'?'R':'L';
+  const richtig={L:r.L,R:r.R};
+  const kand=[];
+  const mit=(seite,neu)=>{const o={L:r.L,R:r.R};o[seite]=neu;return o};
+  kand.push(mit(os,z[os]));
+  if(op!=='²'&&op!=='√')kand.push(mit(os,anwenden(z[os],GEGEN[op],E)));
+  const o=z[os];
+  if((op===':'||op==='·')&&o.t==='sum'){const t=o.terms.slice();const l=t[t.length-1];t[t.length-1]={s:l.s,e:anwenden(l.e,op,E)};kand.push(mit(os,norm({t:'sum',terms:t})))}
+  else if(op===':')kand.push(mit(os,norm(F(E,o))));
+  if((op==='²'||op==='√')&&o.t==='sum')kand.push(mit(os,norm({t:'sum',terms:o.terms.map(t=>({s:t.s,e:anwenden(t.e,op,null)}))})));
+  if(op==='√'&&o.t==='frac')kand.push(mit(os,norm(F(W(o.n),o.d))));
+  kand.push(mit(zs,z[zs]));
+  const k0=key(richtig.L)+'='+key(richtig.R),gesehen=new Set([k0]),opts=[];
+  kand.forEach(c=>{const k=key(c.L)+'='+key(c.R);if(!gesehen.has(k)&&opts.length<2){gesehen.add(k);opts.push(c)}});
+  opts.push(richtig);
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  return opts.map(c=>({L:c.L,R:c.R,ok:c===richtig}))}
+function nimmZeile(i){
+  const o=wahl.opts[i];
+  if(o.ok){weiter(wahl.r,wahl.op,wahl.E);return}
+  if(wahl.falsch.indexOf(i)<0){wahl.falsch.push(i);fehlerHier++;ST.arten.zeile=(ST.arten.zeile||0)+1;bossHeilt();geaendert()}
+  meldung={k:'schlecht',h:'<b>Falsche Zeile.</b> Prüf genau: Ist <b>jede</b> Seite – und zwar die <b>ganze</b> Seite – richtig behandelt?'};effekt='ruckel';render()}
+
+function rueckgaengig(){
+  if(wahl){wahl=null;akt().op=null;meldung={k:'',h:'Aktion abgebrochen.'};render();return}
+  if(zeilen.length<2)return;
+  zeilen.pop();akt().op=null;gesperrt=false;selOp=null;selE=null;
+  meldung={k:'',h:'System zurückgesetzt. Neuer Versuch.'};render()}
+
+function strafTipps(){return tippStufe-(jokerHier?1:0)}
+function sterne(){const t=strafTipps();return fehlerHier===0&&t===0?3:(fehlerHier+t<=2?2:1)}
+let fertigSt=0;
+function fertig(){
+  const st=sterne();fertigSt=st;const erst=ersterVersuch;
+  if(erst&&st<3){
+    if(A.extra&&(A.tiefe||1)>=3)kettenEnde=true;
+    else{if(A.extra&&(A.tiefe||1)===2)videoFaellig=true;nachschub(W0,A);neuNachschub=true}}
+  if(erst){
+    if(st===3)ST.serie++;else ST.serie=0;
+    ST.serieMax=Math.max(ST.serieMax,ST.serie);
+    const r=rangFuer(ST.serie);if(r>ST.rang){ST.rang=r;befoerderung=RAENGE[r].n}}
+  ersterVersuch=false;
+  ST.best[A.id]=Math.max(ST.best[A.id]||0,st);
+  ST.fehler[A.id]=(ST.fehler[A.id]||0)+fehlerHier;
+  if(W0.id==='w5'&&!ST.sigmaTot&&weltFertig(W0)){ST.sigmaTot=true;ST.hp=0;sigmaFinale=true}
+  geaendert();
+  const z=akt();
+  if(!(z.L.t==='var'&&z.L.k===ZIEL)){z.op={tausch:true};zeilen.push({L:z.R,R:z.L,op:null})}
+  akt().end=true;
+  render(st);
+}
+
+/* ============ Zeichnen ============ */
+function kacheln(seite){
+  const terms=seite.t==='sum'?seite.terms:[{s:1,e:seite}];
+  return terms.map(t=>{
+    const e=t.e,m=t.s<0?' minus':'';
+    if(e.t==='var')return '<span class="kachel x'+m+'">'+(t.s<0?'−':'')+e.n+'</span>';
+    if(e.t==='num'&&e.q===1)return '<span class="kachel zahl'+m+'" style="min-width:'+Math.min(40+e.p*3,90)+'px">'+(t.s<0?'−':'')+e.p+'</span>';
+    if(e.t==='prod'&&e.f.length===2&&e.f[0].t==='num'&&e.f[0].q===1&&e.f[0].p<=6&&e.f[1].t==='var'&&t.s>0)
+      return Array(e.f[0].p).fill('<span class="kachel x">'+e.f[1].n+'</span>').join('');
+    return '<span class="kachel term'+m+'"><span class="m">'+(t.s<0?'−':'')+M(e)+'</span></span>'}).join('')}
+function waageHTML(z,blass,wackel){
+  const links=blass?'<span class="kachel term"><span class="m">'+M(z.L)+'</span></span>':kacheln(z.L);
+  const rechts=blass?'<span class="kachel term"><span class="m">'+M(z.R)+'</span></span>':kacheln(z.R);
+  return '<div class="waage'+(blass?' blass':'')+'" aria-hidden="'+(blass?'true':'false')+'"><div class="saeule"></div><div class="kipp'+(wackel?' wackel':'')+'"><div class="balken"></div><div class="arme">'+
+    '<div class="schale"><div class="stab"></div><div class="schuessel">'+links+'</div></div>'+
+    '<div class="schale"><div class="stab"></div><div class="schuessel">'+rechts+'</div></div></div></div><div class="sockel"></div></div>'}
+function heftHTML(){
+  let h='<div class="heft">';
+  zeilen.forEach((z,i)=>{
+    const letzte=i===zeilen.length-1;
+    const cls='zeile2'+(z.falsch?' falsch':'')+(z.end?' end':'')+(letzte&&z.neu?' neu':'')+(!letzte&&!z.falsch?' alt':'');
+    let op='';
+    if(z.op&&z.op.tausch)op='Seiten tauschen';
+    else if(z.op)op=opText(z.op.op,z.op.E);
+    else if(letzte&&!z.falsch&&!z.end&&selOp&&!wahl)op='<span class="m">'+selOp+' ?</span>';
+    h+='<div class="'+cls+'"><span class="li m">'+M(z.L)+'</span><span class="gl">=</span><span class="re m">'+M(z.R)+'</span><span class="op">'+op+(z.falsch?' <span style="color:var(--amber)">✕</span>':'')+'</span></div>'});
+  if(wahl)h+='<div class="zeile2 frage"><span class="li m">?</span><span class="gl">=</span><span class="re m">?</span><span class="op"></span></div>';
+  return h+'</div>'}
+
+function render(fertigSterne){
+  const w=W0,wi=WELTEN.indexOf(w);
+  const fx=effekt;effekt=null;const lw=liste(w);
+  let h='<div class="kopf"><button class="knopftext" id="zur">◂ Karte</button><span class="wt kennung">Sektor '+nr2(wi+1)+' // '+w.titel+' // '+(A.extra?'Nachschub':'Ziel')+' '+nr2(J+1)+'/'+nr2(lw.length)+'</span><span class="punkte">'+
+    lw.map((a,i)=>'<span class="'+(i===J?'jetzt':(ST.best[a.id]?'ok':''))+'"></span>').join('')+'</span></div>';
+  if(!fertigSterne){
+    const sauber=fehlerHier===0&&strafTipps()===0;
+    h+='<div class="mono" style="font-size:.78rem;letter-spacing:.12em;margin-top:8px;color:'+(!ersterVersuch?'var(--neben)':sauber?'var(--gruen)':'var(--amber)')+'">'+
+      (!ersterVersuch?'◇ TRAININGSLAUF – zählt nicht für Nachschub':sauber?'● FEHLERFREI · SERIE '+ST.serie:'▲ NACHSCHUB DROHT – Zusatzziel nach diesem Einsatz')+'</div>'}
+  if(w.id==='w5')h+=bossHTML(fx==='elim',fx==='ruckel');
+  h+='<div class="auftrag"><span class="kennung">Isoliere</span><span class="fadenkreuz">'+zielHTML()+'</span><span class="neben">aus</span>'+MM(norm(A.L))+' <span class="m">=</span> '+MM(norm(A.R))+'</div>';
+  h+='<div class="hud buehne'+(fx==='ruckel'?' ruckel':'')+'" style="position:relative">';
+  if(fx==='elim'&&!fertigSterne)h+='<div class="elim">Eliminiert</div>';
+  const gueltig=zeilen.filter(x=>!x.falsch);
+  if(w.modus==='waage')h+=waageHTML(gueltig[gueltig.length-1],false,fx==='elim');
+  if(w.modus==='blass')h+=waageHTML(gueltig[gueltig.length-1],true,fx==='elim');
+  h+=heftHTML()+'</div>';
+  if(meldung&&meldung.h)h+='<div class="rm '+meldung.k+'" role="status">'+meldung.h+'</div>';
+  if(fertigSterne){
+    h+='<div class="fertigbox"><div class="stempel"><span class="chrom">Ziel isoliert</span></div>'+
+      '<div class="praezgross">PRÄZISION '+'<b>▰</b>'.repeat(fertigSterne)+'▱'.repeat(3-fertigSterne)+'</div>'+
+      '<p class="neben">'+(fertigSterne===3?'Sauberer Einsatz – kein Umweg, keine Analyse.':fertigSterne===2?'Mit kleinem Umweg oder Analyse.':'Ziel erledigt. Beim nächsten Mal geht’s präziser.')+'</p>'+
+      (befoerderung?'<div class="befoerd"><div class="kennung">Beförderung</div><div class="chrom">'+befoerderung+'</div><div class="mono neben" style="font-size:.8rem">'+ST.serie+' fehlerfreie Ziele in Folge</div></div>':'')+
+      (sigmaFinale?'<div class="befoerd sigma"><div class="kennung">Endgegner</div>'+sigmaSVG(0,true,true)+'<div class="chrom">Σ zerstört</div><div class="mono neben" style="font-size:.8rem">Die Einheit Σ ist Geschichte. Mission erfüllt.</div></div>':'')+
+      (videoFaellig?'<div class="status gelb">⚠ Zwei Nachschub-Ziele hintereinander. Zeit für ein <b>Trainingsvideo</b> – danach kommt noch ein letztes Zusatzziel.</div>':
+       neuNachschub?'<div class="status gelb">⚠ NACHSCHUB: Nicht fehlerfrei – ein Zusatzziel gleicher Bauart ist in diesem Sektor gelandet. Erledige es direkt.</div>':
+       kettenEnde?'<div class="status gelb">Nachschub-Kette beendet. Kein weiteres Zusatzziel – aber nutz ruhig die Analyse, wenn’s hakt.</div>':'')+
+      '<div class="knoepfe" style="justify-content:center"><button class="knopftext" id="nochmalA">↻ Nochmal</button><button class="primaer" id="weiterA">'+(videoFaellig?'▶ Trainingsvideo':J<lw.length-1?(lw[J+1].extra?'Nachschub-Ziel ▸':'Nächstes Ziel ▸'):'Zurück zur Karte')+'</button></div></div>';
+  }else if(wahl){
+    h+='<div class="feld"><div class="wahl">'+wahl.opts.map((o,i)=>'<button data-i="'+i+'"'+(wahl.falsch.indexOf(i)>=0?' class="falsch" disabled':'')+'><span class="m">'+M(o.L)+' = '+M(o.R)+'</span></button>').join('')+'</div>'+
+      '<div class="knoepfe"><button class="knopftext" id="rueck">↶ Andere Aktion</button></div></div>';
+  }else{
+    h+='<div class="feld"><div class="reihe"><span class="lbl">Aktion</span>'+
+      w.ops.map(o=>'<button class="opb'+(selOp===o?' an':'')+'" data-op="'+o+'"'+(gesperrt?' disabled':'')+' aria-label="'+({'+':'plus','−':'minus','·':'mal',':':'geteilt durch','²':'quadrieren','√':'Wurzel ziehen','±':'mal minus eins'})[o]+'">'+(o==='²'?'( )²':o==='±'?'·(−1)':o)+'</button>').join('')+'</div>'+
+      '<div class="reihe"><span class="lbl">Womit</span>'+chipsJetzt().map((c,i)=>'<button class="chip'+(selE&&key(selE)===key(c)?' an':'')+'" data-c="'+i+'"'+(gesperrt?' disabled':'')+'><span class="m">'+M(c)+'</span></button>').join('')+'</div>'+
+      '<div class="knoepfe"><button id="rueck" class="knopftext rueck'+(gesperrt?' puls':'')+'"'+(zeilen.length<2?' disabled':'')+'>↶ Rückgängig</button><button class="knopftext" id="tipp">◎ Analyse'+(ersterVersuch&&!ST.joker[w.id]&&tippStufe===0?' · Joker frei':'')+'</button>'+(LEHRER?'<button class="knopftext" id="loesL" style="border-color:#5AA9FF">▶ Lösungsweg (Lehrer)</button>':'')+'</div></div>';
+  }
+  if(w.merke&&!fertigSterne)h+='<div class="merke">'+w.merke+'</div>';
+  main.innerHTML=h;
+  const $=id=>document.getElementById(id);
+  $('zur').onclick=()=>{auswahl=wi;zentrale()};
+  if($('rueck'))$('rueck').onclick=rueckgaengig;
+  if($('tipp'))$('tipp').onclick=tipp;
+  if($('loesL'))$('loesL').onclick=()=>trainingsvideo(A,()=>starte(w,J),'Zurück zum Ziel');
+  main.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>waehle(b.dataset.op,undefined));
+  main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>waehle(undefined,chipsJetzt()[+b.dataset.c]));
+  main.querySelectorAll('.wahl [data-i]').forEach(b=>b.onclick=()=>nimmZeile(+b.dataset.i));
+  if($('nochmalA'))$('nochmalA').onclick=()=>starte(w,J);
+  if($('weiterA'))$('weiterA').onclick=()=>{
+    if(videoFaellig){videoFaellig=false;trainingsvideo(A,()=>starte(w,J+1));return}
+    if(J<liste(w).length-1)starte(w,J+1);
+    else{auswahl=null;zentrale()}};
+}
+
+
+/* ============ Ränge ============ */
+function rangZeile(){
+  const r=ST.rang,n=RAENGE[r+1];
+  return '<div class="claim" style="margin-top:6px">RANG <b>'+RAENGE[r].n.toUpperCase()+'</b> · SERIE '+ST.serie+(n?' · nächster Rang <b>'+n.n.toUpperCase()+'</b> bei '+n.s+' fehlerfreien Zielen in Folge':' · höchster Rang erreicht')+'</div>'}
+
+/* ============ Endgegner Σ ============ */
+const SPRUCH={
+  start:['Meine Summen sind unzerstörbar.','Du kommst nie an deine Variable ran.','Ich habe mehr Terme, als du zählen kannst.'],
+  treffer:['Systemschaden … nicht möglich!','Das war nur ein Summand.','Ich habe noch genug Terme.','Warnung – Panzerung beschädigt.','Unwichtig. Ich rechne weiter.'],
+  kritisch:['Kritischer Zustand! Notstrom aktiv.','Das … kann … nicht …','Alle Terme zurück zur Basis!'],
+  heil:['Ha! Fehlfunktion bei dir. Ich repariere mich.','Danke für die Energie.','Dein Fehler ist mein Upgrade.']};
+function zuf(a){return a[Math.floor(Math.random()*a.length)]}
+let BOSS_DMG=5;
+function bossTrifft(){
+  if(W0.id!=='w5'||ST.sigmaTot)return;
+  ST.hp=Math.max(3,ST.hp-BOSS_DMG);
+  bossSpruch=zuf(ST.hp<25?SPRUCH.kritisch:SPRUCH.treffer)}
+function bossHeilt(){
+  if(W0.id!=='w5'||ST.sigmaTot)return;
+  ST.hp=Math.min(100,ST.hp+4);bossSpruch=zuf(SPRUCH.heil)}
+function bossHTML(treffer,heilt){
+  if(ST.sigmaTot)return '<div class="boss tot"><div class="bbild">'+sigmaSVG(0,true)+'</div><div class="binfo"><div class="bkopf"><span class="kennung">Einheit Σ</span><span class="mono">ZERSTÖRT</span></div><div class="bspruch">Trainingslauf – Σ ist schon Geschichte.</div></div></div>';
+  const hp=Math.round(ST.hp);
+  return '<div class="boss'+(treffer?' trifft':'')+(heilt?' heilt':'')+'"><div class="bbild">'+sigmaSVG(hp,false)+'</div><div class="binfo"><div class="bkopf"><span class="kennung">Einheit Σ</span><span class="mono">HP '+hp+'%</span></div>'+
+    '<div class="bbar"><div style="width:'+hp+'%"></div></div>'+(bossSpruch?'<div class="bspruch">Σ: '+bossSpruch+'</div>':'')+'</div></div>'}
+
+/* ============ Σ-Grafik ============ */
+function sigmaSVG(hp,tot,gross){
+  const id='sg'+Math.random().toString(36).slice(2,7);
+  const r1=!tot&&hp<70,r2=!tot&&hp<40,r3=!tot&&hp<20;
+  let s='<svg class="sigma-svg'+(gross?' gross':'')+'" viewBox="0 0 200 200" role="img" aria-label="'+(tot?'Einheit Σ, zerstört':'Einheit Σ, Endgegner')+'">'+
+   '<defs><linearGradient id="'+id+'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F7FA"/><stop offset=".35" stop-color="#AEB8C3"/><stop offset=".5" stop-color="#3B434C"/><stop offset=".56" stop-color="#9AA5B1"/><stop offset="1" stop-color="#E3E8ED"/></linearGradient>'+
+   '<radialGradient id="'+id+'e"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#FF5A5A"/><stop offset=".7" stop-color="#B0000F"/><stop offset="1" stop-color="#3A0006"/></radialGradient>'+
+   '<radialGradient id="'+id+'g"><stop offset="0" stop-color="#FF2B2B" stop-opacity=".55"/><stop offset="1" stop-color="#FF2B2B" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="'+id+'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#FF7A1A"/><stop offset="1" stop-color="#FF2B2B" stop-opacity="0"/></linearGradient></defs>';
+  if(!tot)s+='<circle cx="100" cy="100" r="92" fill="url(#'+id+'g)"/>';
+  // Schildring mit Rechenzeichen
+  if(!tot)s+='<g opacity=".9"><circle cx="100" cy="100" r="86" fill="none" stroke="#5A0F15" stroke-width="1.5" stroke-dasharray="3 7"/>'+
+    '<g font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="700" font-size="16" fill="#FF4D4D" text-anchor="middle">'+
+    '<text x="100" y="20">+</text><text x="186" y="106">²</text><text x="100" y="194">·</text><text x="14" y="106">√</text><text x="161" y="45">:</text><text x="39" y="166">−</text>'+
+    '<animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="14s" repeatCount="indefinite"/></g></g>';
+  s+='<g'+(tot?' transform="rotate(14 100 120) translate(6 18)"':'')+'>';
+  // Triebwerke
+  if(!tot)s+='<g><path d="M70 162 l8 26 l8 -26z" fill="url(#'+id+'f)"><animate attributeName="opacity" values="1;.55;1" dur=".35s" repeatCount="indefinite"/></path>'+
+    '<path d="M114 162 l8 26 l8 -26z" fill="url(#'+id+'f)"><animate attributeName="opacity" values=".6;1;.6" dur=".3s" repeatCount="indefinite"/></path></g>';
+  s+='<rect x="66" y="156" width="24" height="9" fill="#2A3139" stroke="#0B0F14"/><rect x="110" y="156" width="24" height="9" fill="#2A3139" stroke="#0B0F14"/>';
+  // Kanonen
+  s+='<g fill="#2A3139" stroke="#0B0F14" stroke-width="1.5"><rect x="150" y="44" width="34" height="9"/><rect x="180" y="41" width="8" height="15"/>'+
+    '<rect x="150" y="147" width="34" height="9"/><rect x="180" y="144" width="8" height="15"/></g>';
+  if(!tot)s+='<g fill="#FF2B2B"><circle cx="190" cy="48.5" r="2.5"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle><circle cx="190" cy="151.5" r="2.5"><animate attributeName="opacity" values=".2;1;.2" dur="1.2s" repeatCount="indefinite"/></circle></g>';
+  // Antennen
+  s+='<g stroke="#8F9AA6" stroke-width="2"><line x1="62" y1="36" x2="52" y2="14"/><line x1="138" y1="36" x2="148" y2="10"/></g>'+
+    '<circle cx="52" cy="13" r="3" fill="'+(tot?'#3A4552':'#FF2B2B')+'"/><circle cx="148" cy="9" r="3" fill="'+(tot?'#3A4552':'#FF2B2B')+'"/>';
+  // Körper: großes Σ
+  s+='<path d="M44 34 H156 V64 H88 L122 100 L88 136 H156 V166 H44 V140 L82 100 L44 60 Z" fill="'+(tot?'#5B646E':'url(#'+id+'c)')+'" stroke="#0B0F14" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M50 40 H150 V58 H82" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="2"/>';
+  // Panzerplatten und Nieten
+  s+='<g fill="#0B0F14" opacity=".55"><circle cx="52" cy="42" r="2"/><circle cx="148" cy="42" r="2"/><circle cx="148" cy="58" r="2"/><circle cx="52" cy="158" r="2"/><circle cx="148" cy="158" r="2"/><circle cx="148" cy="142" r="2"/></g>'+
+    '<g stroke="#0B0F14" stroke-opacity=".5" stroke-width="1.5"><line x1="100" y1="34" x2="100" y2="64"/><line x1="100" y1="136" x2="100" y2="166"/></g>';
+  // Kernauge
+  s+='<circle cx="92" cy="100" r="17" fill="#0B0F14" stroke="#2A3139" stroke-width="3"/>';
+  if(tot)s+='<circle cx="92" cy="100" r="11" fill="#1A1E23"/><path d="M84 92 L100 108 M100 92 L84 108" stroke="#3A4552" stroke-width="3"/>';
+  else s+='<circle cx="92" cy="100" r="12" fill="url(#'+id+'e)"><animate attributeName="r" values="12;10.5;12" dur="1.6s" repeatCount="indefinite"/></circle><rect x="90.5" y="91" width="3" height="18" rx="1.5" fill="#1A0003"/>';
+  // Schäden
+  const riss=(d)=>'<path d="'+d+'" fill="none" stroke="#0B0F14" stroke-width="2.5"/><path d="'+d+'" fill="none" stroke="#FF6A1A" stroke-width="1" stroke-opacity=".8"/>';
+  if(r1||tot)s+=riss('M140 36 L132 48 L138 54 L128 62');
+  if(r2||tot)s+=riss('M48 150 L60 146 L58 156 L72 160')+riss('M110 136 L116 146 L108 152');
+  if(r3||tot)s+=riss('M60 54 L70 68 L64 72 L76 84')+'<g fill="#FFD166"><circle cx="134" cy="50" r="1.8"><animate attributeName="opacity" values="1;0;1" dur=".4s" repeatCount="indefinite"/></circle><circle cx="70" cy="74" r="1.5"><animate attributeName="opacity" values="0;1;0" dur=".5s" repeatCount="indefinite"/></circle></g>';
+  s+='</g>';
+  if(tot)s+='<g fill="#3A4552" opacity=".7"><circle cx="120" cy="40" r="14"><animate attributeName="cy" values="44;20;44" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="3s" repeatCount="indefinite"/></circle>'+
+    '<circle cx="80" cy="50" r="10"><animate attributeName="cy" values="54;26;54" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="3.6s" repeatCount="indefinite"/></circle></g>'+
+    '<path d="M150 150 l6 -14 l4 10 l8 -12 l-2 16 l10 -4 l-12 12z" fill="#FF7A1A" opacity=".85"><animate attributeName="opacity" values=".9;.3;.9" dur=".6s" repeatCount="indefinite"/></path>';
+  return s+'</svg>'}
+
+/* ============ Trainingsvideo ============ */
+function erklaere(op,E){
+  const e=E?MM(E):'';
+  switch(op){
+    case '−':return 'Summand '+e+' steht mit + da → Gegenoperation: <b>minus</b> '+e;
+    case '+':return 'Summand '+e+' steht mit − da → Gegenoperation: <b>plus</b> '+e;
+    case ':':return e+' ist Faktor → beide Seiten <b>durch</b> '+e+(E&&E.t==='num'&&E.p===1&&E.q===2?' (dasselbe wie mal 2)':'');
+    case '·':return 'Es wird durch '+e+' geteilt → beide Seiten <b>mal</b> '+e;
+    case '²':return 'Ziel steckt unter der Wurzel → beide Seiten <b>quadrieren</b>';
+    case '√':return 'Nur noch das Quadrat übrig → <b>Wurzel</b> ziehen';
+    case '±':return 'Minus vor dem Ziel → beide Seiten <b>mal (−1)</b>';}}
+function trainingsvideo(a,weiter,knopf){
+  const alt=ZIEL;ZIEL=a.z;
+  const weg=loesungsweg(a),letzt=weg[weg.length-1];
+  if(!(letzt.L.t==='var'&&letzt.L.k===ZIEL)){letzt.op='tausch';weg.push({L:letzt.R,R:letzt.L,op:null})}
+  const T=1.6;
+  let h='<div class="kennung" style="margin-top:8px">Trainingsvideo // Lösungsweg</div><h2 class="chrom" style="font-size:1.8rem;margin:4px 0 10px">So geht’s</h2>'+
+    '<div class="hud"><div class="heft">';
+  weg.forEach((z,i)=>{
+    const d='style="opacity:0;animation:tipp .45s ease '+(i*T).toFixed(1)+'s forwards"';
+    const op=z.op==='tausch'?'Seiten tauschen':z.op?opText(z.op,z.E):'';
+    const end=i===weg.length-1;
+    h+='<div class="zeile2'+(end?' end':'')+'"><span class="li m" '+d+'>'+M(z.L)+'</span><span class="gl" '+d+'>=</span><span class="re m" '+d+'>'+M(z.R)+'</span><span class="op" '+(z.op?'style="opacity:0;animation:tipp .45s ease '+(i*T+0.8).toFixed(1)+'s forwards"':'')+'>'+op+'</span></div>'});
+  h+='</div><div class="terminal">'+weg.filter(z=>z.op&&z.op!=='tausch').map((z,i)=>'<div style="animation-delay:'+(i*T+0.8).toFixed(1)+'s">&gt; '+erklaere(z.op,z.E)+'</div>').join('')+'</div></div>'+
+    '<div class="merke"><b>Merke:</b> Immer zuerst schauen, was <b>ganz außen</b> am Ziel hängt – und dann die Gegenoperation auf <b>beiden</b> Seiten.</div>'+
+    '<div class="knoepfe"><button class="knopftext" id="nochmalV">↻ Nochmal abspielen</button><button class="primaer" id="losV">'+(knopf||'Verstanden ▸ letztes Zusatzziel')+'</button></div>';
+  main.innerHTML=h;ZIEL=alt;window.scrollTo(0,0);
+  document.getElementById('nochmalV').onclick=()=>trainingsvideo(a,weiter,knopf);
+  document.getElementById('losV').onclick=weiter;
+}
+
+/* ============ Start & App-Anbindung ============ */
+(function(){const w=WELTEN[4];let n=0;w.aufgaben.forEach(a=>{n+=loesungsweg(a).length-1});BOSS_DMG=100/Math.max(1,n)})();
+renderGesamt();zentrale();
+
+function getState(){
+  const namen=WELTEN.map((w,i)=>'Sektor '+(i+1)+': '+w.titel),details={};
+  WELTEN.forEach((w,i)=>{const lw=liste(w),g=w.aufgaben.filter(a=>ST.best[a.id]).length,st=w.aufgaben.reduce((s,a)=>s+(ST.best[a.id]||0),0),f=lw.reduce((s,a)=>s+(ST.fehler[a.id]||0),0);
+    const ex=lw.filter(a=>a.extra),exg=ex.filter(a=>ST.best[a.id]).length;
+    details[namen[i]]=g+' von '+w.aufgaben.length+' gelöst, '+st+' Präzisionspunkte, '+f+' Fehlversuche, Nachschub: '+ex.length+' bekommen, '+exg+' erledigt'});
+  const AN={summe:'Summen-Falle',gegen:'falsche Gegenoperation',faktor:'Faktor mit ± weg',innen:'innen statt außen',wurzel:'Wurzel zu früh',beide:'Ziel auf beiden Seiten',sinnlos:'Schritt ohne Nutzen',weg:'Ziel verschwunden',zeile:'falsche nächste Zeile'};
+  const fa=Object.keys(ST.arten).filter(k=>ST.arten[k]).map(k=>(AN[k]||k)+': '+ST.arten[k]);
+  details['Fehlerarten']=fa.length?fa.join(', '):'keine';
+  details['Rang']=RAENGE[ST.rang].n+' (beste Serie: '+ST.serieMax+' fehlerfrei in Folge)';
+  details['Endgegner Σ']=ST.sigmaTot?'zerstört':'HP '+Math.round(ST.hp)+'%';
+  return {punkte:punkte(),punkteMax:MAXP,stationen:namen,erledigt:WELTEN.filter(weltFertig).map(w=>namen[WELTEN.indexOf(w)]),details:details,daten:JSON.parse(JSON.stringify(ST))}}
+function setState(s){
+  try{const d=s&&s.daten;if(d){
+    const ids=new Set(ALLE.map(a=>a.id));
+    if(d.best)Object.keys(d.best).forEach(k=>{if(ids.has(k))ST.best[k]=Math.max(0,Math.min(3,+d.best[k]||0))});
+    if(d.fehler)Object.keys(d.fehler).forEach(k=>{if(ids.has(k))ST.fehler[k]=Math.max(0,+d.fehler[k]||0)});
+    if(d.arten)Object.keys(d.arten).forEach(k=>{ST.arten[k]=Math.max(0,+d.arten[k]||0)});
+    ST.verw=!!d.verw;
+    if(typeof d.hp==='number'&&isFinite(d.hp))ST.hp=Math.max(0,Math.min(100,d.hp));
+    ST.sigmaTot=!!d.sigmaTot;
+    if(d.joker&&typeof d.joker==='object')Object.keys(d.joker).forEach(k=>{if(TYPEN[k])ST.joker[k]=!!d.joker[k]});
+    ['serie','serieMax'].forEach(k=>{if(Number.isInteger(d[k])&&d[k]>=0)ST[k]=d[k]});
+    if(Number.isInteger(d.rang)&&d.rang>=0&&d.rang<RAENGE.length)ST.rang=d.rang;
+    if(d.extra&&typeof d.extra==='object')WELTEN.forEach(w=>{const arr=d.extra[w.id];if(!Array.isArray(arr))return;
+      ST.extra[w.id]=arr.filter(x=>x&&typeof x.id==='string'&&x.id.indexOf(w.id+'-n')===0&&typeof x.nach==='string'&&(GEN[x.typ]?[x.a,x.x,x.c].every(Number.isInteger):(POOL[x.typ]&&Number.isInteger(x.i)&&x.i>=0&&x.i<POOL[x.typ].length)))
+        .map(x=>{const t=Number.isInteger(x.tiefe)&&x.tiefe>=1&&x.tiefe<=3?x.tiefe:1;return GEN[x.typ]?{typ:x.typ,a:x.a,x:x.x,c:x.c,id:x.id,nach:x.nach,tiefe:t}:{typ:x.typ,i:x.i,id:x.id,nach:x.nach,tiefe:t}})});
+    if(d.xz)Object.keys(d.xz).forEach(k=>{if(TYPEN[k])ST.xz[k]=Math.max(0,+d.xz[k]||0)});
+    if(d.zyk)Object.keys(d.zyk).forEach(k=>{if(POOL[k])ST.zyk[k]=Math.max(0,+d.zyk[k]||0)});
+    const ids2=new Set(ids);WELTEN.forEach(w=>(ST.extra[w.id]||[]).forEach(x=>ids2.add(x.id)));
+    if(d.best)Object.keys(d.best).forEach(k=>{if(ids2.has(k))ST.best[k]=Math.max(0,Math.min(3,+d.best[k]||0))});
+    if(d.fehler)Object.keys(d.fehler).forEach(k=>{if(ids2.has(k))ST.fehler[k]=Math.max(0,+d.fehler[k]||0)});
+    if(Array.isArray(d.frei))ST.frei=d.frei.filter(x=>Number.isInteger(x)&&x>=0&&x<WELTEN.length);
+    else ST.frei=WELTEN.map((w,i)=>i).filter(i=>weltOffen(i));
+    if(ST.frei.indexOf(0)<0)ST.frei.push(0)}}catch(e){}
+  bereit=true;renderGesamt();
+  if(!A){auswahl=null;zentrale()}
+}
+window.__umstellen={WELTEN:WELTEN,liste:liste,loesungsweg:loesungsweg,trainingsvideo:trainingsvideo,ST2:()=>ST,versuch:function(op,E){return versuch(op,E)},starte:starte,tippSchritt:tippSchritt,ausfuehren:ausfuehren,nimmZeile:nimmZeile,akt:akt,istFertig:istFertig,wahl:function(){return wahl},M:M,key:key,norm:norm};
+/* ===== Lehreransicht: nur mit #lehrer, nicht in der Schüler-App, nur mit Lehrer-Code ===== */
+function lehrerBanner(){if(document.getElementById('lehrerBanner'))return;const b=document.createElement('div');b.id='lehrerBanner';
+  b.textContent=APP_LEHRER?'LEHRER-TESTANSICHT – alle Sektoren und Ziele offen':'LEHRERANSICHT – alle Sektoren und Ziele offen · nichts wird gespeichert';
+  b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:60;background:#13305A;color:#fff;text-align:center;font:600 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;padding:6px 10px;pointer-events:none';document.body.appendChild(b)}
+if(LEHRER)lehrerBanner();
+(function(){
+  const LKEY='physik-lehreransicht';
+  function an(){LEHRER=true;ALLE_OFFEN=true;lehrerBanner();auswahl=null;zentrale()}
+  function pruefen(){
+    if(!/lehrer/i.test(location.hash)||LEHRER)return;
+    if(window.parent!==window)return;
+    try{const t=+localStorage.getItem(LKEY);if(t&&Date.now()-t<12*3600*1000){an();return}}catch(e){}
+    const H=8593057088301367;
+    const hx=(s)=> { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0, c; i < s.length; i++) { c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); };
+    const g=document.createElement('div');
+    g.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(6,8,11,.94);display:flex;align-items:center;justify-content:center';
+    g.innerHTML='<form class="hud" style="width:min(92vw,340px);text-align:center;padding:24px"><div class="kennung">Lehreransicht</div><h2 class="chrom" style="margin:6px 0 12px;font-size:1.6rem">Zugang</h2><input type="password" inputmode="numeric" autocomplete="off" aria-label="Lehrer-Code" style="width:100%;font-size:22px;text-align:center;letter-spacing:6px;padding:10px;background:#0B1015;color:#fff;border:2px solid #3A4552"><p class="fb mono" style="min-height:20px;color:var(--amber);font-size:.85rem"></p><div class="knoepfe" style="justify-content:center"><button type="button" class="knopftext">Abbrechen</button><button class="primaer">Öffnen</button></div></form>';
+    document.body.appendChild(g);
+    const f=g.querySelector('form'),inp=g.querySelector('input'),err=g.querySelector('.fb');let fails=0,warten=0;
+    setTimeout(()=>{try{inp.focus()}catch(e){}},50);
+    g.querySelector('button[type=button]').onclick=()=>{g.remove();history.replaceState(null,'',location.pathname+location.search)};
+    f.onsubmit=e=>{e.preventDefault();if(Date.now()<warten)return;
+      if(hx('physik-lehrer:'+inp.value.trim())===H){try{localStorage.setItem(LKEY,String(Date.now()))}catch(x){}g.remove();an()}
+      else{fails++;inp.value='';err.textContent=fails>=3?'Falscher Code. Bitte kurz warten.':'Falscher Code.';if(fails>=3)warten=Date.now()+Math.min(30000,fails*3000)}};
+  }
+  addEventListener('hashchange',pruefen);
+  pruefen();
+})();
+if(!(LEHRER&&!APP_LEHRER)&&!/lehrer/i.test(location.hash)&&window.AppBridge&&AppBridge.register){try{AppBridge.register({getState:getState,setState:setState})}catch(e){}}
+})();
+</script>
+</body>
+</html>
