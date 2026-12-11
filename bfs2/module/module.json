@@ -5,6 +5,19 @@
   },
   "module": [
     {
+      "id": "mission-umrechenbar",
+      "art": "mission",
+      "titel": "Mission: Umrechenbar",
+      "untertitel": "Länge · Zeit · km/h ↔ m/s",
+      "datei": "mission-umrechenbar.html",
+      "klassen": [
+        "61"
+      ],
+      "freigegeben": true,
+      "farbe": "#14181F",
+      "icon": "tacho"
+    },
+    {
       "id": "terminator",
       "art": "mission",
       "titel": "TERMINATOR",
