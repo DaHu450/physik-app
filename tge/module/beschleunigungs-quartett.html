@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beschleunigungs-Quartett</title>
+<style>
+:root{
+  --h:#0B50C4; --text:#0B1626; --sub:#37465A; --rand:#A7B7CA; --navy:#13305A; --ok:#22703C; --bad:#B42318;
+  --mline:#E0A800; --mbg:#FFF6CC; --mtext:#7A5C00; --bg:#F4F7FB; --card:#FFFFFF;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);font-size:17px;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+h1{margin:2px 0 0;font-size:clamp(24px,4.5vw,32px);line-height:1.1;color:var(--h)}
+.score{border:2px solid var(--rand);background:var(--card);border-radius:12px;padding:6px 14px;text-align:center;min-width:96px}
+.score b{display:block;font-size:26px;color:var(--navy);font-variant-numeric:tabular-nums}
+.score span{font-size:12px;color:var(--sub)}
+.dots{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.dot{min-width:44px;height:44px;border-radius:10px;border:2px solid var(--rand);background:var(--card);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 6px;color:var(--sub);font-weight:700}
+.dot.cur{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.dot.done{border-color:var(--ok)}
+.dot.done::after{content:"✓";font-size:12px;color:var(--ok);margin-left:2px}
+.panel{background:var(--card);border:2px solid var(--rand);border-radius:14px;padding:18px}
+.panel h2{margin:0 0 8px;color:var(--h);font-size:22px}
+.lead{color:var(--sub);margin:0 0 12px}
+.merke{background:var(--mbg);border:2px solid var(--mline);border-radius:12px;padding:12px 16px;color:var(--mtext);margin:12px 0}
+.merke b{color:var(--mtext)}
+.formel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:22px;font-weight:700;color:var(--text);margin:6px 0}
+.fb .formel,.tipp .formel{font-size:20px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.grid2{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:18px;align-items:start}
+@media (max-width:620px){.grid2{grid-template-columns:1fr}}
+/* Quartett-Karte */
+.qk{border:2px solid var(--navy);border-radius:16px;overflow:hidden;background:#fff;max-width:280px;margin:0 auto}
+.qk .kopf{background:var(--navy);color:#fff;padding:6px 12px;display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.qk .bild{font-size:84px;text-align:center;padding:8px 0 0;line-height:1.1}
+.qk .name{text-align:center;font-weight:800;font-size:19px;color:var(--navy);padding:2px 8px 8px}
+.qk table{width:100%;border-collapse:collapse;font-size:15px}
+.qk td{padding:7px 12px;border-top:1px solid #D8E1EC}
+.qk td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.qk tr.a td{background:#EEF3FA}
+.qk tr.a.ok td{background:#E6F2EA;color:var(--ok)}
+.qk .fakt{font-size:13px;color:var(--sub);padding:8px 12px;border-top:1px solid #D8E1EC}
+.frage{font-size:18px;margin:0 0 10px}
+.eingabe{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.eingabe label{font-weight:700;font-size:20px}
+.eingabe input{font-size:22px;width:130px;min-height:48px;border:2px solid var(--rand);border-radius:10px;padding:6px 10px;text-align:right;font-family:inherit}
+.eingabe input:focus{outline:3px solid var(--h);outline-offset:1px}
+.einheit{font-size:20px;font-weight:700;color:var(--sub)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--navy)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+.weg{color:#B42318;text-decoration:line-through;text-decoration-thickness:2px}
+.rechnung{border:2px solid var(--rand);border-radius:12px;padding:8px 14px;margin:6px 0 12px;background:#FAFCFE}
+.schritt{padding:4px 0}
+.erk{font-size:16px;color:var(--sub)}
+.opz{font-size:15px;font-weight:700;color:var(--h);padding:2px 0 0 4px;border-left:3px solid var(--h);margin:4px 0 0 2px}
+.formel.ziel{background:var(--mbg);border:2px solid var(--mline);border-radius:10px;padding:4px 12px;display:inline-flex}
+.wahl.ops{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tipp{border-left:5px solid var(--rand);background:#F1F5FA;border-radius:8px;padding:10px 12px;margin:10px 0;color:var(--text)}
+.tipp b{color:var(--sub)}
+.fb{margin:10px 0;padding:10px 12px;border-radius:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:#E6F2EA;color:var(--ok);border:2px solid var(--ok)}
+.fb.bad{display:block;background:#FDECEA;color:var(--bad);border:2px solid var(--bad)}
+.wahl{display:grid;gap:8px;margin:10px 0}
+.wahl button{background:#fff;color:var(--text);border:2px solid var(--rand);text-align:left;font-weight:600}
+.wahl button:disabled{opacity:1}
+.wahl button.ok{border-color:var(--ok);background:#E6F2EA;color:var(--ok)}
+.wahl button.bad{border-color:var(--bad);background:#FDECEA;color:var(--bad)}
+/* Rennstrecke */
+.strecke{margin:14px 0 4px;border:2px solid var(--rand);border-radius:12px;background:#fff;padding:8px 10px}
+.strecke .kopfz{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.bahn{position:relative;height:66px;border-bottom:2px dashed #C9D3DF}
+.bahn:last-child{border-bottom:none}
+.bahn .fz{position:absolute;left:0;top:6px;font-size:38px;line-height:1}
+.bahn .ziel{position:absolute;right:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#0B1626 0 6px,#fff 6px 12px)}
+.bahn .wert{position:absolute;right:12px;bottom:2px;font-size:12px;font-weight:700;color:var(--sub);background:#fff;padding:0 4px}
+.svgbox{background:#fff;border:2px solid var(--rand);border-radius:12px;padding:6px}
+.svgbox svg{width:100%;height:auto;display:block}
+.sammel{display:flex;gap:8px;flex-wrap:wrap}
+.mini{border:2px solid var(--rand);border-radius:12px;padding:8px 10px;background:#fff;color:var(--text);min-width:120px;min-height:64px;text-align:center;cursor:pointer;font-weight:700}
+.mini .e{font-size:34px;display:block}
+.mini:disabled{opacity:1;cursor:default}
+.mini.gewaehlt{border-color:var(--navy);background:#EEF3FA}
+.mini .nr{display:inline-block;min-width:24px;border-radius:12px;background:var(--navy);color:#fff;font-size:13px;margin-top:4px}
+.reihe{display:flex;gap:8px;flex-wrap:wrap;min-height:70px;border:2px dashed var(--rand);border-radius:12px;padding:8px;margin:10px 0;align-items:center}
+.reihe .leer{color:var(--sub);font-size:15px}
+.ende{text-align:center;font-size:20px}
+.ende .gross{font-size:56px}
+small.hinweis{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Kinematik · Beschleunigung</div>
+      <h1>Das Beschleunigungs-Quartett</h1>
+    </div>
+    <div class="score"><b id="pkt">0</b><span>von <i id="max">0</i> Punkten</span></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="panel" id="panel"></div>
+</div>
+
+<script src="../bridge.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const fmt=(x,d=2)=>Number(x.toFixed(d)).toString().replace('.',',');
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const parse=s=>{const m=String(s).replace(',','.').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
+
+/* ---------- Karten (Werte gerundet, „ungefähr“) ---------- */
+const KARTEN={
+  fahrrad:{e:'🚲',name:'Fahrrad',der:'Das Fahrrad',v:6,t:3,a:2,fakt:'6 m/s sind etwa 22 km/h – flott durch die Stadt.'},
+  gepard:{e:'🐆',name:'Gepard',der:'Der Gepard',v:24,t:3,a:8,fakt:'24 m/s sind etwa 86 km/h. Der Gepard ist das schnellste Landtier.'},
+  auto:{e:'🚗',name:'Familienauto',der:'Das Familienauto',v:27,t:9,a:3,fakt:'27 m/s sind etwa 100 km/h. Ein normales Auto braucht dafür ungefähr 9 s.'},
+  achter:{e:'🎢',name:'Achterbahn-Katapult',der:'Die Katapult-Achterbahn',v:40,t:2,a:20,fakt:'Manche Achterbahnen werden mit einem Katapult gestartet – 40 m/s sind 144 km/h!'},
+  sport:{e:'🏎️',name:'E-Sportwagen',der:'Der E-Sportwagen',v:27,t:2.7,a:10,fakt:'Elektroautos ziehen besonders kräftig ab: 0 auf 100 km/h in unter 3 s.'}
+};
+const RENNEN_MAX=0.5*20*2*2; // Weg der Achterbahn nach 2 s = 40 m = Streckenlänge
+
+/* ---------- Stationen ---------- */
+const ST=[
+  {id:'umstellen',sym:'🔁',typ:'umstellen',pmax:10},
+  {id:'start',sym:'💡',typ:'wissen',pmax:2},
+  {id:'fahrrad',sym:'🚲',typ:'karte',pmax:3},
+  {id:'gepard',sym:'🐆',typ:'karte',pmax:3},
+  {id:'roller',sym:'📈',typ:'diagramm',pmax:3},
+  {id:'auto',sym:'🚗',typ:'karte',pmax:3},
+  {id:'handy',sym:'📱',typ:'handy',pmax:3},
+  {id:'achter',sym:'🎢',typ:'karte',pmax:3},
+  {id:'sport',sym:'🏎️',typ:'karte',pmax:3},
+  {id:'finale',sym:'🏁',typ:'finale',pmax:5}
+];
+const MAX=ST.reduce((s,x)=>s+x.pmax,0); // Warm-up: 1 Punkt je Aufgabe
+let res={};            // id -> {done,pts,tips,wrong,antw}
+let finaleOrder=[];
+let cur=0, ready=false;
+const R=id=>res[id]||(res[id]={done:false,pts:0,tips:0,wrong:0,antw:''});
+const changed=()=>{if(ready&&window.AppBridge)AppBridge.changed()};
+const punkte=()=>ST.reduce((s,x)=>s+(res[x.id]&&res[x.id].done?res[x.id].pts:0),0);
+
+function dots(){
+  $('#dots').innerHTML=ST.map((s,i)=>`<button class="dot${i===cur?' cur':''}${res[s.id]&&res[s.id].done?' done':''}" data-i="${i}" aria-label="Station ${i+1}">${s.sym}</button>`).join('');
+  document.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;show()});
+  $('#pkt').textContent=punkte(); $('#max').textContent=MAX;
+}
+function weiterBtn(){return cur<ST.length-1?`<button id="weiter">Weiter ›</button>`:''}
+function bindWeiter(){const w=$('#weiter');if(w)w.onclick=()=>{cur++;show();window.scrollTo(0,0)}}
+
+/* ---------- Rennstrecke ---------- */
+function streckeHTML(ids,titel){
+  return `<div class="strecke"><div class="kopfz"><span>${titel}</span><span>Ziel = 40 m</span></div>`+
+    ids.map(id=>`<div class="bahn"><span class="fz" data-id="${id}">${KARTEN[id].e}</span><span class="wert" data-w="${id}"></span><span class="ziel"></span></div>`).join('')+`</div>`;
+}
+function rennen(ids){
+  const fz=ids.map(id=>document.querySelector(`.fz[data-id="${id}"]`));
+  const bahnW=fz[0].parentElement.clientWidth-54;
+  const t0=performance.now(), dauer=2600; // 2 s Fahrzeit, etwas gedehnt
+  function step(now){
+    const tt=Math.min(1,(now-t0)/dauer)*2;
+    ids.forEach((id,k)=>{
+      const s=Math.min(0.5*KARTEN[id].a*tt*tt,RENNEN_MAX);
+      fz[k].style.left=(s/RENNEN_MAX*bahnW)+'px';
+      const w=document.querySelector(`.wert[data-w="${id}"]`); if(w) w.textContent=tt>=2?`${fmt(0.5*KARTEN[id].a*4,1)} m nach 2 s`:'';
+    });
+    if(tt<2) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- Rechenaufgabe (gemeinsam) ---------- */
+function rechen(opt){
+  // opt: {id, frage, label, einheit, loesung, tipps:[...], erklaerung, nachLoesen()}
+  const r=R(opt.id);
+  return {
+    html:`<p class="frage">${opt.frage}</p>
+      <div class="eingabe"><label for="inp">${opt.label}</label><input id="inp" inputmode="decimal" autocomplete="off" value="${r.done?r.antw:''}" ${r.done?'disabled':''}><span class="einheit">${opt.einheit}</span></div>
+      <div class="btns"><button id="pruef" ${r.done?'disabled':''}>Prüfen</button><button class="ghost" id="tippB" ${r.done||r.tips>=opt.tipps.length?'disabled':''}>Tipp</button>${weiterBtn()}</div>
+      <div id="tipps">${opt.tipps.slice(0,r.tips).map((t,i)=>`<div class="tipp"><b>Tipp ${i+1}:</b> ${t}</div>`).join('')}</div>
+      <div class="fb" id="fb"></div>`,
+    bind(){
+      const fb=$('#fb');
+      if(r.done){fb.className='fb ok';fb.innerHTML='Richtig! '+opt.erklaerung+` <small>(+${r.pts} Punkte)</small>`;}
+      $('#tippB').onclick=()=>{r.tips++;changed();show()};
+      const pruef=()=>{
+        const x=parse($('#inp').value);
+        if(isNaN(x)){fb.className='fb bad';fb.textContent='Bitte eine Zahl eingeben.';return}
+        if(Math.abs(x-opt.loesung)<=Math.abs(opt.loesung)*0.02+0.01){
+          r.done=true;r.antw=$('#inp').value;r.pts=Math.max(1,opt.pmax-r.tips-Math.min(r.wrong,1));
+          changed();show();if(opt.nachLoesen)opt.nachLoesen();
+        }else{
+          r.wrong++;changed();
+          fb.className='fb bad';
+          fb.textContent=r.wrong>=2&&r.tips<opt.tipps.length?'Noch nicht. Hol dir einen Tipp!':'Noch nicht ganz – rechne nochmal nach.';
+        }
+      };
+      $('#pruef').onclick=pruef;
+      $('#inp').onkeydown=e=>{if(e.key==='Enter')pruef()};
+      bindWeiter();
+    }
+  };
+}
+
+/* ---------- Ansichten ---------- */
+
+/* ---------- Warm-up: Formeln umstellen ---------- */
+const F=(z,n)=>frac(z,n);
+const X=t=>`<span class="weg">${t}</span>`;
+const GEGENTEIL='Mach genau das Gegenteil von dem, was mit der gesuchten Größe passiert: Aus „mal“ wird „durch … teilen“, aus „geteilt durch“ wird „mal“. Und immer auf <b>beiden</b> Seiten!';
+const SEQ=[
+ {art:'bsp',titel:'Beispiel 1: v = a · t nach a umstellen',zeilen:[
+   {t:'<b>Ziel:</b> a soll allein stehen. Was stört? Das <b>t</b> – es ist mit a <b>malgenommen</b>.',eq:'v = a · t'},
+   {t:'Das Gegenteil von „mal t“ ist „durch t teilen“. Wir teilen <b>beide Seiten</b> durch t:',op:'durch t teilen',eq:`${F('v','t')} = ${F('a · '+X('t'),X('t'))}`},
+   {t:'t geteilt durch t ergibt 1 – das t <b>kürzt sich weg</b>:',eq:`${F('v','t')} = a`},
+   {t:'Seiten tauschen – fertig!',eq:`a = ${F('v','t')}`,fertig:true}]},
+ {art:'bsp',titel:'Beispiel 2: v = a · t nach t umstellen',zeilen:[
+   {t:'<b>Ziel:</b> t soll allein stehen. Jetzt stört das <b>a</b> – es ist mit t <b>malgenommen</b>.',eq:'v = a · t'},
+   {t:'Also teilen wir beide Seiten durch a:',op:'durch a teilen',eq:`${F('v','a')} = ${F(X('a')+' · t',X('a'))}`},
+   {t:'Das a kürzt sich weg:',eq:`${F('v','a')} = t`},
+   {t:'Seiten tauschen – fertig!',eq:`t = ${F('v','a')}`,fertig:true}]},
+ {art:'bsp',titel:`Beispiel 3: a = ${F('Δv','Δt')} nach Δv umstellen`,zeilen:[
+   {t:'<b>Ziel:</b> Δv soll allein stehen. Was stört? Δv wird <b>durch Δt geteilt</b>.',eq:`a = ${F('Δv','Δt')}`},
+   {t:'Das Gegenteil von „durch Δt teilen“ ist „mal Δt“. Wir nehmen beide Seiten mal Δt:',op:'mal Δt',eq:`a · Δt = ${F('Δv · '+X('Δt'),X('Δt'))}`},
+   {t:'Δt kürzt sich weg:',eq:'a · Δt = Δv'},
+   {t:'Seiten tauschen – fertig!',eq:'Δv = a · Δt',fertig:true}]},
+ {art:'op',titel:'Jetzt du: v = a · t nach t',start:'v = a · t',ziel:'t',schritte:[
+   {frage:'Was stört beim t? Was machst du mit beiden Seiten?',ops:['mal a','durch a teilen','durch t teilen','mal t'],c:1,zw:`${F('v','a')} = ${F(X('a')+' · t',X('a'))}`,erg:`${F('v','a')} = t`}],ende:`t = ${F('v','a')}`},
+ {art:'op',titel:`Jetzt du: a = ${F('Δv','Δt')} nach Δv`,start:`a = ${F('Δv','Δt')}`,ziel:'Δv',schritte:[
+   {frage:'Δv wird durch Δt geteilt. Was machst du mit beiden Seiten?',ops:['durch Δt teilen','mal Δt','mal Δv','durch a teilen'],c:1,zw:`a · Δt = ${F('Δv · '+X('Δt'),X('Δt'))}`,erg:'a · Δt = Δv'}],ende:'Δv = a · Δt'},
+ {art:'op',titel:'Jetzt du: v = a · t nach a',start:'v = a · t',ziel:'a',schritte:[
+   {frage:'Was stört beim a? Was machst du mit beiden Seiten?',ops:['mal t','durch v teilen','durch t teilen','durch a teilen'],c:2,zw:`${F('v','t')} = ${F('a · '+X('t'),X('t'))}`,erg:`${F('v','t')} = a`}],ende:`a = ${F('v','t')}`},
+ {art:'op',titel:`Zwei Schritte: a = ${F('Δv','Δt')} nach Δt`,start:`a = ${F('Δv','Δt')}`,ziel:'Δt',schritte:[
+   {frage:'Δt steht unten im Bruch. Zuerst muss es da raus. Was machst du mit beiden Seiten?',ops:['durch Δt teilen','mal Δt','durch a teilen','mal a'],c:1,zw:`a · Δt = ${F('Δv · '+X('Δt'),X('Δt'))}`,erg:'a · Δt = Δv'},
+   {frage:'Jetzt steht Δt oben, aber das a stört noch (mal). Was machst du?',ops:['mal a','durch Δv teilen','durch a teilen','mal Δt'],c:2,zw:`${F(X('a')+' · Δt',X('a'))} = ${F('Δv','a')}`,erg:`Δt = ${F('Δv','a')}`}],ende:`Δt = ${F('Δv','a')}`},
+ {art:'op',titel:`Zwei Schritte: s = ${F('1','2')} · a · t² nach a`,start:`s = ${F('1','2')} · a · t²`,ziel:'a',schritte:[
+   {frage:`Zuerst stört das ${F('1','2')} (das heißt: geteilt durch 2). Was machst du mit beiden Seiten?`,ops:['mal 2','durch 2 teilen','mal t²','durch a teilen'],c:0,zw:`2 · s = ${X('2')} · ${F('1',X('2'))} · a · t²`,erg:'2 · s = a · t²'},
+   {frage:'Jetzt stört noch das t² – es ist mit a malgenommen. Was machst du?',ops:['mal t²','durch t² teilen','durch a teilen','durch 2 teilen'],c:1,zw:`${F('2 · s','t²')} = ${F('a · '+X('t²'),X('t²'))}`,erg:`${F('2 · s','t²')} = a`}],ende:`a = ${F('2 · s','t²')}`},
+ {art:'num',titel:'Mit Zahlen 1',q:'Ein Roller beschleunigt mit <b>a = 2 m/s²</b> für <b>Δt = 5 s</b>. Um wie viel wird er schneller?',l:'Δv =',u:'m/s',ans:10,tipp:'Δv = a · Δt = 2 m/s² · 5 s'},
+ {art:'num',titel:'Mit Zahlen 2',q:'Ein Auto ist nach dem Anfahren <b>v = 12 m/s</b> schnell. Es hatte <b>a = 3 m/s²</b>. Wie lange hat es beschleunigt?',l:'t =',u:'s',ans:4,tipp:`t = ${F('v','a')} = ${F('12 m/s','3 m/s²')}`},
+ {art:'num',titel:'Mit Zahlen 3',q:'Ein Gepard wird um <b>Δv = 24 m/s</b> schneller und hat <b>a = 8 m/s²</b>. Wie lange braucht er dafür?',l:'Δt =',u:'s',ans:3,tipp:`Δt = ${F('Δv','a')} = ${F('24 m/s','8 m/s²')}`}
+];
+const UM_MAX=SEQ.reduce((n,x)=>n+(x.art==='op'?x.schritte.length:x.art==='num'?1:0),0);
+
+function viewUmstellen(){
+  const r=R('umstellen');
+  if(r.i===undefined){r.i=0;r.s=0;r.pts=0;r.fehl=false;}
+  const fort=`<div class="dots" style="margin:6px 0 12px;gap:5px">${SEQ.map((x,k)=>`<span style="width:${x.art==='bsp'?14:22}px;height:8px;border-radius:4px;background:${k<r.i?'#22703C':k===r.i?'#13305A':'#D8E1EC'}"></span>`).join('')}</div>`;
+  if(r.i>=SEQ.length){
+    $('#panel').innerHTML=`<h2>🔁 Warm-up: Formeln umstellen</h2>${fort}<div class="fb ok">Warm-up geschafft! ${r.pts} von ${UM_MAX} Schritten auf Anhieb richtig.</div>
+      <div class="merke"><b>Merke: So stellst du um</b><ol style="margin:6px 0 6px 18px;padding:0"><li>Was stört bei der gesuchten Größe?</li><li>Mach auf <b>beiden Seiten</b> das Gegenteil: „mal“ ↔ „durch … teilen“.</li><li>Kürzen, Seiten tauschen, fertig.</li></ol>
+      <div class="formel">v = a · t &nbsp;⇒&nbsp; a = ${F('v','t')} &nbsp;und&nbsp; t = ${F('v','a')}</div>
+      <div class="formel">a = ${F('Δv','Δt')} &nbsp;⇒&nbsp; Δv = a · Δt &nbsp;und&nbsp; Δt = ${F('Δv','a')}</div>
+      <div class="formel">s = ${F('1','2')} · a · t² &nbsp;⇒&nbsp; a = ${F('2 · s','t²')}</div></div>
+      <div class="btns">${weiterBtn()}<button class="ghost" id="neu">Nochmal üben</button></div>`;
+    bindWeiter();$('#neu').onclick=()=>{r.i=0;r.s=0;r.fehl=false;r.nochmal=true;changed();viewUmstellen()};
+    dots();return;
+  }
+  const it=SEQ[r.i];
+  const kopf=`<h2>🔁 Warm-up: Formeln umstellen</h2>${fort}<h3 style="margin:4px 0 10px;color:var(--navy)">${it.titel}</h3>`;
+  const naechste=()=>{r.i++;r.s=0;r.fehl=false;if(r.i>=SEQ.length)r.done=true;r.pts=Math.min(r.pts,UM_MAX);changed();viewUmstellen();dots();window.scrollTo(0,0)};
+  const punkt=()=>{if(!r.fehl&&!r.nochmal)r.pts++;r.fehl=false;};
+
+  if(it.art==='bsp'){
+    const n=Math.min(r.s,it.zeilen.length-1);
+    $('#panel').innerHTML=kopf+`<div class="rechnung">${it.zeilen.slice(0,n+1).map(z=>`
+      ${z.op?`<div class="opz">| ${z.op}</div>`:''}<div class="schritt"><div class="erk">${z.t}</div><div class="formel${z.fertig?' ziel':''}">${z.eq}</div></div>`).join('')}</div>
+      <div class="btns">${n<it.zeilen.length-1?'<button id="nxs">Nächster Schritt ›</button>':'<button id="nx">Verstanden – weiter ›</button>'}</div>`;
+    if($('#nxs'))$('#nxs').onclick=()=>{r.s=n+1;changed();viewUmstellen()};
+    if($('#nx'))$('#nx').onclick=naechste;
+    dots();return;
+  }
+  if(it.art==='op'){
+    const k=Math.min(r.s,it.schritte.length);
+    let html=kopf+`<p class="lead">Stelle nach <b>${it.ziel}</b> um. Sag bei jedem Schritt, was du mit <b>beiden Seiten</b> machst.</p><div class="rechnung"><div class="schritt"><div class="formel">${it.start}</div></div>`;
+    it.schritte.slice(0,k).forEach(st=>{html+=`<div class="opz">| ${st.ops[st.c]}</div><div class="schritt"><div class="formel">${st.zw}</div></div><div class="schritt"><div class="erk">kürzen:</div><div class="formel">${st.erg}</div></div>`});
+    html+='</div>';
+    if(k<it.schritte.length){
+      const st=it.schritte[k];
+      html+=`<p class="frage">${st.frage}</p><div class="wahl ops" id="wahl">${st.ops.map((o,j)=>`<button data-j="${j}">beide Seiten <b>${o}</b></button>`).join('')}</div><div id="tp"></div>`;
+      $('#panel').innerHTML=html;
+      document.querySelectorAll('#wahl button').forEach(b=>b.onclick=()=>{
+        const j=+b.dataset.j;
+        if(j===st.c){punkt();r.s=k+1;changed();viewUmstellen();}
+        else{r.fehl=true;b.classList.add('bad');b.disabled=true;changed();
+          const o=st.ops[j];let w;
+          if(o.startsWith('mal')&&st.ops[st.c].startsWith('durch')) w=`Mit „${o}“ wird das Störende nicht weniger, sondern mehr.`;
+          else if(o.startsWith('durch')&&st.ops[st.c].startsWith('mal')) w=`Durch „${o}“ wird der Bruch nur noch größer – das Störende bleibt unten stehen.`;
+          else w=`„${o}“ hilft hier nicht – diese Größe stört gar nicht.`;
+          $('#tp').innerHTML=`<div class="tipp"><b>Nicht ganz:</b> ${w}<br>${GEGENTEIL}</div>`;}
+      });
+    }else{
+      html+=`<div class="fb ok" style="display:block">Super! Ergebnis: <span class="formel" style="display:inline-flex;margin:0 0 0 6px">${it.ende}</span></div><div class="btns"><button id="nx">Weiter ›</button></div>`;
+      $('#panel').innerHTML=html;$('#nx').onclick=naechste;
+    }
+    dots();return;
+  }
+  // Zahlenaufgabe
+  $('#panel').innerHTML=kopf+`<p class="frage">${it.q}</p><p class="lead">Stelle zuerst die passende Formel um, dann setz die Zahlen ein.</p>
+    <div class="eingabe"><label for="inp">${it.l}</label><input id="inp" inputmode="decimal" autocomplete="off"><span class="einheit">${it.u}</span></div>
+    <div class="btns" id="nb"><button id="pruef">Prüfen</button><button class="ghost" id="tb">Tipp</button></div><div id="tp"></div><div class="fb" id="fb"></div>`;
+  const tipp=()=>{$('#tp').innerHTML=`<div class="tipp"><b>Tipp:</b><div class="formel">${it.tipp}</div></div>`;};
+  $('#tb').onclick=()=>{r.fehl=true;changed();tipp()};
+  const pr=()=>{const x=parse($('#inp').value);
+    if(isNaN(x)){$('#fb').className='fb bad';$('#fb').textContent='Bitte eine Zahl eingeben.';return}
+    if(Math.abs(x-it.ans)<=it.ans*0.02+0.01){punkt();changed();$('#fb').className='fb ok';$('#fb').textContent='Richtig!';$('#inp').disabled=true;
+      $('#nb').innerHTML='<button id="nx">Weiter ›</button>';$('#nx').onclick=naechste;}
+    else{r.fehl=true;changed();tipp();$('#fb').className='fb bad';$('#fb').textContent='Noch nicht – schau dir den Tipp an.';}};
+  $('#pruef').onclick=pr;$('#inp').onkeydown=e=>{if(e.key==='Enter')pr()};
+  dots();
+}
+
+function viewStart(){
+  const r=R('start');
+  const opts=[['In jeder Sekunde wird man um 2 m/s schneller.',true],['Man fährt immer 2 m/s schnell.',false],['Man fährt in jeder Sekunde 2 m weit.',false]];
+  $('#panel').innerHTML=`<h2>Willkommen beim Quartett!</h2>
+   <p class="lead">Jede Karte ist ein Fahrzeug oder ein Tier. Deine Aufgabe: Rechne aus, wie stark es beschleunigt. Danach darf es ein Rennen fahren – und am Ende treten alle gegeneinander an.</p>
+   <div class="merke"><b>Merke:</b> Die Beschleunigung a sagt, um wie viel etwas <b>in jeder Sekunde schneller</b> wird.
+     <div class="formel">a = ${frac('Δv','Δt')}</div>
+     <div>Δv = Zunahme der Geschwindigkeit<br>Δt = Zeit, die das dauert</div>
+     <div style="margin-top:6px">Einheit: ${frac('m/s','s')} = <b>m/s²</b></div></div>
+   <p class="frage"><b>Kurzer Check:</b> a = 2 m/s² heißt …</p>
+   <div class="wahl" id="wahl">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div>
+   <div class="fb" id="fb"></div><div class="btns">${weiterBtn()}</div>`;
+  const bs=[...document.querySelectorAll('#wahl button')];
+  const mark=()=>{if(r.done){bs[0].classList.add('ok');$('#fb').className='fb ok';$('#fb').innerHTML=`Genau! Jede Sekunde kommen 2 m/s dazu: 2 → 4 → 6 m/s … <small>(+${r.pts} Punkte)</small>`}};
+  bs.forEach(b=>b.onclick=()=>{if(r.done)return;const i=+b.dataset.i;
+    if(opts[i][1]){r.done=true;r.pts=r.wrong?1:2;changed();dots();mark()}
+    else{r.wrong++;b.classList.add('bad');$('#fb').className='fb bad';$('#fb').textContent='Nein – das wäre eine Geschwindigkeit bzw. ein Weg. Versuch es nochmal.';changed()}});
+  mark();bindWeiter();
+}
+
+function viewKarte(id){
+  const k=KARTEN[id], r=R(id), st=ST.find(s=>s.id===id);
+  const re=rechen({id,pmax:st.pmax,
+    frage:`${k.der} startet aus dem Stand und ist nach <b>${fmt(k.t)} s</b> genau <b>${k.v} m/s</b> schnell. <b>Berechne</b> die Beschleunigung.`,
+    label:'a =',einheit:'m/s²',loesung:k.a,
+    tipps:[`Nimm die Formel<div class="formel">a = ${frac('Δv','Δt')}</div>Der Start ist bei 0 m/s. Also ist Δv gleich der Endgeschwindigkeit.`,
+           `Einsetzen:<div class="formel">a = ${frac(k.v+' m/s',fmt(k.t)+' s')} = …</div>Rechne ${k.v} geteilt durch ${fmt(k.t)}.`],
+    erklaerung:`a = ${frac(k.v+' m/s',fmt(k.t)+' s')} = <b>${fmt(k.a)} m/s²</b><br>In jeder Sekunde wird ${k.der.replace(/^D/,'d')} um ${fmt(k.a)} m/s schneller.`,
+    nachLoesen:()=>rennen([id])});
+  $('#panel').innerHTML=`<div class="grid2">
+     <div class="qk"><div class="kopf"><span>Quartett-Karte</span><span>${['fahrrad','gepard','auto','achter','sport'].indexOf(id)+1}/5</span></div>
+       <div class="bild">${k.e}</div><div class="name">${k.name}</div>
+       <table><tr><td>Start</td><td>0 m/s</td></tr><tr><td>Endgeschwindigkeit</td><td>${k.v} m/s</td></tr><tr><td>Zeit</td><td>${fmt(k.t)} s</td></tr>
+       <tr class="a${r.done?' ok':''}"><td>Beschleunigung</td><td>${r.done?fmt(k.a)+' m/s²':'?'}</td></tr></table>
+       <div class="fakt">${k.fakt}</div></div>
+     <div>${re.html}${r.done?streckeHTML([id],'Testfahrt: 2 Sekunden Vollgas')+'<div class="btns"><button class="ghost" id="nochmal">Nochmal fahren</button></div>':''}</div></div>`;
+  re.bind(); dots();
+  if(r.done){const n=$('#nochmal');n.onclick=()=>rennen([id]);}
+}
+
+function viewRoller(){
+  const r=R('roller');
+  // v(t): 0..4 s auf 6 m/s, dann konstant bis 6 s
+  const W=420,H=260,x0=46,y0=220,sx=(W-70)/6,sy=(y0-20)/8;
+  let g='';
+  for(let i=0;i<=6;i++)g+=`<line x1="${x0+i*sx}" y1="20" x2="${x0+i*sx}" y2="${y0}" stroke="#D8E1EC"/><text x="${x0+i*sx}" y="${y0+18}" font-size="12" text-anchor="middle" fill="#37465A">${i}</text>`;
+  for(let j=0;j<=8;j++)g+=`<line x1="${x0}" y1="${y0-j*sy}" x2="${x0+6*sx}" y2="${y0-j*sy}" stroke="#D8E1EC"/><text x="${x0-8}" y="${y0-j*sy+4}" font-size="12" text-anchor="end" fill="#37465A">${j}</text>`;
+  const pts=`${x0},${y0} ${x0+4*sx},${y0-6*sy} ${x0+6*sx},${y0-6*sy}`;
+  const hilfe=r.tips>=1||r.done?`<polyline points="${x0},${y0-6*sy} ${x0+4*sx},${y0-6*sy} ${x0+4*sx},${y0}" fill="none" stroke="#B42318" stroke-dasharray="5 4" stroke-width="2"/>`:'';
+  const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="v-t-Diagramm eines Rollers">${g}
+   <line x1="${x0}" y1="${y0}" x2="${x0+6*sx+10}" y2="${y0}" stroke="#13305A" stroke-width="2"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="12" stroke="#13305A" stroke-width="2"/>
+   ${hilfe}<polyline points="${pts}" fill="none" stroke="#0B50C4" stroke-width="4" stroke-linejoin="round"/>
+   <text x="${x0+6*sx}" y="${y0+36}" font-size="13" text-anchor="end" fill="#13305A" font-weight="700">t in s</text>
+   <text x="${x0-30}" y="14" font-size="13" fill="#13305A" font-weight="700">v in m/s</text></svg>`;
+  const re=rechen({id:'roller',pmax:3,
+    frage:'Lisa fährt mit dem Roller 🛵 los. Das Diagramm zeigt ihre Geschwindigkeit. <b>Bestimme</b> die Beschleunigung in den ersten 4 s.',
+    label:'a =',einheit:'m/s²',loesung:1.5,
+    tipps:['Lies ab: Wie schnell ist Lisa bei t = 4 s? (rote Hilfslinie im Diagramm)','Bei 4 s ist sie 6 m/s schnell. Also:<div class="formel">a = '+frac('6 m/s','4 s')+' = …</div>'],
+    erklaerung:'a = '+frac('6 m/s','4 s')+' = <b>1,5 m/s²</b><br>Ab 4 s ist die Linie waagerecht: Dann fährt Lisa gleichmäßig mit 6 m/s, a = 0.'});
+  $('#panel').innerHTML=`<h2>Diagramm lesen</h2><div class="grid2"><div class="svgbox">${svg}</div><div>${re.html}</div></div>`;
+  re.bind();dots();
+}
+
+function viewHandy(){
+  const r=R('handy');
+  const re=rechen({id:'handy',pmax:3,
+    frage:'Oh nein – dein Handy rutscht vom Tisch! Beim Fallen beschleunigt es mit etwa <b>a = 10 m/s²</b>. Nach <b>0,5 s</b> knallt es auf den Boden. <b>Berechne</b>, wie schnell es dann ist.',
+    label:'v =',einheit:'m/s',loesung:5,
+    tipps:['Hier suchst du v, nicht a. Die Formel ist v = a · t.','v = 10 m/s² · 0,5 s = …'],
+    erklaerung:'v = 10 m/s² · 0,5 s = <b>5 m/s</b> – das sind 18 km/h. Deshalb lohnt sich eine Handyhülle! 😉'});
+  $('#panel').innerHTML=`<h2>Achtung, Handy!</h2><div class="grid2"><div class="qk"><div class="kopf"><span>Bonus-Karte</span><span>📱</span></div><div class="bild">📱💥</div><div class="name">Freier Fall</div>
+    <table><tr><td>Start</td><td>0 m/s</td></tr><tr><td>Beschleunigung</td><td>10 m/s²</td></tr><tr><td>Fallzeit</td><td>0,5 s</td></tr><tr class="a${r.done?' ok':''}"><td>Aufprall mit</td><td>${r.done?'5 m/s':'?'}</td></tr></table>
+    <div class="fakt">Alles, was fällt, wird jede Sekunde etwa 10 m/s schneller – egal ob Handy oder Apfel.</div></div><div>${re.html}</div></div>`;
+  re.bind();dots();
+}
+
+function viewFinale(){
+  const r=R('finale');
+  const ids=['fahrrad','gepard','auto','achter','sport'];
+  const richtig=ids.slice().sort((a,b)=>KARTEN[a].a-KARTEN[b].a);
+  const fehlend=ids.filter(id=>!(res[id]&&res[id].done));
+  if(fehlend.length){
+    $('#panel').innerHTML=`<h2>🏁 Das große Finale</h2><p class="lead">Fürs Finale brauchst du alle 5 Quartett-Karten. Dir fehlen noch:</p>
+      <div class="sammel">${fehlend.map(id=>`<button class="mini" data-go="${id}"><span class="e">${KARTEN[id].e}</span>${KARTEN[id].name}</button>`).join('')}</div>`;
+    document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{cur=ST.findIndex(s=>s.id===b.dataset.go);show()});
+    dots();return;
+  }
+  const order=r.done?richtig:finaleOrder.filter(id=>ids.includes(id));
+  $('#panel').innerHTML=`<h2>🏁 Das große Finale</h2>
+   <p class="lead">Alle starten gleichzeitig aus dem Stand. <b>Tippe die Karten in der Reihenfolge an, in der sie nach 2 s liegen – von der langsamsten bis zur schnellsten.</b> Schau dafür auf die Beschleunigung!</p>
+   <div class="sammel" id="pool">${ids.map(id=>{const i=order.indexOf(id);return `<button class="mini${i>=0?' gewaehlt':''}" data-id="${id}" ${r.done?'disabled':''}><span class="e">${KARTEN[id].e}</span>${KARTEN[id].name}<br><small>${fmt(KARTEN[id].a)} m/s²</small>${i>=0?`<br><span class="nr">${i+1}</span>`:''}</button>`}).join('')}</div>
+   <div class="reihe" id="reihe">${order.length?order.map((id,i)=>`<span class="mini" style="cursor:default"><span class="e">${KARTEN[id].e}</span>${i+1}.</span>`).join(''):'<span class="leer">Hier erscheint deine Reihenfolge (langsamste zuerst).</span>'}</div>
+   <div class="btns"><button id="los" ${order.length<5||r.done?'disabled':''}>Rennen starten!</button><button class="ghost" id="reset" ${r.done||!order.length?'disabled':''}>Neu ordnen</button></div>
+   <div class="fb" id="fb"></div>
+   <div id="rennbox">${r.done?streckeHTML(richtig.slice().reverse(),'Finale: 2 Sekunden Vollgas'):''}</div>
+   ${r.done?`<div class="ende"><div class="gross">🏆</div>Geschafft! Du hast <b>${punkte()} von ${MAX}</b> Punkten.<br><small class="hinweis">Je größer a, desto schneller wird man – und desto weiter kommt man in der gleichen Zeit.</small></div><div class="btns" style="justify-content:center"><button class="ghost" id="nochmal">Rennen nochmal ansehen</button></div>`:''}`;
+  if(r.done){$('#fb').className='fb ok';$('#fb').innerHTML=`Richtig sortiert! <small>(+${r.pts} Punkte)</small>`;$('#nochmal').onclick=()=>rennen(richtig.slice().reverse());}
+  document.querySelectorAll('#pool .mini').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id;const i=finaleOrder.indexOf(id);
+    if(i>=0)finaleOrder.splice(i,1);else finaleOrder.push(id);changed();viewFinale();});
+  $('#reset').onclick=()=>{finaleOrder=[];changed();viewFinale()};
+  $('#los').onclick=()=>{
+    const ok=finaleOrder.every((id,i)=>id===richtig[i]);
+    if(ok){r.done=true;r.pts=Math.max(2,5-r.wrong);changed();viewFinale();rennen(richtig.slice().reverse());}
+    else{r.wrong++;changed();$('#fb').className='fb bad';$('#fb').textContent='Die Reihenfolge stimmt noch nicht. Tipp: Wer die größte Beschleunigung hat, ist nach 2 s am weitesten vorn.';}
+  };
+  dots();
+}
+
+function show(){
+  const s=ST[cur];
+  if(s.typ==='umstellen')viewUmstellen();
+  else if(s.typ==='wissen')viewStart();
+  else if(s.typ==='karte')viewKarte(s.id);
+  else if(s.typ==='diagramm')viewRoller();
+  else if(s.typ==='handy')viewHandy();
+  else viewFinale();
+  dots();
+}
+show();
+setTimeout(()=>{ready=true},1500);
+
+/* ---------- App-Anbindung ---------- */
+if(window.AppBridge){
+  AppBridge.register({
+    getState(){
+      const details={},erl=[];
+      ST.forEach(s=>{const r=res[s.id];details[s.id]=(r&&r.done?r.pts:0)+' von '+s.pmax+' Punkten';if(r&&r.done)erl.push(s.id)});
+      return {punkte:punkte(),stationen:ST.map(s=>s.id),erledigt:erl,details,daten:{res:JSON.parse(JSON.stringify(res)),finaleOrder:finaleOrder.slice(),cur}};
+    },
+    setState(s){
+      const d=s&&s.daten; ready=true;
+      if(!d||!d.res)return;
+      res=d.res; finaleOrder=Array.isArray(d.finaleOrder)?d.finaleOrder:[];
+      cur=Number.isInteger(d.cur)&&d.cur>=0&&d.cur<ST.length?d.cur:0;
+      show();
+    }
+  });
+}
+</script>
+</body>
+</html>

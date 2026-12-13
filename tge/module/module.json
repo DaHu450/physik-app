@@ -117,6 +117,18 @@
       "farbe": "#0B50C4",
       "icon": "spiel",
       "lehreransicht": true
+    },
+    {
+      "id": "beschleunigungs-quartett",
+      "titel": "Das Beschleunigungs-Quartett",
+      "untertitel": "Formeln umstellen · a berechnen · Rennen",
+      "datei": "beschleunigungs-quartett.html",
+      "klassen": [
+        "41"
+      ],
+      "freigegeben": true,
+      "farbe": "#13305A",
+      "icon": "tacho"
     }
   ]
 }
