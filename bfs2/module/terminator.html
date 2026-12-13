@@ -571,7 +571,7 @@ function upgrade(weiter){
 }
 
 /* ============ Einsatz ============ */
-let ersterVersuch=true,neuNachschub=false,jokerHier=false,videoFaellig=false,kettenEnde=false,befoerderung='',sigmaFinale=false,bossSpruch='',A=null,W0=null,J=0,zeilen=[],gesperrt=false,fehlerHier=0,tippStufe=0,selOp=null,selE=null,wahl=null,chips=[],meldung=null,effekt=null;
+let zielSeiteVorher=null,ersterVersuch=true,neuNachschub=false,jokerHier=false,videoFaellig=false,kettenEnde=false,befoerderung='',sigmaFinale=false,bossSpruch='',A=null,W0=null,J=0,zeilen=[],gesperrt=false,fehlerHier=0,tippStufe=0,selOp=null,selE=null,wahl=null,chips=[],meldung=null,effekt=null;
 
 function starte(w,j){
   W0=w;J=j;A=liste(w)[j];ZIEL=A.z;ersterVersuch=!ST.best[A.id];neuNachschub=false;jokerHier=false;videoFaellig=false;kettenEnde=false;befoerderung='';sigmaFinale=false;bossSpruch=w.id==='w5'?zuf(SPRUCH.start):'';
@@ -606,6 +606,9 @@ function versuchAuf(z,op,E){
   else if(!hl&&!hr)art='weg';
   else{const nz=hl?'L':'R';ok=besser(nz==='L'?L:R,vorher,ZIEL);if(!ok)art=einordnen(op,E,vorher)}
   if(!ok&&art!=='weg'&&vorher.t==='frac'&&hat(vorher.d,ZIEL))art='nenner';
+  else if(!ok&&(hl!==hr)&&imNenner(hl?L:R,ZIEL)&&!imNenner(vorher,ZIEL))art='rein';
+  else if(!ok&&art!=='weg'&&E&&E.t==='var'&&E.k===ZIEL)art='zielselbst';
+  else if(!ok&&E&&(op==='+'||op==='−'||op==='·'||op===':')&&teilVon(vorher,E))art='teil';
   return {L:L,R:R,ok:ok,art:art,wechsel:ok&&(hl?'L':'R')!==zs}
 }
 function einordnen(op,E,vorher){
@@ -621,6 +624,8 @@ function einordnen(op,E,vorher){
   if(op==='√'&&vorher.t!=='sq')return 'wurzel';
   return 'sinnlos'
 }
+function teilVon(e,E){const k=key(E);return alle(e).find(q=>(q.t==='sq'||q.t==='sqrt')&&!hat(q,ZIEL)&&key(q)!==k&&alle(q).some(x=>key(x)===k))||null}
+function imNenner(e,k){if(e.t==='frac'&&hat(e.d,k))return true;return kinder(e).some(c=>imNenner(c,k))}
 function istFaktor(e,k){if(e.t==='prod'&&e.f.some(f=>key(f)===k))return true;if(e.t==='frac'&&(key(e.d)===k||(e.d.t==='prod'&&e.d.f.some(f=>key(f)===k))))return true;return kinder(e).some(c=>istFaktor(c,k))}
 
 function zielHTML(){return '<span class="m">'+M(V(ZIEL.charAt(0),ZIEL.slice(1)))+'</span>'}
@@ -630,13 +635,21 @@ function fehlerText(art,op,E){
   switch(art){
     case 'beide':return '<b>FEHLFUNKTION.</b> Jetzt steht '+Z+' auf <b>beiden</b> Seiten. Schritt rückgängig machen.';
     case 'weg':return '<b>FEHLFUNKTION.</b> Ziel '+Z+' ist komplett verschwunden. Schritt rückgängig machen.';
-    case 'gegen':return '<b>Falsche Richtung.</b> Um '+e+' zu eliminieren, brauchst du die <b>Gegenoperation</b>: Plus ↔ Minus, mal ↔ geteilt.'+waage;
+    case 'gegen':if(E&&E.t==='num'&&E.p===2&&E.q===1&&alle(zielSeiteVorher).some(x=>x.t==='num'&&x.p===1&&x.q===2))return '<b>Falsche Richtung.</b> Am Ziel hängt ein <b>½</b>. Das kriegst du mit <b>mal 2</b> weg (oder durch ½) – geteilt durch 2 macht ein ¼ draus.';
+      return '<b>Falsche Richtung.</b> Um '+e+' zu eliminieren, brauchst du die <b>Gegenoperation</b>: Plus ↔ Minus, mal ↔ geteilt.'+waage;
     case 'summe':return '<b>SUMMEN-FALLE!</b> '+(op===':'?'Teilen durch ':'Mal ')+e+' trifft die <b>ganze</b> Seite – auch die anderen Summanden. Erst die Summanden eliminieren, in denen kein '+Z+' steckt.';
     case 'faktor':return '<b>Falsche Waffe.</b> '+e+' hängt mit einem <b>Malpunkt</b> dran, nicht mit Plus. Einen Faktor erledigst du nur mit Teilen.';
     case 'innen':return '<b>Ziel verfehlt.</b> '+e+' steckt weiter innen. Arbeite dich <b>von außen nach innen</b> vor: Was hängt ganz außen an '+Z+'?';
+    case 'rein':return '<b>Rückwärts!</b> Mit „'+opText(op,E)+'“ landet '+Z+' unten im Bruch – genau da willst du es nie haben. Die gesuchte Größe gehört <b>nie in den Nenner</b>. Mach den Schritt rückgängig und schau, was jetzt außen an '+Z+' hängt.';
+    case 'zielselbst':return '<b>Falsches Ziel.</b> Mit „'+opText(op,E)+'“ rechnest du mit der gesuchten Größe selbst. Aber '+Z+' soll am Ende übrig bleiben – eliminieren musst du die Terme <b>um</b> '+Z+' herum.';
+    case 'teil':{const q=teilVon(zielSeiteVorher,E);return '<b>Nur ein Teil.</b> '+e+' ist nur ein Stück von '+(q?MM(q):'einem größeren Baustein')+'. Am Ziel hängt '+(q?MM(q):'der ganze Baustein')+' – den musst du als Ganzes nehmen.'}
     case 'nenner':return '<b>Ziel steht im Nenner.</b> '+Z+' steht unten im Bruch – da kommst du so nicht ran.'+(op===':'&&E&&E.t==='var'&&E.k===ZIEL?' Durch '+Z+' teilen schiebt es nur noch tiefer nach unten.':'')+' Erster Schritt ist immer: beide Seiten <b>mal '+Z+'</b>. Dann steht '+Z+' oben, und du machst ganz normal weiter.';
     case 'wurzel':return '<b>Zu früh.</b> Die Wurzel hilft erst, wenn auf der Seite nur noch '+Z+'² steht. Erst alles andere eliminieren.';
-    default:return '<b>Kein Treffer.</b> Erlaubt ist das – beide Seiten gleich behandelt. Aber '+Z+' ist jetzt nicht freier als vorher.'+waage+' Schritt rückgängig machen.';}
+    default:
+      if(op==='²')return '<b>Kein Treffer.</b> Quadrieren hilft nur, wenn '+Z+' unter einer <b>Wurzel</b> steckt. Hier gibt’s keine – Schritt rückgängig machen.';
+      if(op==='±')return '<b>Kein Treffer.</b> Mal (−1) hilft nur, wenn vor '+Z+' ein <b>Minus</b> steht. Hier nicht – Schritt rückgängig machen.';
+      if(E&&zielSeiteVorher&&!alle(zielSeiteVorher).some(x=>key(x)===key(E)))return '<b>Kein Treffer.</b> '+e+' kommt auf der Seite mit '+Z+' gar nicht vor – damit räumst du dort nichts weg. Schau, was direkt an '+Z+' hängt. Schritt rückgängig machen.';
+      return '<b>Kein Treffer.</b> Erlaubt ist das – beide Seiten gleich behandelt. Aber '+Z+' ist jetzt nicht freier als vorher.'+waage+' Schritt rückgängig machen.';}
 }
 
 const OPS_ALLE=['−','+',':','·','²','√','±'];
@@ -686,6 +699,7 @@ function waehle(op,E){
 function ausfuehren(op,E){
   selOp=null;selE=null;
   const z=akt(),r=versuch(op,E);
+  zielSeiteVorher=z[zielSeite(z)];
   z.op={op:op,E:E};
   if(!r.ok){
     fehlerHier++;ST.arten[r.art]=(ST.arten[r.art]||0)+1;
@@ -960,7 +974,7 @@ function getState(){
   WELTEN.forEach((w,i)=>{const lw=liste(w),g=w.aufgaben.filter(a=>ST.best[a.id]).length,st=w.aufgaben.reduce((s,a)=>s+(ST.best[a.id]||0),0),f=lw.reduce((s,a)=>s+(ST.fehler[a.id]||0),0);
     const ex=lw.filter(a=>a.extra),exg=ex.filter(a=>ST.best[a.id]).length;
     details[namen[i]]=g+' von '+w.aufgaben.length+' gelöst, '+st+' Präzisionspunkte, '+f+' Fehlversuche, Nachschub: '+ex.length+' bekommen, '+exg+' erledigt'});
-  const AN={nenner:'Ziel im Nenner gelassen',summe:'Summen-Falle',gegen:'falsche Gegenoperation',faktor:'Faktor mit ± weg',innen:'innen statt außen',wurzel:'Wurzel zu früh',beide:'Ziel auf beiden Seiten',sinnlos:'Schritt ohne Nutzen',weg:'Ziel verschwunden',zeile:'falsche nächste Zeile'};
+  const AN={nenner:'Ziel im Nenner gelassen',rein:'Ziel in den Nenner gebracht',zielselbst:'mit dem Ziel selbst gerechnet',teil:'nur Teil eines Quadrats genommen',summe:'Summen-Falle',gegen:'falsche Gegenoperation',faktor:'Faktor mit ± weg',innen:'innen statt außen',wurzel:'Wurzel zu früh',beide:'Ziel auf beiden Seiten',sinnlos:'Schritt ohne Nutzen',weg:'Ziel verschwunden',zeile:'falsche nächste Zeile'};
   const fa=Object.keys(ST.arten).filter(k=>ST.arten[k]).map(k=>(AN[k]||k)+': '+ST.arten[k]);
   details['Fehlerarten']=fa.length?fa.join(', '):'keine';
   details['Rang']=RAENGE[ST.rang].n+' (beste Serie: '+ST.serieMax+' fehlerfrei in Folge)';
@@ -992,7 +1006,7 @@ function setState(s){
   bereit=true;renderGesamt();
   if(!A){auswahl=null;zentrale()}
 }
-window.__umstellen={WELTEN:WELTEN,liste:liste,loesungsweg:loesungsweg,trainingsvideo:trainingsvideo,ST2:()=>ST,versuch:function(op,E){return versuch(op,E)},starte:starte,tippSchritt:tippSchritt,ausfuehren:ausfuehren,nimmZeile:nimmZeile,akt:akt,istFertig:istFertig,wahl:function(){return wahl},M:M,key:key,norm:norm};
+window.__umstellen={versuchAuf:versuchAuf,chipsMit:chipsMit,chipsFuer:chipsFuer,fehlerText:fehlerText,setZ:z=>{ZIEL=z},setZV:z=>{zielSeiteVorher=z},zs:z=>z[zielSeite(z)],WELTEN:WELTEN,liste:liste,loesungsweg:loesungsweg,trainingsvideo:trainingsvideo,ST2:()=>ST,versuch:function(op,E){return versuch(op,E)},starte:starte,tippSchritt:tippSchritt,ausfuehren:ausfuehren,nimmZeile:nimmZeile,akt:akt,istFertig:istFertig,wahl:function(){return wahl},M:M,key:key,norm:norm};
 /* ===== Lehreransicht: nur mit #lehrer, nicht in der Schüler-App, nur mit Lehrer-Code ===== */
 function lehrerBanner(){if(document.getElementById('lehrerBanner'))return;const b=document.createElement('div');b.id='lehrerBanner';
   b.textContent=APP_LEHRER?'LEHRER-TESTANSICHT – alle Sektoren und Ziele offen':'LEHRERANSICHT – alle Sektoren und Ziele offen · nichts wird gespeichert';
