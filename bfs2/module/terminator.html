@@ -353,6 +353,7 @@ const WELTEN=[
    {L:S(P(N(3),V('x')),neg(N(2))),R:N(13),z:'x'}]},
  {id:'w2',titel:'System-Upgrade',ut:'Physik-Formeln · 1 Schritt',modus:'blass',ops:['+','−','·',':'],
   brief:['Upgrade installiert: echte Physik-Formeln.','Die Waage läuft nur noch als Restbild im Hintergrund.','Ab jetzt übernimmt das <b>=</b>.'],
+  merke:'<b>Gesuchte Größe im Nenner?</b> Zuerst beide Seiten mal diese Größe – dann steht sie oben, und du machst normal weiter.',
   aufgaben:[
    {L:V('F'),R:P(V('m'),V('a')),z:'a'},
    {L:V('U'),R:P(V('R'),V('I')),z:'R'},
@@ -362,7 +363,7 @@ const WELTEN=[
    {L:V('v'),R:F(V('s'),V('t')),z:'t'}]},
  {id:'w3',titel:'Zielerfassung',ut:'Zwei Schritte · Heft-Protokoll',modus:'heft',ops:['+','−','·',':','±'],
   brief:['Mehrere Terme schützen jetzt das Ziel.','Eliminiere sie <b>von außen nach innen</b>.','Rechts vom Strich steht dein Protokoll – genau so wie im Heft.'],
-  merke:'<b>Von außen nach innen:</b> Erst Summanden weg (mit + oder −), dann Faktoren (mit · oder :).<br><b>Minus vor dem Ziel?</b> Nimm beide Seiten mal (−1) – dann kippen alle Vorzeichen.',
+  merke:'<b>Von außen nach innen:</b> Erst Summanden weg (mit + oder −), dann Faktoren (mit · oder :).<br><b>Ziel im Nenner?</b> Zuerst mal das Ziel nehmen, dann steht es oben.<br><b>Minus vor dem Ziel?</b> Nimm beide Seiten mal (−1) – dann kippen alle Vorzeichen.',
   aufgaben:[
    {L:V('s'),R:S(P(V('v'),V('t')),s0),z:'t'},
    {L:V('v'),R:S(P(V('a'),V('t')),v0),z:'a'},
@@ -604,6 +605,7 @@ function versuchAuf(z,op,E){
   if(hl&&hr)art='beide';
   else if(!hl&&!hr)art='weg';
   else{const nz=hl?'L':'R';ok=besser(nz==='L'?L:R,vorher,ZIEL);if(!ok)art=einordnen(op,E,vorher)}
+  if(!ok&&art!=='weg'&&vorher.t==='frac'&&hat(vorher.d,ZIEL))art='nenner';
   return {L:L,R:R,ok:ok,art:art,wechsel:ok&&(hl?'L':'R')!==zs}
 }
 function einordnen(op,E,vorher){
@@ -632,6 +634,7 @@ function fehlerText(art,op,E){
     case 'summe':return '<b>SUMMEN-FALLE!</b> '+(op===':'?'Teilen durch ':'Mal ')+e+' trifft die <b>ganze</b> Seite – auch die anderen Summanden. Erst die Summanden eliminieren, in denen kein '+Z+' steckt.';
     case 'faktor':return '<b>Falsche Waffe.</b> '+e+' hängt mit einem <b>Malpunkt</b> dran, nicht mit Plus. Einen Faktor erledigst du nur mit Teilen.';
     case 'innen':return '<b>Ziel verfehlt.</b> '+e+' steckt weiter innen. Arbeite dich <b>von außen nach innen</b> vor: Was hängt ganz außen an '+Z+'?';
+    case 'nenner':return '<b>Ziel steht im Nenner.</b> '+Z+' steht unten im Bruch – da kommst du so nicht ran.'+(op===':'&&E&&E.t==='var'&&E.k===ZIEL?' Durch '+Z+' teilen schiebt es nur noch tiefer nach unten.':'')+' Erster Schritt ist immer: beide Seiten <b>mal '+Z+'</b>. Dann steht '+Z+' oben, und du machst ganz normal weiter.';
     case 'wurzel':return '<b>Zu früh.</b> Die Wurzel hilft erst, wenn auf der Seite nur noch '+Z+'² steht. Erst alles andere eliminieren.';
     default:return '<b>Kein Treffer.</b> Erlaubt ist das – beide Seiten gleich behandelt. Aber '+Z+' ist jetzt nicht freier als vorher.'+waage+' Schritt rückgängig machen.';}
 }
@@ -696,6 +699,7 @@ function eliminiertText(op,E){
   if(op==='²')return 'Wurzel eliminiert';
   if(op==='√')return 'Quadrat eliminiert';
   if(op==='±')return 'Minuszeichen eliminiert';
+  if(op==='·'&&E&&E.t==='var'&&E.k===ZIEL)return 'Ziel aus dem Nenner geholt – '+zielHTML()+' steht nicht mehr unten im Bruch';
   return MM(E)+' eliminiert'}
 function weiter(r,op,E){
   zeilen.push({L:r.L,R:r.R,op:null,neu:true});wahl=null;
@@ -956,7 +960,7 @@ function getState(){
   WELTEN.forEach((w,i)=>{const lw=liste(w),g=w.aufgaben.filter(a=>ST.best[a.id]).length,st=w.aufgaben.reduce((s,a)=>s+(ST.best[a.id]||0),0),f=lw.reduce((s,a)=>s+(ST.fehler[a.id]||0),0);
     const ex=lw.filter(a=>a.extra),exg=ex.filter(a=>ST.best[a.id]).length;
     details[namen[i]]=g+' von '+w.aufgaben.length+' gelöst, '+st+' Präzisionspunkte, '+f+' Fehlversuche, Nachschub: '+ex.length+' bekommen, '+exg+' erledigt'});
-  const AN={summe:'Summen-Falle',gegen:'falsche Gegenoperation',faktor:'Faktor mit ± weg',innen:'innen statt außen',wurzel:'Wurzel zu früh',beide:'Ziel auf beiden Seiten',sinnlos:'Schritt ohne Nutzen',weg:'Ziel verschwunden',zeile:'falsche nächste Zeile'};
+  const AN={nenner:'Ziel im Nenner gelassen',summe:'Summen-Falle',gegen:'falsche Gegenoperation',faktor:'Faktor mit ± weg',innen:'innen statt außen',wurzel:'Wurzel zu früh',beide:'Ziel auf beiden Seiten',sinnlos:'Schritt ohne Nutzen',weg:'Ziel verschwunden',zeile:'falsche nächste Zeile'};
   const fa=Object.keys(ST.arten).filter(k=>ST.arten[k]).map(k=>(AN[k]||k)+': '+ST.arten[k]);
   details['Fehlerarten']=fa.length?fa.join(', '):'keine';
   details['Rang']=RAENGE[ST.rang].n+' (beste Serie: '+ST.serieMax+' fehlerfrei in Folge)';
