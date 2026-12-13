@@ -68,19 +68,6 @@
       "icon": "uhr"
     },
     {
-      "id": "ueberholvorgang",
-      "titel": "Der Überholvorgang",
-      "untertitel": "Simulation: PKW überholt LKW",
-      "datei": "ueberholvorgang.html",
-      "klassen": [
-        "51"
-      ],
-      "freigegeben": true,
-      "farbe": "#8E3B46",
-      "icon": "auto",
-      "gesperrt": true
-    },
-    {
       "id": "beschleunigungs-quartett",
       "titel": "Das Beschleunigungs-Quartett",
       "untertitel": "Formeln umstellen · a berechnen · Rennen",
