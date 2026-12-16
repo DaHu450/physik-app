@@ -412,7 +412,7 @@ function konfetti(){if(konfAktiv)return;konfAktiv=true;const cv=$('#konfetti');c
 const SPIELE=[
  {id:'flappy',sym:'🦌',titel:'Flappy-Rentier',info:'Tippen = Flügelschlag (bzw. Leertaste). Die Schwerkraft zieht Rudolph nach unten – flieg zwischen Schornsteinen und Eiszapfen durch!'},
  {id:'regen',sym:'🎁',titel:'Geschenke-Regen',info:'Finger auf dem Spielfeld nach links/rechts ziehen (oder ◀ ▶). Fang die Geschenke, weich der Kohle aus! Die Geschenke fallen mit s = ½·g·t² – darum werden sie unten immer schneller.'},
- {id:'laby',sym:'🌟',titel:'Rudolphs Labyrinth',info:'Steuern mit den Pfeiltasten unter dem Spielfeld. Sammle alle Glitzersterne, weich den Schneemonstern aus. Ein großer Stern ⭐ macht die Monster kurz harmlos – dann kannst du sie jagen!'}
+ {id:'laby',sym:'🌟',titel:'Rudolphs Labyrinth',info:'Steuern mit den Pfeiltasten unter dem Spielfeld. Sammle alle Glitzersterne, weich den Schneemonstern aus. Ein großer Stern ⭐ bringt die Schneemänner kurz zum Schmelzen 💧 – dann sind sie harmlos und du kannst sie jagen! Blinken sie wieder als ⛄, wird’s gefährlich.'}
 ];
 const SPIELZEIT=240; // Sekunden pro Spiel
 let spielId=0,aktivSpiel=null;
@@ -549,7 +549,7 @@ function spielLaby(ende){
   function zeichne(){c.fillStyle='#0E2240';c.fillRect(0,0,w,h);
     for(let y=0;y<H;y++)for(let x=0;x<Wd;x++)if(LAB[y][x]==='#'){c.fillStyle='#1F4E8C';rr(c,ox+x*cs+1,oy+y*cs+1,cs-2,cs-2,cs*.25);c.fill()}
     Object.keys(punkte).forEach(k=>{const [x,y]=k.split(',').map(Number);const cx=ox+(x+.5)*cs,cy=oy+(y+.5)*cs;if(punkte[k]==='o'){if(Math.floor(performance.now()/250)%2)emo(c,'⭐',cx,cy,cs*.8)}else{c.fillStyle='#FFE38A';c.beginPath();c.arc(cx,cy,Math.max(2,cs*.1),0,7);c.fill()}});
-    mon.forEach(m=>{if(m.weg>0)return;const [x,y]=pos(m);emo(c,angst>0?(angst<1.5&&Math.floor(performance.now()/150)%2?'⛄':'🥶'):'⛄',ox+(x+.5)*cs,oy+(y+.5)*cs,cs*.92)});
+    mon.forEach(m=>{if(m.weg>0)return;const [x,y]=pos(m);emo(c,angst>0?(angst<1.5&&Math.floor(performance.now()/150)%2?'⛄':'💧'):'⛄',ox+(x+.5)*cs,oy+(y+.5)*cs,cs*.92)});
     const [rx,ry]=pos(ru);c.save();c.translate(ox+(rx+.5)*cs,oy+(ry+.5)*cs);if(ru.dx>0)c.scale(-1,1);emo(c,'🦌',0,0,cs*.95);c.restore();
     txts.forEach(t=>txt(c,t.t,t.x,t.y,16,'#FFE38A','center'));
         txt(c,'✨ '+score+'   ❤ '+leben+'   Level '+level,ox+4,21,15,'#fff');
