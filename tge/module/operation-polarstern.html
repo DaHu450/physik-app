@@ -418,7 +418,7 @@ const SPIELZEIT=240; // Sekunden pro Spiel
 let spielId=0,aktivSpiel=null;
 function SP(id){if(!ST.spiele)ST.spiele={};if(!ST.spiele[id])ST.spiele[id]={best:0,runden:[],zeit:0};const d=ST.spiele[id];if(typeof d.zeit!=='number')d.zeit=0;return d}
 function rest(id){return LEHRER?Infinity:Math.max(0,SPIELZEIT-SP(id).zeit)}
-function restText(id){const r=rest(id);if(r===Infinity)return 'Spielzeit unbegrenzt';if(r<=0)return 'Spielzeit aufgebraucht';const m=Math.floor(r/60),sek=Math.floor(r%60);return 'noch '+m+':'+String(sek).padStart(2,'0')+' min'}
+function restText(id){const r=rest(id);if(r===Infinity)return 'Spielzeit unbegrenzt';if(r<=0)return 'Spielzeit aufgebraucht';const rr_=Math.ceil(r),m=Math.floor(rr_/60),sek=rr_%60;return 'noch '+m+':'+String(sek).padStart(2,'0')+' min'}
 let tickId=null,tickSave=0;
 /* läuft in jedem Spiel-Frame: zieht Spielzeit ab, true = Zeit ist um */
 function tick(dt){if(LEHRER||!tickId)return false;const d=SP(tickId);d.zeit=Math.min(SPIELZEIT,d.zeit+dt);tickSave+=dt;
@@ -526,12 +526,14 @@ function spielLaby(ende){
   const start={};LAB.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='R')start.R=[x,y]}));const home=[[7,7],[9,7],[8,9]];
   let ru,mon;
   const neu=()=>{ru={x:start.R[0],y:start.R[1],nx:start.R[0],ny:start.R[1],p:0,dx:0,dy:0,wx:0,wy:0};
-    mon=home.map((hp,i)=>({x:hp[0],y:hp[1],nx:hp[0],ny:hp[1],p:0,dx:0,dy:0,weg:0,warte:1.2+i*1.5}));pause=1.2};
+    mon=home.map((hp,i)=>({x:hp[0],y:hp[1],nx:hp[0],ny:hp[1],p:0,dx:0,dy:0,weg:0,warte:1.2+i*1.5}));pause=1.2;angst=0};
   ladePunkte();neu();
   const setW=(dx,dy)=>{ru.wx=dx;ru.wy=dy;if(dx===-ru.dx&&dy===-ru.dy&&(dx||dy)&&ru.p>0){const tx=ru.x,ty=ru.y;ru.x=ru.nx;ru.y=ru.ny;ru.nx=tx;ru.ny=ty;ru.dx=dx;ru.dy=dy;ru.p=1-ru.p}};
   document.querySelectorAll('[data-d]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();const [dx,dy]=b.dataset.d.split(',').map(Number);setW(dx,dy)});
   aktivSpiel={key:e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){setW(m[0],m[1]);return true}}};
-  let sx0=null,sy0=null;cv.onpointerdown=e=>{sx0=e.clientX;sy0=e.clientY};cv.onpointerup=e=>{if(sx0===null)return;const dx=e.clientX-sx0,dy=e.clientY-sy0;sx0=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;if(Math.abs(dx)>Math.abs(dy))setW(Math.sign(dx),0);else setW(0,Math.sign(dy))};
+  let sx0=null,sy0=null;const wisch=(x,y)=>{if(sx0===null)return;const dx=x-sx0,dy=y-sy0;sx0=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;if(Math.abs(dx)>Math.abs(dy))setW(Math.sign(dx),0);else setW(0,Math.sign(dy))};
+  cv.onpointerdown=e=>{if(e.pointerType==='mouse'){sx0=e.clientX;sy0=e.clientY}};cv.onpointerup=e=>{if(e.pointerType==='mouse')wisch(e.clientX,e.clientY)};
+  cv.ontouchstart=e=>{const t=e.changedTouches[0];sx0=t.clientX;sy0=t.clientY};cv.ontouchend=e=>{const t=e.changedTouches[0];wisch(t.clientX,t.clientY)};
   const pos=e=>{let x=e.x+(e.nx-e.x)*e.p;if(Math.abs(e.nx-e.x)>1){const dir=e.x===0?-1:1;x=e.p<.5?e.x+dir*e.p:e.nx-dir*(1-e.p)}return [x,e.y+(e.ny-e.y)*e.p]};
   function ankommen(e){e.x=(e.nx+Wd)%Wd;e.y=e.ny;e.p=0}
   function weiterRu(){if(ru.p>0)return;
@@ -559,7 +561,7 @@ function spielLaby(ende){
     bewege(ru,vR,dt,true);
     mon.forEach(m=>{if(m.weg>0){m.weg-=dt;if(m.weg<=0){m.x=m.nx=8;m.y=m.ny=7;m.p=0}return}if(m.warte>0){m.warte-=dt;return}bewege(m,vM,dt,false)});
     const [rx,ry]=pos(ru);
-    for(const m of mon){if(m.weg>0||m.warte>0)continue;const [mx,my2]=pos(m);if(Math.hypot(mx-rx,my2-ry)<.6){
+    for(const m of mon){if(m.weg>0)continue;const [mx,my2]=pos(m);if(Math.hypot(mx-rx,my2-ry)<.6){
       if(angst>0){m.weg=3;score+=20;txts.push({t:'+20',x:ox+(mx+.5)*cs,y:oy+(my2+.5)*cs,l:.8})}
       else{leben--;if(leben<=0){vorbei=true;zeichne();aktivSpiel=null;ende(score);return}neu();break}}}
     if(!Object.keys(punkte).length){level++;score+=25;ladePunkte();neu();txts.push({t:'Level geschafft! +25',x:w/2,y:h/2,l:1.5})}
