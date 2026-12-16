@@ -180,65 +180,87 @@ function viewUmstellen(){
   });
 }
 
-/* ---------- Missionen ---------- */
+/* ---------- Missionen (jedes Tablet bekommt eigene Zahlen + eigenen Code) ---------- */
 const g=9.81;
-const MIS=[
- {id:'rudolph',sym:'🦌',titel:'Rudolphs Startbahn',ziffer:5,
-  story:'Am Nordpol stehen Rudolph und der vollbeladene Schlitten startklar. Rudolph beschleunigt aus dem Stand gleichmäßig mit <b>4,0 m/s²</b>. Abheben kann der Schlitten erst bei <b>72 km/h</b>. Die Elfen müssen die Startbahn freischaufeln – aber wie lang muss sie sein?',
-  szene:'rudolph',
+const de=(x,d)=>{let s=x.toFixed(d);if(d>0&&s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',')};
+const VAR={
+ rudolph:[[4,72],[5,90],[2.5,54],[3,108],[2,72],[6,108],[3,54]],
+ schornstein:[2.0,2.5,3.0,3.5,4.0],
+ eis:[1.5,2.0,2.5,3.0],
+ mond:[13,20,7.3,29.2],
+ turbo:[[90,108],[100,72],[125,90],[50,72],[40,72]]
+};
+function zufall(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
+function neueVariante(){const v={};Object.keys(VAR).forEach(k=>v[k]=zufall(VAR[k].length));v.code=Array.from({length:5},()=>zufall(10)).join('');return v}
+function varOk(v){return v&&typeof v.code==='string'&&/^\d{5}$/.test(v.code)&&Object.keys(VAR).every(k=>Number.isInteger(v[k])&&v[k]>=0&&v[k]<VAR[k].length)}
+function bauMIS(v){
+  const z=i=>+v.code[i];
+  // 1 Rudolph
+  const [ra,rvk]=VAR.rudolph[v.rudolph];const rvm=rvk/3.6,rt=rvm/ra,rs=.5*ra*rt*rt;
+  // 2 Schornstein
+  const sT=VAR.schornstein[v.schornstein];const sh=Math.round(.5*g*sT*sT*10)/10;const st=Math.sqrt(2*sh/g),svm=g*st,svk=svm*3.6;
+  // 3 Eiszapfen
+  const eT=VAR.eis[v.eis];const evk=Math.round(g*eT*3.6*10)/10;const evm=evk/3.6,et=evm/g,eh=.5*g*et*et;
+  // 4 Mond
+  const mh=VAR.mond[v.mond];const mtm=Math.sqrt(2*mh/1.62),mte=Math.sqrt(2*mh/g);
+  // 5 Turbo
+  const [tL,tvk]=VAR.turbo[v.turbo];const tvm=tvk/3.6,tt=2*tL/tvm,ta=tvm/tt;
+  return [
+ {id:'rudolph',sym:'🦌',titel:'Rudolphs Startbahn',ziffer:z(0),szene:'rudolph',p:{vk:rvk},
+  story:`Am Nordpol stehen Rudolph und der vollbeladene Schlitten startklar. Rudolph beschleunigt aus dem Stand gleichmäßig mit <b>${fmt(ra,1)} m/s²</b>. Abheben kann der Schlitten erst bei <b>${de(rvk,1)} km/h</b>. Die Elfen müssen die Startbahn freischaufeln – aber wie lang muss sie sein?`,
   fragen:[
-   {f:'a) Wie lange dauert es, bis der Schlitten abhebt?',l:'t',u:'s',ans:5,tol:.03,
-    tipp:'Zuerst 72 km/h in m/s umrechnen (durch 3,6). Dann v = a · t nach t umstellen.',
-    loes:`72 km/h : 3,6 = 20 m/s<br>t = ${F('v','a')} = ${F('20 m/s','4,0 m/s²')} = <b>5,0 s</b>`},
-   {f:'b) Wie lang muss die Startbahn mindestens sein?',l:'s',u:'m',ans:50,tol:.03,
+   {f:'a) Wie lange dauert es, bis der Schlitten abhebt?',l:'t',u:'s',ans:rt,tol:.03,
+    tipp:`Zuerst ${de(rvk,1)} km/h in m/s umrechnen (durch 3,6). Dann v = a · t nach t umstellen.`,
+    loes:`${de(rvk,1)} km/h : 3,6 = ${de(rvm,2)} m/s<br>t = ${F('v','a')} = ${F(de(rvm,2)+' m/s',fmt(ra,1)+' m/s²')} = <b>${fmt(rt,1)} s</b>`},
+   {f:'b) Wie lang muss die Startbahn mindestens sein?',l:'s',u:'m',ans:rs,tol:.03,
     tipp:'s = ½ · a · t² mit dem t aus a).',
-    loes:`s = ${F('1','2')} · 4,0 m/s² · (5,0 s)² = <b>50 m</b>`}],
-  nach:'50 m Schnee schaufeln – die Elfen stöhnen, aber Rudolph hebt ab! ✨'},
- {id:'schornstein',sym:'🎁',titel:'Volltreffer im Schornstein',ziffer:3,
-  story:'Der Schlitten schwebt still genau <b>44,1 m</b> über einem Schornstein. Der Weihnachtsmann lässt ein Geschenk einfach los (Luftwiderstand vernachlässigen). Unten wartet Elf Pip an der Ofenklappe. Er darf sie nur ganz kurz öffnen, sonst kommt Ruß ins Wohnzimmer. Sagt Pip, <b>nach wie vielen Sekunden</b> er öffnen soll!',
-  szene:'schornstein',
+    loes:`s = ${F('1','2')} · ${fmt(ra,1)} m/s² · (${fmt(rt,1)} s)² = <b>${de(rs,1)} m</b>`}],
+  nach:`${de(rs,1)} m Schnee schaufeln – die Elfen stöhnen, aber Rudolph hebt ab! ✨`},
+ {id:'schornstein',sym:'🎁',titel:'Volltreffer im Schornstein',ziffer:z(1),szene:'schornstein',p:{h:sh,t:st},
+  story:`Der Schlitten schwebt still genau <b>${de(sh,1)} m</b> über einem Schornstein. Der Weihnachtsmann lässt ein Geschenk einfach los (Luftwiderstand vernachlässigen). Unten wartet Elf Pip an der Ofenklappe. Er darf sie nur ganz kurz öffnen, sonst kommt Ruß ins Wohnzimmer. Sagt Pip, <b>nach wie vielen Sekunden</b> er öffnen soll!`,
   fragen:[
-   {f:'a) Nach welcher Zeit kommt das Geschenk am Schornstein an?',l:'t',u:'s',ans:3.0,tol:.02,anim:true,
+   {f:'a) Nach welcher Zeit kommt das Geschenk am Schornstein an?',l:'t',u:'s',ans:st,tol:.02,anim:true,
     tipp:'Gegeben ist die Fallhöhe s, gesucht die Zeit t. Stellt s = ½ · g · t² nach t um (siehe Warm-up).',
-    loes:`t = ${W(F('2 · s','g'))} = ${W(F('2 · 44,1 m','9,81 m/s²'))} = <b>3,0 s</b>`},
-   {f:'b) Wie schnell ist das Geschenk beim Ankommen – in km/h?',l:'v',u:'km/h',ans:106,tol:.03,
+    loes:`t = ${W(F('2 · s','g'))} = ${W(F('2 · '+de(sh,1)+' m','9,81 m/s²'))} = <b>${fmt(st,1)} s</b>`},
+   {f:'b) Wie schnell ist das Geschenk beim Ankommen – in km/h?',l:'v',u:'km/h',ans:svk,tol:.03,
     tipp:'v = g · t gibt m/s. Dann mal 3,6.',
-    loes:`v = g · t = 9,81 m/s² · 3,0 s = 29,4 m/s<br>29,4 m/s · 3,6 ≈ <b>106 km/h</b>`}],
-  nach:'106 km/h! Gut, dass Pip ein Kissen in den Kamin gelegt hat. Christbaumkugeln bitte nie so verschicken. 😅'},
- {id:'eiszapfen',sym:'🧊',titel:'Eiszapfen-Alarm',ziffer:2,
-  story:'Von der Dachrinne der Spielzeugwerkstatt löst sich ein riesiger Eiszapfen. Ein Sensor auf dem Boden misst beim Aufprall <b>70,6 km/h</b>. Die Elfen wollen ein Fangnetz spannen und müssen wissen, wie hoch die Dachrinne ist.',
-  szene:'eis',
+    loes:`v = g · t = 9,81 m/s² · ${fmt(st,1)} s = ${fmt(svm,1)} m/s<br>${fmt(svm,1)} m/s · 3,6 ≈ <b>${fmt(svk,0)} km/h</b>`}],
+  nach:`${fmt(svk,0)} km/h! Gut, dass Pip ein Kissen in den Kamin gelegt hat. Christbaumkugeln bitte nie so verschicken. 😅`},
+ {id:'eiszapfen',sym:'🧊',titel:'Eiszapfen-Alarm',ziffer:z(2),szene:'eis',p:{},
+  story:`Von der Dachrinne der Spielzeugwerkstatt löst sich ein riesiger Eiszapfen. Ein Sensor auf dem Boden misst beim Aufprall <b>${de(evk,1)} km/h</b>. Die Elfen wollen ein Fangnetz spannen und müssen wissen, wie hoch die Dachrinne ist.`,
   fragen:[
-   {f:'a) Wie lange ist der Eiszapfen gefallen?',l:'t',u:'s',ans:2.0,tol:.02,
-    tipp:'70,6 km/h in m/s umrechnen. Dann v = g · t nach t umstellen.',
-    loes:`70,6 km/h : 3,6 = 19,6 m/s<br>t = ${F('v','g')} = ${F('19,6 m/s','9,81 m/s²')} = <b>2,0 s</b>`},
-   {f:'b) Wie hoch hängt die Dachrinne?',l:'h',u:'m',ans:19.6,tol:.03,
+   {f:'a) Wie lange ist der Eiszapfen gefallen?',l:'t',u:'s',ans:et,tol:.02,
+    tipp:`${de(evk,1)} km/h in m/s umrechnen. Dann v = g · t nach t umstellen.`,
+    loes:`${de(evk,1)} km/h : 3,6 = ${fmt(evm,1)} m/s<br>t = ${F('v','g')} = ${F(fmt(evm,1)+' m/s','9,81 m/s²')} = <b>${fmt(et,1)} s</b>`},
+   {f:'b) Wie hoch hängt die Dachrinne?',l:'h',u:'m',ans:eh,tol:.03,
     tipp:'s = ½ · g · t² mit dem t aus a).',
-    loes:`h = ${F('1','2')} · 9,81 m/s² · (2,0 s)² = <b>19,6 m</b>`}],
-  nach:'Fast 20 m – das Fangnetz kommt aufs Dach der Werkstatt. Kein Elf wird aufgespießt! 🥅'},
- {id:'mond',sym:'🌙',titel:'Bescherung auf dem Mond',ziffer:4,
-  story:'Dieses Jahr gibt es zum ersten Mal Geschenke für die Mondbasis. Auf dem Mond ist die Fallbeschleunigung nur <b>g<sub>Mond</sub> = 1,62 m/s²</b>. Beim Landeanflug rutscht ein Geschenk <b>13 m</b> über dem Boden vom Schlitten.',
-  szene:'mond',
+    loes:`h = ${F('1','2')} · 9,81 m/s² · (${fmt(et,1)} s)² = <b>${fmt(eh,1)} m</b>`}],
+  nach:`${fmt(eh,1)} m – das Fangnetz kommt aufs Dach der Werkstatt. Kein Elf wird aufgespießt! 🥅`},
+ {id:'mond',sym:'🌙',titel:'Bescherung auf dem Mond',ziffer:z(3),szene:'mond',p:{h:mh},
+  story:`Dieses Jahr gibt es zum ersten Mal Geschenke für die Mondbasis. Auf dem Mond ist die Fallbeschleunigung nur <b>g<sub>Mond</sub> = 1,62 m/s²</b>. Beim Landeanflug rutscht ein Geschenk <b>${de(mh,1)} m</b> über dem Boden vom Schlitten.`,
   fragen:[
-   {f:'a) Wie lange fällt das Geschenk auf dem Mond?',l:'t',u:'s',ans:4.0,tol:.03,
+   {f:'a) Wie lange fällt das Geschenk auf dem Mond?',l:'t',u:'s',ans:mtm,tol:.03,
     tipp:'Wie beim Schornstein: t = √(2 · s : g) – nur mit g vom Mond.',
-    loes:`t = ${W(F('2 · 13 m','1,62 m/s²'))} = ${W('16,0 s²')} = <b>4,0 s</b>`},
-   {f:'b) Und wie lange würde es aus 13 m auf der Erde fallen?',l:'t',u:'s',ans:1.63,tol:.03,
+    loes:`t = ${W(F('2 · '+de(mh,1)+' m','1,62 m/s²'))} = ${W(fmt(2*mh/1.62,1)+' s²')} = <b>${fmt(mtm,2)} s</b>`},
+   {f:`b) Und wie lange würde es aus ${de(mh,1)} m auf der Erde fallen?`,l:'t',u:'s',ans:mte,tol:.03,
     tipp:'Gleiche Formel, jetzt mit g = 9,81 m/s².',
-    loes:`t = ${W(F('2 · 13 m','9,81 m/s²'))} = <b>1,63 s</b>`}],
+    loes:`t = ${W(F('2 · '+de(mh,1)+' m','9,81 m/s²'))} = <b>${fmt(mte,2)} s</b>`}],
   nach:'Auf dem Mond dauert es fast 2,5-mal so lang. Genug Zeit für ein Foto vom fallenden Geschenk. 📸'},
- {id:'turbo',sym:'🚀',titel:'Turbo-Rudolph',ziffer:6,
-  story:'Rückflug! Die Startbahn auf dem Dach des letzten Hauses ist vereist und nur <b>90 m</b> lang. Zum Abheben braucht der leere Schlitten <b>108 km/h</b>. Wie stark muss Rudolph beschleunigen? Der Chef-Elf erinnert: In der letzten Stunde habt ihr eine Formel für t hergeleitet, in der nur s und v vorkommen …',
-  szene:'turbo',
+ {id:'turbo',sym:'🚀',titel:'Turbo-Rudolph',ziffer:z(4),szene:'turbo',p:{L:tL,vk:tvk,vm:tvm},
+  story:`Rückflug! Die Startbahn auf dem Dach des letzten Hauses ist vereist und nur <b>${tL} m</b> lang. Zum Abheben braucht der leere Schlitten <b>${de(tvk,1)} km/h</b>. Wie stark muss Rudolph beschleunigen? Der Chef-Elf erinnert: In der letzten Stunde habt ihr eine Formel für t hergeleitet, in der nur s und v vorkommen …`,
   fragen:[
-   {f:'a) Wie lange darf der Start höchstens dauern?',l:'t',u:'s',ans:6,tol:.02,
-    tipp:'108 km/h in m/s umrechnen. Dann t = 2 · s : v.',
-    loes:`108 km/h : 3,6 = 30 m/s<br>t = ${F('2 · s','v')} = ${F('2 · 90 m','30 m/s')} = <b>6,0 s</b>`},
-   {f:'b) Mit welcher Beschleunigung muss Rudolph loslegen?',l:'a',u:'m/s²',ans:5,tol:.02,anim:true,
+   {f:'a) Wie lange darf der Start höchstens dauern?',l:'t',u:'s',ans:tt,tol:.02,
+    tipp:`${de(tvk,1)} km/h in m/s umrechnen. Dann t = 2 · s : v.`,
+    loes:`${de(tvk,1)} km/h : 3,6 = ${de(tvm,2)} m/s<br>t = ${F('2 · s','v')} = ${F('2 · '+tL+' m',de(tvm,2)+' m/s')} = <b>${fmt(tt,1)} s</b>`},
+   {f:'b) Mit welcher Beschleunigung muss Rudolph loslegen?',l:'a',u:'m/s²',ans:ta,tol:.02,anim:true,
     tipp:'a = v : t mit dem t aus a).',
-    loes:`a = ${F('v','t')} = ${F('30 m/s','6,0 s')} = <b>5,0 m/s²</b>`}],
+    loes:`a = ${F('v','t')} = ${F(de(tvm,2)+' m/s',fmt(tt,1)+' s')} = <b>${fmt(ta,1)} m/s²</b>`}],
   nach:'Rudolph hebt genau am Ende der Startbahn ab. Ab nach Hause! 🌟'}
-];
+  ];
+}
+let MIS=[];
+function variantenStart(){if(!varOk(ST.var))ST.var=neueVariante();MIS=bauMIS(ST.var)}
+variantenStart();
 const PMAX_F=3;
 function M(id){if(!ST.m[id])ST.m[id]={fr:{}};return ST.m[id]}
 function F_(m,k){if(!m.fr[k])m.fr[k]={v:'',ok:false,vers:0,pts:0};return m.fr[k]}
@@ -254,13 +276,14 @@ function himmel(c,w,h,farbe){c.fillStyle=farbe||'#0E2240';c.fillRect(0,0,w,h);c.
 function emo(c,t,x,y,size){c.font=size+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y)}
 function txt(c,t,x,y,size,col,al){c.font='700 '+size+'px -apple-system,"Segoe UI",Arial,sans-serif';c.fillStyle=col||'#fff';c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(t,x,y)}
 
-function szeneStatisch(art){
+function szeneStatisch(mi){
+  const art=mi.szene,P=mi.p;
   const cv=$('#szene');if(!cv)return;const {c,w,h}=canvasVorbereiten(cv,220);
   if(art==='rudolph'||art==='turbo'){
     himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-50,w,50);
     c.fillStyle='#9FB3CC';c.fillRect(30,h-54,w-60,6);
     emo(c,'🛷',70,h-80,40);emo(c,'🦌',120,h-84,44);
-    txt(c,art==='turbo'?'Startbahn 90 m · abheben bei 108 km/h':'Startbahn: ? m · abheben bei 72 km/h',30,28,15,'#FFE38A');
+    txt(c,art==='turbo'?'Startbahn '+P.L+' m · abheben bei '+de(P.vk,1)+' km/h':'Startbahn: ? m · abheben bei '+de(P.vk,1)+' km/h',30,28,15,'#FFE38A');
   }else if(art==='schornstein'){zeichneSchornstein(c,w,h,0,null,false)}
   else if(art==='eis'){
     himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-30,w,30);
@@ -272,7 +295,7 @@ function szeneStatisch(art){
     himmel(c,w,h,'#05070D');c.fillStyle='#C9CED6';c.beginPath();c.ellipse(w/2,h+120,w*.8,170,0,0,Math.PI*2);c.fill();
     c.fillStyle='#AEB4BE';[[.3,h-28,18],[.6,h-20,12],[.75,h-34,9]].forEach(k=>{c.beginPath();c.ellipse(w*k[0],k[1],k[2]*1.6,k[2]*.6,0,0,Math.PI*2);c.fill()});
     emo(c,'🌍',w-50,40,34);emo(c,'🛷',w/2-60,50,38);emo(c,'🎁',w/2-30,80,26);
-    txt(c,'13 m',w/2-10,h/2+20,16,'#FFE38A');txt(c,'g = 1,62 m/s²',20,28,15,'#FFE38A');
+    txt(c,de(P.h,1)+' m',w/2-10,h/2+20,16,'#FFE38A');txt(c,'g = 1,62 m/s²',20,28,15,'#FFE38A');
   }
 }
 function zeichneSchornstein(c,w,h,tt,klappeOffen,imKamin,geschenkY,info){
@@ -285,14 +308,14 @@ function zeichneSchornstein(c,w,h,tt,klappeOffen,imKamin,geschenkY,info){
   emo(c,'🧝',sx+48,sTop+8,26);
   const topY=34;emo(c,'🛷',sx-30,topY,34);emo(c,'🎅',sx+6,topY-4,28);
   if(geschenkY!=null&&!imKamin)emo(c,'🎁',sx,geschenkY,24);
-  txt(c,'44,1 m',sx-110,(topY+sTop)/2,15,'#FFE38A');
+  txt(c,de(MIS[1].p.h,1)+' m',sx-110,(topY+sTop)/2,15,'#FFE38A');
   c.strokeStyle='rgba(255,227,138,.6)';c.setLineDash([4,4]);c.beginPath();c.moveTo(sx-70,topY+14);c.lineTo(sx-70,sTop-6);c.stroke();c.setLineDash([]);
   txt(c,'t = '+fmt(tt,2)+' s',16,26,18,'#fff');
   if(info)txt(c,info,16,h-28,16,'#FFE38A');
 }
 function animSchornstein(tIn,fertig){
   const cv=$('#szene');const {c,w,h}=canvasVorbereiten(cv,220);const my=++animId;
-  const dachY=h-70,sTop=dachY-58,topY=34,zielY=sTop-14;const T=3.0;let t0=null;
+  const dachY=h-70,sTop=dachY-58,topY=34,zielY=sTop-14;const T=MIS[1].p.t;let t0=null;
   const schritt=now=>{if(my!==animId)return;if(t0===null)t0=now;const tt=(now-t0)/1000;
     const tf=Math.min(tt,T);const y=topY+14+(zielY-topY-14)*(tf*tf)/(T*T);
     const offen=tt>=tIn-0.12&&tt<=tIn+0.12;
@@ -305,7 +328,7 @@ function animSchornstein(tIn,fertig){
 }
 function animTurbo(a,fertig){
   const cv=$('#szene');const {c,w,h}=canvasVorbereiten(cv,220);const my=++animId;
-  const L=90,vNeed=30,x0=40,x1=w-60;const tEnd=Math.sqrt(2*L/a);const vEnd=a*tEnd;const tAb=vNeed/a;const sAb=0.5*a*tAb*tAb;
+  const L=MIS[4].p.L,vNeed=MIS[4].p.vm,x0=40,x1=w-60;const tEnd=Math.sqrt(2*L/a);const vEnd=a*tEnd;const tAb=vNeed/a;const sAb=0.5*a*tAb*tAb;
   const abhebt=sAb<=L+0.5;const SP=Math.max(1,tEnd/3.5);let t0=null;
   const bild=(s,v,tt,y,info)=>{himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-50,w,50);c.fillStyle='#BFD9F2';c.fillRect(x0,h-54,x1-x0,6);c.fillStyle='#FFE38A';c.fillRect(x1,h-62,4,14);
     const x=x0+(x1-x0)*Math.min(s,L+30)/L;emo(c,'🛷',x-22,y,34);emo(c,'🦌',x+18,y-4,38);
@@ -331,7 +354,7 @@ function viewMission(idx){
     if(!f.ok)offen=false;});
   if(misDone(mi)){html+=`<div class="fb ok">${mi.nach}</div><div class="ziffernbox"><div class="ziffer da">${mi.ziffer}</div><div>Ziffer für den Tresor!<br><span style="color:#BFD3EE;font-size:14px">Sie steht jetzt oben in der Code-Leiste.</span></div></div><div class="btns"><button id="weiter">${idx<MIS.length-1?'Nächste Mission ›':'Zum Tresor 🔐'}</button></div>`;}
   $('#panel').innerHTML=html;
-  szeneStatisch(mi.szene);
+  szeneStatisch(mi);
   mi.fragen.forEach((q,k)=>{const f=F_(m,k);
     const pr=$('#pr'+k);if(pr)pr.onclick=()=>pruefe(idx,k);
     const inp=$('#in'+k);if(inp&&!f.ok)inp.onkeydown=e=>{if(e.key==='Enter')pruefe(idx,k)};
@@ -362,7 +385,7 @@ function pruefe(idx,k){
 }
 
 /* ---------- Tresor ---------- */
-const CODE=MIS.map(x=>x.ziffer).join('');
+const CODE=()=>ST.var.code;
 function viewTresor(){
   const offen=alleMis()||LEHRER;
   if(!offen){$('#panel').innerHTML=`<h2>🔐 Der Tresor des Grinch</h2><div class="tresortuer">🔒</div><p class="story">Der Tresor bleibt zu, bis ihr alle fünf Missionen geschafft habt. Jede Mission verrät eine Ziffer.</p><p class="klein">Noch offen: ${MIS.filter(x=>!misDone(x)).map(x=>x.sym+' '+x.titel).join(' · ')}</p>`;return}
@@ -371,12 +394,13 @@ function viewTresor(){
     <p class="klein">Bonus für Schnelle: Wie hoch müsste der Schlitten über dem Schornstein schweben, damit das Geschenk genau 5 s fällt?</p>`+viewSpielhalle();bindeSpielhalle();if(!ST.konfettiGesehen){ST.konfettiGesehen=true;konfetti()}return}
   $('#panel').innerHTML=`<h2>🔐 Der Tresor des Grinch</h2><div class="tresortuer" id="tuer">🔒</div><p class="story">Gebt die fünf Ziffern aus euren Missionen ein – in der Reihenfolge der Missionen.</p>
    <div class="tresor" id="tr">${[0,1,2,3,4].map(i=>`<input inputmode="numeric" maxlength="1" aria-label="Ziffer ${i+1}" id="z${i}">`).join('')}</div>
-   <div class="btns"><button id="oeffnen">Tresor öffnen</button></div><div id="tfb"></div>`;
+   <div class="btns"><button id="oeffnen">Tresor öffnen</button></div><div id="tfb"></div>${LEHRER?`<div class="tipp"><b>Lehreransicht:</b> Der Code auf diesem Gerät ist <b>${CODE()}</b>. Jedes Schüler-Tablet hat einen eigenen. <button class="ghost" id="lauf" style="margin-top:8px">Code einsetzen &amp; öffnen</button></div>`:''}`;
   const ins=[0,1,2,3,4].map(i=>$('#z'+i));
   ins.forEach((el,i)=>{el.oninput=()=>{el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&i<4)ins[i+1].focus()};el.onkeydown=e=>{if(e.key==='Backspace'&&!el.value&&i>0)ins[i-1].focus();if(e.key==='Enter')oeffne()}});
   $('#oeffnen').onclick=oeffne;
+  if($('#lauf'))$('#lauf').onclick=()=>{ins.forEach((el,i)=>el.value=CODE()[i]);oeffne()};
   function oeffne(){const c=ins.map(x=>x.value).join('');
-    if(c===CODE){ST.tresor=true;ST.tresorPts=ST.tresorVers?3:5;changed();$('#tuer').classList.add('auf');setTimeout(()=>{viewTresor();dots()},700)}
+    if(c===CODE()){ST.tresor=true;ST.tresorPts=ST.tresorVers?3:5;changed();$('#tuer').classList.add('auf');setTimeout(()=>{viewTresor();dots()},700)}
     else{ST.tresorVers=(ST.tresorVers||0)+1;changed();$('#tfb').innerHTML='<div class="fb bad">❌ Falscher Code. Der Grinch lacht. Schaut in die Code-Leiste oben!</div>'}}
 }
 let konfAktiv=false;
@@ -390,18 +414,25 @@ const SPIELE=[
  {id:'regen',sym:'🎁',titel:'Geschenke-Regen',info:'Finger auf dem Spielfeld nach links/rechts ziehen (oder ◀ ▶). Fang die Geschenke, weich der Kohle aus! Die Geschenke fallen mit s = ½·g·t² – darum werden sie unten immer schneller.'},
  {id:'laby',sym:'🌟',titel:'Rudolphs Labyrinth',info:'Steuern mit den Pfeiltasten unter dem Spielfeld. Sammle alle Glitzersterne, weich den Schneemonstern aus. Ein großer Stern ⭐ macht die Monster kurz harmlos – dann kannst du sie jagen!'}
 ];
-const VERSUCHE=3;
+const SPIELZEIT=240; // Sekunden pro Spiel
 let spielId=0,aktivSpiel=null;
-function SP(id){if(!ST.spiele)ST.spiele={};if(!ST.spiele[id])ST.spiele[id]={best:0,runden:[]};return ST.spiele[id]}
-function rest(id){return LEHRER?99:Math.max(0,VERSUCHE-SP(id).runden.length)}
+function SP(id){if(!ST.spiele)ST.spiele={};if(!ST.spiele[id])ST.spiele[id]={best:0,runden:[],zeit:0};const d=ST.spiele[id];if(typeof d.zeit!=='number')d.zeit=0;return d}
+function rest(id){return LEHRER?Infinity:Math.max(0,SPIELZEIT-SP(id).zeit)}
+function restText(id){const r=rest(id);if(r===Infinity)return 'Spielzeit unbegrenzt';if(r<=0)return 'Spielzeit aufgebraucht';const m=Math.floor(r/60),sek=Math.floor(r%60);return 'noch '+m+':'+String(sek).padStart(2,'0')+' min'}
+let tickId=null,tickSave=0;
+/* läuft in jedem Spiel-Frame: zieht Spielzeit ab, true = Zeit ist um */
+function tick(dt){if(LEHRER||!tickId)return false;const d=SP(tickId);d.zeit=Math.min(SPIELZEIT,d.zeit+dt);tickSave+=dt;
+  const si=$('#sinfo');if(si)si.innerHTML=`<b>Rekord: ${d.best}</b> · ${restText(tickId)}`;
+  if(tickSave>15){tickSave=0;changed()}
+  return d.zeit>=SPIELZEIT}
 addEventListener('keydown',e=>{if(aktivSpiel&&aktivSpiel.key&&aktivSpiel.key(e))e.preventDefault()});
 addEventListener('keyup',e=>{if(aktivSpiel&&aktivSpiel.keyup)aktivSpiel.keyup(e)});
 
 function viewSpielhalle(){
   spielId++;aktivSpiel=null;
   return `<h3 style="margin-top:20px">🎮 Im Tresor lag noch etwas: die Spielhalle!</h3>
-  <p class="lead">Jedes Spiel hat ${VERSUCHE} Versuche. Euer bester Wert zählt – vergleicht eure Rekorde!</p>
-  <div class="wahl" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${SPIELE.map(s=>{const d=SP(s.id);return `<button class="ghost spielkarte" data-s="${s.id}" style="text-align:left;padding:14px;min-height:110px"><span style="font-size:34px">${s.sym}</span><br><span style="font-size:19px">${s.titel}</span><br><span class="klein" style="font-weight:600">Rekord: ${d.best} · noch ${rest(s.id)===99?'∞':rest(s.id)} Versuche</span></button>`}).join('')}</div>`;
+  <p class="lead">Jedes Spiel hat 4 Minuten Spielzeit – so viele Runden, wie reinpassen. Euer bester Wert zählt, vergleicht eure Rekorde!</p>
+  <div class="wahl" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${SPIELE.map(s=>{const d=SP(s.id);return `<button class="ghost spielkarte" data-s="${s.id}" style="text-align:left;padding:14px;min-height:110px"><span style="font-size:34px">${s.sym}</span><br><span style="font-size:19px">${s.titel}</span><br><span class="klein" style="font-weight:600">Rekord: ${d.best} · ${restText(s.id)}</span></button>`}).join('')}</div>`;
 }
 function bindeSpielhalle(){document.querySelectorAll('.spielkarte').forEach(b=>b.onclick=()=>starteSpielAnsicht(b.dataset.s))}
 
@@ -411,18 +442,18 @@ function starteSpielAnsicht(id){
   const steuer=id==='regen'?`<div class="btns" style="justify-content:center"><button class="ghost" id="li" style="min-width:110px;font-size:26px">◀</button><button class="ghost" id="re" style="min-width:110px;font-size:26px">▶</button></div>`
    :id==='laby'?`<div style="display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,60px);gap:8px;justify-content:center;margin-top:10px"><span></span><button class="ghost" data-d="0,-1" style="font-size:26px">▲</button><span></span><button class="ghost" data-d="-1,0" style="font-size:26px">◀</button><button class="ghost" data-d="0,1" style="font-size:26px">▼</button><button class="ghost" data-d="1,0" style="font-size:26px">▶</button></div>`:'';
   $('#panel').innerHTML=`<h2>${s.sym} ${s.titel}</h2><p class="lead">${s.info}</p>
-   <div class="btns" style="margin:0 0 6px;align-items:center"><span class="klein" id="sinfo"><b>Rekord: ${d.best}</b> · noch ${rest(id)===99?'∞':rest(id)} Versuche</span></div>
+   <div class="btns" style="margin:0 0 6px;align-items:center"><span class="klein" id="sinfo"><b>Rekord: ${d.best}</b> · ${restText(id)}</span></div>
    <div style="position:relative"><canvas id="gcv" class="szene" style="touch-action:${id==='regen'?'pan-y':'manipulation'};-webkit-user-select:none;user-select:none" role="img" aria-label="Spielfeld ${s.titel}"></canvas>
    <div id="govl" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"></div></div>
    ${steuer}
-   <div class="btns"><button id="los">${rest(id)>0?'▶ Spielen':'Keine Versuche mehr'}</button><button class="ghost" id="zur">‹ Zurück zum Tresor</button></div>`;
-  $('#zur').onclick=()=>{spielId++;aktivSpiel=null;viewTresor()};
+   <div class="btns"><button id="los">${rest(id)>0?'▶ Spielen':'Spielzeit aufgebraucht'}</button><button class="ghost" id="zur">‹ Zurück zum Tresor</button></div>`;
+  $('#zur').onclick=()=>{if(tickId){tickId=null;changed()}spielId++;aktivSpiel=null;viewTresor()};
   const los=$('#los');if(rest(id)<=0)los.disabled=true;
-  const ende=score=>{if(!LEHRER){d.runden.push(score);d.best=Math.max(d.best,score);changed();}
-    $('#sinfo').innerHTML=`<b>Rekord: ${d.best}</b> · noch ${rest(id)===99?'∞':rest(id)} Versuche`;
-    $('#govl').innerHTML=`<div style="background:rgba(14,34,64,.92);color:#fff;border:2px solid #E0A800;border-radius:14px;padding:16px 22px;text-align:center"><div style="font-size:15px;color:#BFD3EE;font-weight:700;letter-spacing:.08em">ERGEBNIS</div><div style="font-size:48px;font-weight:800;color:#FFE38A">${score}</div>${score>=d.best&&score>0?'<div style="font-weight:700">🏆 Neuer Rekord!</div>':''}</div>`;
-    los.disabled=rest(id)<=0;los.textContent=rest(id)>0?'▶ Nochmal':'Keine Versuche mehr';};
-  los.onclick=()=>{if(rest(id)<=0)return;los.disabled=true;$('#govl').innerHTML='';
+  const ende=(score,zeitUm)=>{tickId=null;if(!LEHRER){d.runden.push(score);d.best=Math.max(d.best,score);changed();}
+    $('#sinfo').innerHTML=`<b>Rekord: ${d.best}</b> · ${restText(id)}`;
+    $('#govl').innerHTML=`<div style="background:rgba(14,34,64,.92);color:#fff;border:2px solid #E0A800;border-radius:14px;padding:16px 22px;text-align:center"><div style="font-size:15px;color:#BFD3EE;font-weight:700;letter-spacing:.08em">ERGEBNIS</div><div style="font-size:48px;font-weight:800;color:#FFE38A">${score}</div>${score>=d.best&&score>0?'<div style="font-weight:700">🏆 Neuer Rekord!</div>':''}${zeitUm?'<div style="margin-top:6px;color:#BFD3EE">⏰ Spielzeit vorbei</div>':''}</div>`;
+    los.disabled=rest(id)<=0;los.textContent=rest(id)>0?'▶ Nochmal':'Spielzeit aufgebraucht';};
+  los.onclick=()=>{if(rest(id)<=0)return;los.disabled=true;$('#govl').innerHTML='';tickId=id;tickSave=0;
     if(id==='flappy')spielFlappy(ende);else if(id==='regen')spielRegen(ende);else spielLaby(ende);};
   // Vorschaubild
   const {c,w,h}=canvasVorbereiten($('#gcv'),spielHoehe(id));himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-24,w,24);emo(c,s.sym,w/2,h/2-10,64);txt(c,'Auf „Spielen“ tippen',w/2,h/2+60,18,'#FFE38A','center');
@@ -432,7 +463,7 @@ function spielHoehe(id){const w=$('#panel').clientWidth-40;if(id==='laby')return
 /* ---------- 1) Flappy-Rentier ---------- */
 function spielFlappy(ende){
   const my=++spielId;const cv=$('#gcv');const {c,w,h}=canvasVorbereiten(cv,spielHoehe('flappy'));
-  const boden=h-22,G=h*3.6,JUMP=-h*1.05,pw=58,gap=Math.max(118,h*.36),x=Math.max(70,w*.22),r=17;
+  const boden=h-22,G=h*2.3,JUMP=-h*.6,VMAX=h*1.05,pw=56,gap=Math.max(150,h*.43),x=Math.max(70,w*.22),r=17;
   let y=h*.45,vy=0,pipes=[],score=0,spawn=.6,last=null,laeuft=false,vorbei=false,tt=0;
   const flap=()=>{if(vorbei)return;laeuft=true;vy=JUMP};
   cv.onpointerdown=e=>{if(e.pointerType!=='mouse'||e.button===0)flap()};
@@ -440,14 +471,14 @@ function spielFlappy(ende){
   function zeichne(){himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,boden,w,h-boden);
     pipes.forEach(p=>{c.fillStyle='#CFE7FF';c.fillRect(p.x+6,0,pw-12,p.gy);c.beginPath();c.moveTo(p.x+6,p.gy);c.lineTo(p.x+pw/2,p.gy+22);c.lineTo(p.x+pw-6,p.gy);c.closePath();c.fill();
       const unten=p.gy+gap;c.fillStyle='#8A3B2A';c.fillRect(p.x,unten,pw,boden-unten);c.fillStyle='#6E2C1F';for(let yy=unten+12;yy<boden;yy+=14)c.fillRect(p.x,yy,pw,2);c.fillStyle='#F4F8FC';rr(c,p.x-4,unten-8,pw+8,12,5);c.fill()});
-    c.save();c.translate(x,y);c.rotate(Math.max(-.5,Math.min(.9,vy/(h*1.6))));c.scale(-1,1);emo(c,'🦌',0,0,38);c.restore();
+    c.save();c.translate(x,y);c.rotate(Math.max(-.35,Math.min(.6,vy/(h*2.2))));c.scale(-1,1);emo(c,'🦌',0,0,38);c.restore();
     txt(c,String(score),w/2,52,40,'#FFE38A','center');
     if(!laeuft)txt(c,'Tippen zum Starten!',w/2,h/2+70,20,'#fff','center');}
   function schritt(now){if(my!==spielId)return;if(last===null)last=now;const dt=Math.min(.033,(now-last)/1000);last=now;
-    if(laeuft&&!vorbei){tt+=dt;vy+=G*dt;y+=vy*dt;const v=150+Math.min(170,score*7);spawn-=dt;
-      if(spawn<=0){const min=h*.12,max=boden-gap-h*.1;pipes.push({x:w+10,gy:min+Math.random()*(max-min),ok:false});spawn=Math.max(1.05,1.75-score*.035)}
+    if(laeuft&&!vorbei){if(tick(dt)){vorbei=true;zeichne();aktivSpiel=null;ende(score,true);return}tt+=dt;vy=Math.min(VMAX,vy+G*dt);y+=vy*dt;const v=125+Math.min(110,score*5);spawn-=dt;
+      if(spawn<=0){const min=h*.12,max=boden-gap-h*.1;pipes.push({x:w+10,gy:min+Math.random()*(max-min),ok:false});spawn=Math.max(1.45,2.1-score*.03)}
       pipes.forEach(p=>{p.x-=v*dt;if(!p.ok&&p.x+pw<x-r){p.ok=true;score++}});pipes=pipes.filter(p=>p.x>-pw-10);
-      if(y-r<0){y=r;vy=0}let crash=y+r>boden;pipes.forEach(p=>{if(x+r-4>p.x&&x-r+4<p.x+pw&&(y-r+4<p.gy+10||y+r-4>p.gy+gap))crash=true});
+      if(y-r<0){y=r;vy=0}let crash=y+r>boden;pipes.forEach(p=>{if(x+r-7>p.x&&x-r+7<p.x+pw&&(y-r+7<p.gy+8||y+r-7>p.gy+gap))crash=true});
       if(crash){vorbei=true;zeichne();aktivSpiel=null;ende(score);return}}
     zeichne();requestAnimationFrame(schritt)}
   requestAnimationFrame(schritt);
@@ -479,7 +510,7 @@ function spielRegen(ende){
         if(it.k==='kohle'){leben--;flash=1;txts.push({t:'Kohle! −❤',x:bx,y:korbY-50,c:'#FF9A8A',l:.8})}
         else{const p=it.k==='stern'?3:1;score+=p;txts.push({t:'+'+p,x:bx,y:korbY-50,c:'#FFE38A',l:.6})}}});
     items=items.filter(it=>!it.weg&&it.y<h+20);txts.forEach(t=>{t.l-=dt;t.y-=40*dt});txts=txts.filter(t=>t.l>0);flash=Math.max(0,flash-dt*2.5);
-    if(!vorbei&&(leben<=0||tt>=DAUER)){vorbei=true;zeichne(sx);aktivSpiel=null;ende(score);return}
+    const zeitUm=tick(dt);if(!vorbei&&(leben<=0||tt>=DAUER||zeitUm)){vorbei=true;zeichne(sx);aktivSpiel=null;ende(score,zeitUm);return}
     zeichne(sx);requestAnimationFrame(schritt)}
   requestAnimationFrame(schritt);
 }
@@ -522,6 +553,7 @@ function spielLaby(ende){
         txt(c,'✨ '+score+'   ❤ '+leben+'   Level '+level,ox+4,21,15,'#fff');
     if(pause>0&&!vorbei)txt(c,'Los geht’s!',w/2,oy+cs*7.7,22,'#FFE38A','center')}
   function schritt(now){if(my!==spielId)return;if(last===null)last=now;const dt=Math.min(.033,(now-last)/1000);last=now;
+    if(tick(dt)){vorbei=true;zeichne();aktivSpiel=null;ende(score,true);return}
     if(pause>0){pause-=dt;zeichne();requestAnimationFrame(schritt);return}
     angst=Math.max(0,angst-dt);const vR=5+level*.4,vM=(angst>0?2.6:3.6+level*.45);
     bewege(ru,vR,dt,true);
@@ -540,13 +572,13 @@ function spielLaby(ende){
 function punkte(){let p=ST.um.pts;MIS.forEach(mi=>{const m=M(mi.id);mi.fragen.forEach((_,k)=>{p+=F_(m,k).pts||0})});return p+(ST.tresor?ST.tresorPts:0)}
 const PUNKTE_MAX=UM_MAX+MIS.reduce((n,mi)=>n+mi.fragen.length*PMAX_F,0)+5;
 function renderKopf(){$('#punkte').textContent=punkte();
-  $('#code').innerHTML=MIS.map(mi=>`<span class="ziffer${misDone(mi)?' da':''}" style="display:inline-flex;margin-right:6px" title="${mi.titel}">${misDone(mi)?mi.ziffer:mi.sym}</span>`).join('')}
+  $('#code').innerHTML=MIS.map(mi=>`<span class="ziffer${misDone(mi)?' da':''}" style="display:inline-flex;margin-right:6px" title="${mi.titel}">${(misDone(mi)||LEHRER)?mi.ziffer:mi.sym}</span>`).join('')}
 const NAV=[{sym:'🔁',t:'Warm-up'}].concat(MIS.map(x=>({sym:x.sym,t:x.titel}))).concat([{sym:'🔐',t:'Tresor'}]);
 function istDone(i){return i===0?ST.um.done:i<=MIS.length?misDone(MIS[i-1]):ST.tresor}
 function dots(){$('#dots').innerHTML=NAV.map((n,i)=>`<button class="dot${i===cur?' cur':''}${istDone(i)?' done':''}${i===NAV.length-1&&!alleMis()&&!LEHRER?' zu':''}" data-i="${i}" aria-label="${n.t}" title="${n.t}">${n.sym}</button>`).join('');
   document.querySelectorAll('#dots .dot').forEach(b=>b.onclick=()=>gehe(+b.dataset.i))}
-function gehe(i){animId++;spielId++;aktivSpiel=null;cur=i;dots();if(i===0)viewUmstellen();else if(i<=MIS.length)viewMission(i-1);else viewTresor();window.scrollTo(0,0)}
-addEventListener('resize',()=>{if(cur>=1&&cur<=MIS.length)szeneStatisch(MIS[cur-1].szene)});
+function gehe(i){if(tickId){tickId=null;changed()}animId++;spielId++;aktivSpiel=null;cur=i;dots();if(i===0)viewUmstellen();else if(i<=MIS.length)viewMission(i-1);else viewTresor();window.scrollTo(0,0)}
+addEventListener('resize',()=>{if(cur>=1&&cur<=MIS.length)szeneStatisch(MIS[cur-1])});
 
 /* Schneeflocken im Kopf */
 (function(){const k=$('#kopf');for(let i=0;i<14;i++){const s=document.createElement('span');s.className='flocke';s.textContent='❄';s.style.left=(i*7.3%100)+'%';s.style.fontSize=(10+(i%4)*3)+'px';s.style.animationDuration=(6+(i%5)*1.7)+'s';s.style.animationDelay=(-i*0.9)+'s';k.appendChild(s)}})();
@@ -556,10 +588,10 @@ function getState(){
   const erledigt=NAV.map((n,i)=>istDone(i)?n.t:null).filter(Boolean);
   const details={};MIS.forEach(mi=>{const m=M(mi.id);details[mi.titel]=mi.fragen.map((q,k)=>{const f=F_(m,k);return (f.ok?'✔ ':'') +q.l+' = '+(f.v||'–')+' '+q.u+(f.vers?' ('+f.vers+' Fehlversuche)':'')}).join(' · ')});
   details['Warm-up']=ST.um.pts+' / '+UM_MAX+' Schritte auf Anhieb';details['Tresor']=ST.tresor?'geöffnet':'zu';
-  SPIELE.forEach(sp=>{const d=SP(sp.id);if(d.runden.length)details['Spiel: '+sp.titel]='Rekord '+d.best+' · Runden: '+d.runden.join(', ')});
+  SPIELE.forEach(sp=>{const d=SP(sp.id);if(d.runden.length)details['Spiel: '+sp.titel]='Rekord '+d.best+' · '+d.runden.length+' Runden · '+Math.round(d.zeit/60*10)/10+' von 4 min gespielt'});
   return {punkte:punkte(),max:PUNKTE_MAX,stationen:NAV.map(n=>n.t),erledigt,details,daten:{ST:ST}};
 }
-function setState(s){try{if(s&&s.daten&&s.daten.ST){const n=s.daten.ST;ST.um=Object.assign(ST.um,n.um||{});ST.m=n.m||{};ST.tresor=!!n.tresor;ST.tresorPts=n.tresorPts||0;ST.tresorVers=n.tresorVers||0;ST.spiele=n.spiele||{};ST.konfettiGesehen=!!n.konfettiGesehen}}catch(e){}
+function setState(s){try{if(s&&s.daten&&s.daten.ST){const n=s.daten.ST;ST.um=Object.assign(ST.um,n.um||{});ST.m=n.m||{};ST.tresor=!!n.tresor;ST.tresorPts=n.tresorPts||0;ST.tresorVers=n.tresorVers||0;ST.spiele=n.spiele||{};ST.konfettiGesehen=!!n.konfettiGesehen;if(varOk(n.var)){ST.var=n.var;MIS=bauMIS(ST.var)}}}catch(e){}
   bereit=true;renderKopf();gehe(cur)}
 
 /* ---------- Lehreransicht (#lehrer, nur mit Code, nicht in der Schüler-App) ---------- */
@@ -569,7 +601,7 @@ function lehrerBanner(){if(document.getElementById('lehrerBanner'))return;const 
 if(LEHRER)lehrerBanner();
 (function(){
   const LKEY='physik-lehreransicht';
-  function an(){LEHRER=true;lehrerBanner();gehe(cur)}
+  function an(){LEHRER=true;lehrerBanner();renderKopf();gehe(cur)}
   function pruefen(){
     if(!/lehrer/i.test(location.hash)||LEHRER)return;
     if(window.parent!==window)return;
@@ -593,7 +625,7 @@ if(LEHRER)lehrerBanner();
 
 renderKopf();gehe(0);
 if(!(LEHRER&&!APP_LEHRER)&&!/lehrer/i.test(location.hash)&&window.AppBridge&&AppBridge.register){try{AppBridge.register({getState:getState,setState:setState})}catch(e){}}
-window.__pol={ST:()=>ST,getState,setState,gehe,CODE};
+window.__pol={ST:()=>ST,getState,setState,gehe,CODE,MIS:()=>MIS,bauMIS,VAR};
 })();
 </script>
 </body>
