@@ -449,9 +449,9 @@ function starteSpielAnsicht(id){
    <div class="btns"><button id="los">${rest(id)>0?'▶ Spielen':'Spielzeit aufgebraucht'}</button><button class="ghost" id="zur">‹ Zurück zum Tresor</button></div>`;
   $('#zur').onclick=()=>{if(tickId){tickId=null;changed()}spielId++;aktivSpiel=null;viewTresor()};
   const los=$('#los');if(rest(id)<=0)los.disabled=true;
-  const ende=(score,zeitUm)=>{tickId=null;if(!LEHRER){d.runden.push(score);d.best=Math.max(d.best,score);changed();}
+  const ende=(score,zeitUm)=>{tickId=null;const neuRekord=score>0&&score>d.best;d.best=Math.max(d.best,score);if(!LEHRER){d.runden.push(score);changed();}
     $('#sinfo').innerHTML=`<b>Rekord: ${d.best}</b> · ${restText(id)}`;
-    $('#govl').innerHTML=`<div style="background:rgba(14,34,64,.92);color:#fff;border:2px solid #E0A800;border-radius:14px;padding:16px 22px;text-align:center"><div style="font-size:15px;color:#BFD3EE;font-weight:700;letter-spacing:.08em">ERGEBNIS</div><div style="font-size:48px;font-weight:800;color:#FFE38A">${score}</div>${score>=d.best&&score>0?'<div style="font-weight:700">🏆 Neuer Rekord!</div>':''}${zeitUm?'<div style="margin-top:6px;color:#BFD3EE">⏰ Spielzeit vorbei</div>':''}</div>`;
+    $('#govl').innerHTML=`<div style="background:rgba(14,34,64,.92);color:#fff;border:2px solid #E0A800;border-radius:14px;padding:16px 22px;text-align:center"><div style="font-size:15px;color:#BFD3EE;font-weight:700;letter-spacing:.08em">ERGEBNIS</div><div style="font-size:48px;font-weight:800;color:#FFE38A">${score}</div>${neuRekord?'<div style="font-weight:700">🏆 Neuer Rekord!</div>':''}${zeitUm?'<div style="margin-top:6px;color:#BFD3EE">⏰ Spielzeit vorbei</div>':''}</div>`;
     los.disabled=rest(id)<=0;los.textContent=rest(id)>0?'▶ Nochmal':'Spielzeit aufgebraucht';};
   los.onclick=()=>{if(rest(id)<=0)return;los.disabled=true;$('#govl').innerHTML='';tickId=id;tickSave=0;
     if(id==='flappy')spielFlappy(ende);else if(id==='regen')spielRegen(ende);else spielLaby(ende);};
