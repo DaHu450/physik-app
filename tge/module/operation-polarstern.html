@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Polarstern</title>
+<style>
+:root{
+  --h:#0B50C4; --text:#0B1626; --sub:#37465A; --rand:#A7B7CA; --navy:#13305A; --ok:#22703C; --bad:#B42318;
+  --mline:#E0A800; --mbg:#FFF6CC; --mtext:#7A5C00; --bg:#F4F7FB; --card:#FFFFFF; --nacht:#0E2240;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);font-size:17px;line-height:1.45}
+.wrap{max-width:880px;margin:0 auto;padding:12px 14px 56px}
+/* Kopf mit Nachthimmel */
+.kopf{position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(180deg,#0A1A33 0%,#13305A 100%);color:#fff;padding:16px 18px 14px}
+.kopf .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#BFD3EE}
+.kopf h1{margin:2px 0 2px;font-size:clamp(26px,5vw,36px);line-height:1.1}
+.kopf p{margin:0;color:#D6E2F2}
+.kopf .zeile{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
+.score{border:2px solid #5D79A0;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 14px;text-align:center;min-width:96px}
+.score b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.score span{font-size:12px;color:#BFD3EE}
+.flocke{position:absolute;top:-12px;color:#fff;opacity:.75;font-size:14px;animation:fall linear infinite;z-index:1;pointer-events:none}
+@keyframes fall{to{transform:translateY(190px) translateX(20px)}}
+.codeleiste{display:flex;gap:8px;align-items:center;margin-top:12px;position:relative;z-index:2;flex-wrap:wrap}
+.codeleiste .lab{font-size:13px;color:#BFD3EE;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.ziffer{width:40px;height:48px;border-radius:8px;border:2px dashed #5D79A0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#FFE38A;font-variant-numeric:tabular-nums}
+.ziffer.da{border-style:solid;border-color:#E0A800;background:rgba(224,168,0,.15)}
+/* Stationen */
+.dots{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.dot{min-width:48px;height:48px;border-radius:12px;border:2px solid var(--rand);background:var(--card);font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 8px;color:var(--sub);font-weight:700;font-family:inherit}
+.dot.cur{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.dot.done{border-color:var(--ok)}
+.dot.done::after{content:"✓";font-size:13px;color:var(--ok);margin-left:3px}
+.dot.zu{opacity:.45}
+.panel{background:var(--card);border:2px solid var(--rand);border-radius:14px;padding:18px}
+.panel h2{margin:0 0 8px;color:var(--h);font-size:24px}
+.panel h3{margin:14px 0 6px;color:var(--navy);font-size:19px}
+.lead{color:var(--sub);margin:0 0 12px}
+.story{font-size:18px;margin:0 0 12px}
+.merke{background:var(--mbg);border:2px solid var(--mline);border-radius:12px;padding:12px 16px;color:var(--mtext);margin:12px 0}
+.merke b{color:var(--mtext)}
+.formel{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:24px;font-weight:700;color:var(--text)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.wurz{display:inline-flex;align-items:center}
+.wurz>span{border-top:2px solid currentColor;padding:2px 2px 0 2px;margin-left:1px}
+.rechnung{border:2px solid var(--rand);border-radius:12px;padding:6px 14px;margin:8px 0 12px;background:#FAFCFE}
+.rz{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:56px;border-bottom:1px dashed #D8E1EC;padding:4px 0}
+.rz:last-child{border-bottom:none}
+.rz .op{font-size:18px;font-weight:700;color:var(--h);border-left:3px solid var(--navy);padding-left:10px}
+.rz.ziel .formel{background:var(--mbg);border:2px solid var(--mline);border-radius:10px;padding:2px 12px}
+.wahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.wahl button{background:#fff;color:var(--navy);font-size:20px}
+.wahl button.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.frage{font-size:18px;margin:14px 0 6px;font-weight:600}
+.eingabe{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.eingabe label{font-weight:700;font-size:20px;min-width:40px}
+.eingabe input{font-size:22px;width:140px;min-height:48px;border:2px solid var(--rand);border-radius:10px;padding:6px 10px;text-align:right;font-family:inherit}
+.eingabe input:focus{outline:3px solid var(--h);outline-offset:1px}
+.eingabe input.ok{border-color:var(--ok);background:#EEF7F1}
+.einheit{font-size:20px;font-weight:700;color:var(--sub)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--navy)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+.tipp{border-left:5px solid var(--rand);background:#F1F5FA;border-radius:8px;padding:10px 12px;margin:8px 0}
+.fb{margin:8px 0;padding:10px 12px;border-radius:10px;font-weight:600}
+.fb.ok{background:#E6F2EA;color:var(--ok);border:2px solid #9BC7A9}
+.fb.bad{background:#FCEBEA;color:var(--bad);border:2px solid #E8A8A2}
+.loes{border:2px dashed var(--rand);border-radius:10px;padding:10px 12px;margin:8px 0;background:#FAFCFE}
+.szene{width:100%;border-radius:12px;border:2px solid var(--rand);display:block;background:#0E2240;margin:8px 0}
+.ziffernbox{display:flex;align-items:center;gap:12px;background:#0E2240;color:#fff;border-radius:12px;padding:12px 16px;margin:12px 0}
+.ziffernbox .ziffer{width:52px;height:60px;font-size:34px}
+.tresor{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.tresor input{width:56px;height:64px;font-size:32px;font-weight:800;text-align:center;border:2px solid var(--rand);border-radius:10px;font-family:inherit}
+.tresortuer{font-size:90px;text-align:center;line-height:1;margin:6px 0;transition:transform .8s}
+.tresortuer.auf{transform:rotateY(70deg) scale(.9)}
+.konfetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.klein{font-size:14px;color:var(--sub)}
+@media (max-width:560px){.formel{font-size:20px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kopf" id="kopf">
+    <div class="zeile">
+      <div>
+        <div class="eyebrow">Freier Fall · Beschleunigung · Weihnachts-Mission</div>
+        <h1>🎄 Operation Polarstern</h1>
+        <p>Der Grinch hat alle Geschenke in seinen Tresor gesperrt. Nur Physik kann Weihnachten retten.</p>
+      </div>
+      <div class="score"><b id="punkte">0</b><span>Punkte</span></div>
+    </div>
+    <div class="codeleiste"><span class="lab">Tresor-Code</span><span id="code"></span></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="panel" id="panel"></div>
+</div>
+<canvas class="konfetti" id="konfetti" width="10" height="10" style="display:none"></canvas>
+<script src="../bridge.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const F=(z,n)=>`<span class="frac"><span>${z}</span><span>${n}</span></span>`;
+const W=x=>`<span class="wurz">√<span>${x}</span></span>`;
+const fmt=(x,d)=>x.toFixed(d).replace('.',',');
+const zahl=s=>{s=String(s||'').trim().replace(/\s/g,'').replace(',','.');if(!/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s))return NaN;return parseFloat(s)};
+
+/* ---------- Lehreransicht ---------- */
+const APP_LEHRER=(function(){try{return window.parent!==window&&window.parent.lehrerFreiAktiv===true}catch(e){return false}})();
+let LEHRER=APP_LEHRER;
+
+/* ---------- Stand ---------- */
+let ST={um:{i:0,s:0,pts:0,fehl:false,done:false},m:{},tresor:false,tresorPts:0};
+let cur=0;
+let bereit=false;setTimeout(()=>{bereit=true},1500);
+function changed(){renderKopf();if(bereit&&!(LEHRER&&!APP_LEHRER)&&window.AppBridge&&AppBridge.changed){try{AppBridge.changed()}catch(e){}}}
+
+/* ---------- Warm-up: Formeln umstellen ---------- */
+const UM=[
+ {titel:'v = a · t nach a umstellen',start:'v = a · t',schritte:[
+   {ops:['| : t','| · t','| − t','| : v'],c:0,eq:`${F('v','t')} = a`,erk:'a ist mit t malgenommen – das Gegenteil von „mal t“ ist „durch t“.'},
+   {ops:['| · t','Seiten tauschen','| √','| : a'],c:1,eq:`a = ${F('v','t')}`,erk:'a steht allein – nur noch die Seiten tauschen.'}]},
+ {titel:'v = g · t nach t umstellen',start:'v = g · t',schritte:[
+   {ops:['| · g','| − g','| : g','| : t'],c:2,eq:`${F('v','g')} = t`,erk:'t ist mit g malgenommen – also durch g teilen.'},
+   {ops:['Seiten tauschen','| · g','| : v','| √'],c:0,eq:`t = ${F('v','g')}`,erk:'Fertig: Fallzeit aus der Aufprallgeschwindigkeit.'}]},
+ {titel:'s = ½ · a · t² nach a umstellen',start:`s = ${F('1','2')} · a · t²`,schritte:[
+   {ops:['| : 2','| · 2','| − ½','| √'],c:1,eq:'2 · s = a · t²',erk:'Das ½ stört zuerst. Das Gegenteil von „halbe“ ist „mal 2“.'},
+   {ops:['| · t²','| √','| : t²','| : a'],c:2,eq:`${F('2 · s','t²')} = a`,erk:'a ist mit t² malgenommen – also durch t² teilen.'},
+   {ops:['| · 2','Seiten tauschen','| √','| : s'],c:1,eq:`a = ${F('2 · s','t²')}`,erk:'Fertig!'}]},
+ {titel:'s = ½ · g · t² nach t umstellen',start:`s = ${F('1','2')} · g · t²`,schritte:[
+   {ops:['| · 2','| : 2','| √','| − g'],c:0,eq:'2 · s = g · t²',erk:'Erst das ½ weg: mal 2.'},
+   {ops:['| · g','| : t','| : g','| √'],c:2,eq:`${F('2 · s','g')} = t²`,erk:'Jetzt das g: durch g teilen.'},
+   {ops:['| : 2','| ²','| · t','| √'],c:3,eq:`${W(F('2 · s','g'))} = t`,erk:'Das Gegenteil von „hoch 2“ ist die Wurzel.'},
+   {ops:['Seiten tauschen','| ²','| · g','| : s'],c:0,eq:`t = ${W(F('2 · s','g'))}`,erk:'Fertig: Fallzeit aus der Fallhöhe!'}]},
+ {titel:'v = a · t nach t umstellen',start:'v = a · t',schritte:[
+   {ops:['| : t','| : a','| · a','| − a'],c:1,eq:`${F('v','a')} = t`,erk:'Diesmal stört das a – durch a teilen.'},
+   {ops:['| √','| · v','Seiten tauschen','| : t'],c:2,eq:`t = ${F('v','a')}`,erk:'Fertig!'}]}
+];
+const UM_MAX=UM.reduce((n,x)=>n+x.schritte.length,0);
+const FALSCH={'| √':'Die Wurzel brauchst du erst, wenn die gesuchte Größe als Quadrat allein steht.','| − t':'Minus hilft nur bei Plus. Hier ist malgenommen.','| − g':'Minus hilft nur bei Plus. Hier ist malgenommen.','| − a':'Minus hilft nur bei Plus. Hier ist malgenommen.','| − ½':'Minus hilft nur bei Plus. Das ½ ist malgenommen.','| : 2':'Damit wird aus ½ ein ¼ – noch schlimmer! Gegenteil von „halbe“ ist „mal 2“.','Seiten tauschen':'Tauschen geht erst, wenn die gesuchte Größe schon allein steht.'};
+
+function viewUmstellen(){
+  const r=ST.um;
+  const fort=`<div class="dots" style="margin:4px 0 10px;gap:5px">${UM.map((x,k)=>`<span style="width:26px;height:8px;border-radius:4px;background:${k<r.i?'#22703C':k===r.i?'#13305A':'#D8E1EC'}"></span>`).join('')}</div>`;
+  const regel=`<div class="merke"><b>Die Gegenteil-Regel:</b> Was stört, wird mit dem Gegenteil weggemacht – <b>auf beiden Seiten</b>.<br>mal ↔ geteilt durch · halbe ↔ mal 2 · hoch 2 ↔ Wurzel</div>`;
+  if(r.i>=UM.length){
+    $('#panel').innerHTML=`<h2>🔁 Warm-up: Formeln umstellen</h2>${fort}<div class="fb ok">Warm-up geschafft! ${r.pts} von ${UM_MAX} Schritten auf Anhieb richtig.</div>
+    <div class="merke"><b>Eure Werkzeuge für die Mission:</b><br>
+    <span class="formel" style="font-size:20px">v = a · t</span> &nbsp;·&nbsp; <span class="formel" style="font-size:20px">s = ${F('1','2')} · a · t²</span><br>
+    Beim freien Fall ist a = g = 9,81 m/s²: &nbsp;<span class="formel" style="font-size:20px">v = g · t</span> &nbsp;·&nbsp; <span class="formel" style="font-size:20px">s = ${F('1','2')} · g · t²</span><br>
+    Und aus der letzten Stunde: <span class="formel" style="font-size:20px">t = ${F('2 · s','v')}</span></div>
+    <div class="btns"><button id="los">Zur ersten Mission 🦌</button><button class="ghost" id="neu">Nochmal üben</button></div>`;
+    $('#los').onclick=()=>gehe(1);
+    $('#neu').onclick=()=>{r.i=0;r.s=0;r.fehl=false;r.nochmal=true;changed();viewUmstellen()};
+    return;
+  }
+  const it=UM[r.i];const k=r.s;
+  let zeilen=`<div class="rz"><span class="formel">${it.start}</span></div>`;
+  for(let j=0;j<k;j++){const st=it.schritte[j];zeilen+=`<div class="rz${j===it.schritte.length-1?' ziel':''}"><span class="formel">${st.eq}</span><span class="op">${st.ops[st.c]}</span></div>`;}
+  let unten='';
+  if(k>=it.schritte.length){
+    unten=`<div class="fb ok">✔ ${it.schritte[k-1].erk}</div><div class="btns"><button id="nx">Nächste Formel ›</button></div>`;
+  }else{
+    const st=it.schritte[k];
+    unten=(k>0?`<div class="tipp">✔ ${it.schritte[k-1].erk}</div>`:'')+`<p class="frage">Welcher Schritt kommt jetzt?</p><div class="wahl" id="wahl">${st.ops.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div id="ufb"></div>`;
+  }
+  $('#panel').innerHTML=`<h2>🔁 Warm-up: Formeln umstellen</h2>${fort}${k===0&&r.i===0?regel:''}<h3>${it.titel}</h3><div class="rechnung">${zeilen}</div>${unten}`;
+  if($('#nx'))$('#nx').onclick=()=>{r.i++;r.s=0;r.fehl=false;if(r.i>=UM.length)r.done=true;changed();viewUmstellen();dots();window.scrollTo(0,0)};
+  document.querySelectorAll('#wahl button').forEach(b=>b.onclick=()=>{
+    const st=it.schritte[k];const j=+b.dataset.j;
+    if(j===st.c){if(!r.fehl&&!r.nochmal)r.pts=Math.min(UM_MAX,r.pts+1);r.fehl=false;r.s=k+1;changed();viewUmstellen();}
+    else{r.fehl=true;b.classList.add('bad');b.disabled=true;$('#ufb').innerHTML=`<div class="fb bad">${FALSCH[st.ops[j]]||'Das macht es nicht einfacher. Frag dich: Was stört an der gesuchten Größe – und was ist das Gegenteil davon?'}</div>`;changed();}
+  });
+}
+
+/* ---------- Missionen ---------- */
+const g=9.81;
+const MIS=[
+ {id:'rudolph',sym:'🦌',titel:'Rudolphs Startbahn',ziffer:5,
+  story:'Am Nordpol stehen Rudolph und der vollbeladene Schlitten startklar. Rudolph beschleunigt aus dem Stand gleichmäßig mit <b>4,0 m/s²</b>. Abheben kann der Schlitten erst bei <b>72 km/h</b>. Die Elfen müssen die Startbahn freischaufeln – aber wie lang muss sie sein?',
+  szene:'rudolph',
+  fragen:[
+   {f:'a) Wie lange dauert es, bis der Schlitten abhebt?',l:'t',u:'s',ans:5,tol:.03,
+    tipp:'Zuerst 72 km/h in m/s umrechnen (durch 3,6). Dann v = a · t nach t umstellen.',
+    loes:`72 km/h : 3,6 = 20 m/s<br>t = ${F('v','a')} = ${F('20 m/s','4,0 m/s²')} = <b>5,0 s</b>`},
+   {f:'b) Wie lang muss die Startbahn mindestens sein?',l:'s',u:'m',ans:50,tol:.03,
+    tipp:'s = ½ · a · t² mit dem t aus a).',
+    loes:`s = ${F('1','2')} · 4,0 m/s² · (5,0 s)² = <b>50 m</b>`}],
+  nach:'50 m Schnee schaufeln – die Elfen stöhnen, aber Rudolph hebt ab! ✨'},
+ {id:'schornstein',sym:'🎁',titel:'Volltreffer im Schornstein',ziffer:3,
+  story:'Der Schlitten schwebt still genau <b>44,1 m</b> über einem Schornstein. Der Weihnachtsmann lässt ein Geschenk einfach los (Luftwiderstand vernachlässigen). Unten wartet Elf Pip an der Ofenklappe. Er darf sie nur ganz kurz öffnen, sonst kommt Ruß ins Wohnzimmer. Sagt Pip, <b>nach wie vielen Sekunden</b> er öffnen soll!',
+  szene:'schornstein',
+  fragen:[
+   {f:'a) Nach welcher Zeit kommt das Geschenk am Schornstein an?',l:'t',u:'s',ans:3.0,tol:.02,anim:true,
+    tipp:'Gegeben ist die Fallhöhe s, gesucht die Zeit t. Stellt s = ½ · g · t² nach t um (siehe Warm-up).',
+    loes:`t = ${W(F('2 · s','g'))} = ${W(F('2 · 44,1 m','9,81 m/s²'))} = <b>3,0 s</b>`},
+   {f:'b) Wie schnell ist das Geschenk beim Ankommen – in km/h?',l:'v',u:'km/h',ans:106,tol:.03,
+    tipp:'v = g · t gibt m/s. Dann mal 3,6.',
+    loes:`v = g · t = 9,81 m/s² · 3,0 s = 29,4 m/s<br>29,4 m/s · 3,6 ≈ <b>106 km/h</b>`}],
+  nach:'106 km/h! Gut, dass Pip ein Kissen in den Kamin gelegt hat. Christbaumkugeln bitte nie so verschicken. 😅'},
+ {id:'eiszapfen',sym:'🧊',titel:'Eiszapfen-Alarm',ziffer:2,
+  story:'Von der Dachrinne der Spielzeugwerkstatt löst sich ein riesiger Eiszapfen. Ein Sensor auf dem Boden misst beim Aufprall <b>70,6 km/h</b>. Die Elfen wollen ein Fangnetz spannen und müssen wissen, wie hoch die Dachrinne ist.',
+  szene:'eis',
+  fragen:[
+   {f:'a) Wie lange ist der Eiszapfen gefallen?',l:'t',u:'s',ans:2.0,tol:.02,
+    tipp:'70,6 km/h in m/s umrechnen. Dann v = g · t nach t umstellen.',
+    loes:`70,6 km/h : 3,6 = 19,6 m/s<br>t = ${F('v','g')} = ${F('19,6 m/s','9,81 m/s²')} = <b>2,0 s</b>`},
+   {f:'b) Wie hoch hängt die Dachrinne?',l:'h',u:'m',ans:19.6,tol:.03,
+    tipp:'s = ½ · g · t² mit dem t aus a).',
+    loes:`h = ${F('1','2')} · 9,81 m/s² · (2,0 s)² = <b>19,6 m</b>`}],
+  nach:'Fast 20 m – das Fangnetz kommt aufs Dach der Werkstatt. Kein Elf wird aufgespießt! 🥅'},
+ {id:'mond',sym:'🌙',titel:'Bescherung auf dem Mond',ziffer:4,
+  story:'Dieses Jahr gibt es zum ersten Mal Geschenke für die Mondbasis. Auf dem Mond ist die Fallbeschleunigung nur <b>g<sub>Mond</sub> = 1,62 m/s²</b>. Beim Landeanflug rutscht ein Geschenk <b>13 m</b> über dem Boden vom Schlitten.',
+  szene:'mond',
+  fragen:[
+   {f:'a) Wie lange fällt das Geschenk auf dem Mond?',l:'t',u:'s',ans:4.0,tol:.03,
+    tipp:'Wie beim Schornstein: t = √(2 · s : g) – nur mit g vom Mond.',
+    loes:`t = ${W(F('2 · 13 m','1,62 m/s²'))} = ${W('16,0 s²')} = <b>4,0 s</b>`},
+   {f:'b) Und wie lange würde es aus 13 m auf der Erde fallen?',l:'t',u:'s',ans:1.63,tol:.03,
+    tipp:'Gleiche Formel, jetzt mit g = 9,81 m/s².',
+    loes:`t = ${W(F('2 · 13 m','9,81 m/s²'))} = <b>1,63 s</b>`}],
+  nach:'Auf dem Mond dauert es fast 2,5-mal so lang. Genug Zeit für ein Foto vom fallenden Geschenk. 📸'},
+ {id:'turbo',sym:'🚀',titel:'Turbo-Rudolph',ziffer:6,
+  story:'Rückflug! Die Startbahn auf dem Dach des letzten Hauses ist vereist und nur <b>90 m</b> lang. Zum Abheben braucht der leere Schlitten <b>108 km/h</b>. Wie stark muss Rudolph beschleunigen? Der Chef-Elf erinnert: In der letzten Stunde habt ihr eine Formel für t hergeleitet, in der nur s und v vorkommen …',
+  szene:'turbo',
+  fragen:[
+   {f:'a) Wie lange darf der Start höchstens dauern?',l:'t',u:'s',ans:6,tol:.02,
+    tipp:'108 km/h in m/s umrechnen. Dann t = 2 · s : v.',
+    loes:`108 km/h : 3,6 = 30 m/s<br>t = ${F('2 · s','v')} = ${F('2 · 90 m','30 m/s')} = <b>6,0 s</b>`},
+   {f:'b) Mit welcher Beschleunigung muss Rudolph loslegen?',l:'a',u:'m/s²',ans:5,tol:.02,anim:true,
+    tipp:'a = v : t mit dem t aus a).',
+    loes:`a = ${F('v','t')} = ${F('30 m/s','6,0 s')} = <b>5,0 m/s²</b>`}],
+  nach:'Rudolph hebt genau am Ende der Startbahn ab. Ab nach Hause! 🌟'}
+];
+const PMAX_F=3;
+function M(id){if(!ST.m[id])ST.m[id]={fr:{}};return ST.m[id]}
+function F_(m,k){if(!m.fr[k])m.fr[k]={v:'',ok:false,vers:0,pts:0};return m.fr[k]}
+function misDone(mi){const m=M(mi.id);return mi.fragen.every((_,k)=>F_(m,k).ok)}
+function alleMis(){return MIS.every(misDone)}
+
+/* ---------- Szenen (Canvas) ---------- */
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+let animId=0;
+function canvasVorbereiten(cv,hoehe){const w=cv.parentElement.clientWidth;const dpr=window.devicePixelRatio||1;cv.width=Math.round(w*dpr);cv.height=Math.round(hoehe*dpr);cv.style.height=hoehe+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h:hoehe}}
+const STERNE=Array.from({length:40},(_,i)=>[(i*97)%100/100,((i*61)%47)/100,(i%3)+1]);
+function himmel(c,w,h,farbe){c.fillStyle=farbe||'#0E2240';c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.8)';STERNE.forEach(s=>{c.fillRect(s[0]*w,s[1]*h,s[2]*.7,s[2]*.7)})}
+function emo(c,t,x,y,size){c.font=size+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y)}
+function txt(c,t,x,y,size,col,al){c.font='700 '+size+'px -apple-system,"Segoe UI",Arial,sans-serif';c.fillStyle=col||'#fff';c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(t,x,y)}
+
+function szeneStatisch(art){
+  const cv=$('#szene');if(!cv)return;const {c,w,h}=canvasVorbereiten(cv,220);
+  if(art==='rudolph'||art==='turbo'){
+    himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-50,w,50);
+    c.fillStyle='#9FB3CC';c.fillRect(30,h-54,w-60,6);
+    emo(c,'🛷',70,h-80,40);emo(c,'🦌',120,h-84,44);
+    txt(c,art==='turbo'?'Startbahn 90 m · abheben bei 108 km/h':'Startbahn: ? m · abheben bei 72 km/h',30,28,15,'#FFE38A');
+  }else if(art==='schornstein'){zeichneSchornstein(c,w,h,0,null,false)}
+  else if(art==='eis'){
+    himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-30,w,30);
+    c.fillStyle='#7A3E2B';c.fillRect(w/2-140,60,280,h-90);c.fillStyle='#4A2416';c.beginPath();c.moveTo(w/2-160,62);c.lineTo(w/2,8);c.lineTo(w/2+160,62);c.closePath();c.fill();
+    c.fillStyle='#FFE38A';[[-90,100],[40,100],[-90,150],[40,150]].forEach(p=>c.fillRect(w/2+p[0],p[1],48,34));
+    c.fillStyle='#CFE7FF';c.beginPath();c.moveTo(w/2+120,64);c.lineTo(w/2+132,64);c.lineTo(w/2+126,104);c.closePath();c.fill();
+    txt(c,'h = ?',w/2+150,110,16,'#FFE38A');emo(c,'🧝',w/2+190,h-44,30);
+  }else if(art==='mond'){
+    himmel(c,w,h,'#05070D');c.fillStyle='#C9CED6';c.beginPath();c.ellipse(w/2,h+120,w*.8,170,0,0,Math.PI*2);c.fill();
+    c.fillStyle='#AEB4BE';[[.3,h-28,18],[.6,h-20,12],[.75,h-34,9]].forEach(k=>{c.beginPath();c.ellipse(w*k[0],k[1],k[2]*1.6,k[2]*.6,0,0,Math.PI*2);c.fill()});
+    emo(c,'🌍',w-50,40,34);emo(c,'🛷',w/2-60,50,38);emo(c,'🎁',w/2-30,80,26);
+    txt(c,'13 m',w/2-10,h/2+20,16,'#FFE38A');txt(c,'g = 1,62 m/s²',20,28,15,'#FFE38A');
+  }
+}
+function zeichneSchornstein(c,w,h,tt,klappeOffen,imKamin,geschenkY,info){
+  himmel(c,w,h);
+  const dachY=h-70;c.fillStyle='#E8F0FA';c.fillRect(0,h-18,w,18);
+  c.fillStyle='#5B2A1E';c.beginPath();c.moveTo(w/2-150,h-18);c.lineTo(w/2-150,dachY+20);c.lineTo(w/2,dachY-30);c.lineTo(w/2+150,dachY+20);c.lineTo(w/2+150,h-18);c.closePath();c.fill();
+  const sx=w/2+50,sw=44,sTop=dachY-58;c.fillStyle='#8A3B2A';c.fillRect(sx-sw/2,sTop,sw,60);
+  c.fillStyle='#E8F0FA';c.fillRect(sx-sw/2-4,sTop-4,sw+8,6);
+  c.fillStyle='#3A2A22';if(klappeOffen){c.fillRect(sx-sw/2-18,sTop-26,6,24)}else{c.fillRect(sx-sw/2,sTop-8,sw,6)}
+  emo(c,'🧝',sx+48,sTop+8,26);
+  const topY=34;emo(c,'🛷',sx-30,topY,34);emo(c,'🎅',sx+6,topY-4,28);
+  if(geschenkY!=null&&!imKamin)emo(c,'🎁',sx,geschenkY,24);
+  txt(c,'44,1 m',sx-110,(topY+sTop)/2,15,'#FFE38A');
+  c.strokeStyle='rgba(255,227,138,.6)';c.setLineDash([4,4]);c.beginPath();c.moveTo(sx-70,topY+14);c.lineTo(sx-70,sTop-6);c.stroke();c.setLineDash([]);
+  txt(c,'t = '+fmt(tt,2)+' s',16,26,18,'#fff');
+  if(info)txt(c,info,16,h-28,16,'#FFE38A');
+}
+function animSchornstein(tIn,fertig){
+  const cv=$('#szene');const {c,w,h}=canvasVorbereiten(cv,220);const my=++animId;
+  const dachY=h-70,sTop=dachY-58,topY=34,zielY=sTop-14;const T=3.0;let t0=null;
+  const schritt=now=>{if(my!==animId)return;if(t0===null)t0=now;const tt=(now-t0)/1000;
+    const tf=Math.min(tt,T);const y=topY+14+(zielY-topY-14)*(tf*tf)/(T*T);
+    const offen=tt>=tIn-0.12&&tt<=tIn+0.12;
+    if(tt<T){zeichneSchornstein(c,w,h,tt,offen,false,y,'Pip öffnet bei '+fmt(tIn,2)+' s');requestAnimationFrame(schritt);return;}
+    const treffer=Math.abs(tIn-T)<=0.12;
+    if(treffer){zeichneSchornstein(c,w,h,T,true,true,null,'PLOPP! Volltreffer 🎉');}
+    else{zeichneSchornstein(c,w,h,T,false,false,zielY-4,tIn<T?'Zu früh geöffnet – Klappe schon wieder zu!':'Klappe noch zu – BONK!');}
+    fertig&&fertig(treffer);};
+  requestAnimationFrame(schritt);
+}
+function animTurbo(a,fertig){
+  const cv=$('#szene');const {c,w,h}=canvasVorbereiten(cv,220);const my=++animId;
+  const L=90,vNeed=30,x0=40,x1=w-60;const tEnd=Math.sqrt(2*L/a);const vEnd=a*tEnd;const tAb=vNeed/a;const sAb=0.5*a*tAb*tAb;
+  const abhebt=sAb<=L+0.5;const SP=Math.max(1,tEnd/3.5);let t0=null;
+  const bild=(s,v,tt,y,info)=>{himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-50,w,50);c.fillStyle='#BFD9F2';c.fillRect(x0,h-54,x1-x0,6);c.fillStyle='#FFE38A';c.fillRect(x1,h-62,4,14);
+    const x=x0+(x1-x0)*Math.min(s,L+30)/L;emo(c,'🛷',x-22,y,34);emo(c,'🦌',x+18,y-4,38);
+    txt(c,'v = '+fmt(v*3.6,0)+' km/h',16,26,18,'#fff');txt(c,'s = '+fmt(Math.min(s,L),0)+' m',16,48,16,'#BFD3EE');txt(c,'t = '+fmt(tt,1)+' s',16,68,16,'#BFD3EE');if(info)txt(c,info,16,h-14,16,'#0E2240')};
+  const schritt=now=>{if(my!==animId)return;if(t0===null)t0=now;const tt=(now-t0)/1000*SP;
+    if(abhebt&&tt>=tAb){const extra=tt-tAb;const s=sAb+vNeed*extra;const y=h-76-extra*60;
+      if(y>-30){bild(s,vNeed,tt,y,'Abgehoben nach '+fmt(sAb,0)+' m!');requestAnimationFrame(schritt);return}
+      bild(L,vNeed,tt,-40,'Abgehoben nach '+fmt(sAb,0)+' m!');fertig&&fertig(true,sAb);return}
+    if(!abhebt&&tt>=tEnd){bild(L+8,vEnd,tEnd,h-70,'Nur '+fmt(vEnd*3.6,0)+' km/h – Plumps in die Schneewehe! ❄️');fertig&&fertig(false,L);return}
+    const s=0.5*a*tt*tt;bild(s,a*tt,tt,h-76,'');requestAnimationFrame(schritt)};
+  requestAnimationFrame(schritt);
+}
+
+/* ---------- Missionsansicht ---------- */
+function viewMission(idx){
+  const mi=MIS[idx];const m=M(mi.id);
+  let html=`<h2>${mi.sym} Mission ${idx+1}: ${mi.titel}</h2><p class="story">${mi.story}</p><canvas class="szene" id="szene" role="img" aria-label="Szene zur Mission ${mi.titel}"></canvas>`;
+  let offen=true;
+  mi.fragen.forEach((q,k)=>{const f=F_(m,k);
+    if(!offen&&!LEHRER)return;
+    html+=`<p class="frage">${q.f}</p><div class="eingabe"><label for="in${k}">${q.l} =</label><input id="in${k}" inputmode="decimal" autocomplete="off" value="${f.v||''}" ${f.ok?'class="ok" readonly':''}><span class="einheit">${q.u}</span>${f.ok?'':`<button id="pr${k}">${q.anim?'Testen ▶':'Prüfen'}</button>`}</div><div id="fb${k}">${f.ok?'<div class="fb ok">✔ Richtig!</div>':''}</div>
+    ${f.ok?'':`<div class="btns"><button class="ghost" id="tp${k}">💡 Tipp</button>${(f.vers>=2||LEHRER)?`<button class="ghost" id="lw${k}">Lösungsweg</button>`:''}</div>`}<div id="ex${k}">${f.ok?`<div class="loes">${q.loes}</div>`:''}</div>`;
+    if(!f.ok)offen=false;});
+  if(misDone(mi)){html+=`<div class="fb ok">${mi.nach}</div><div class="ziffernbox"><div class="ziffer da">${mi.ziffer}</div><div>Ziffer für den Tresor!<br><span style="color:#BFD3EE;font-size:14px">Sie steht jetzt oben in der Code-Leiste.</span></div></div><div class="btns"><button id="weiter">${idx<MIS.length-1?'Nächste Mission ›':'Zum Tresor 🔐'}</button></div>`;}
+  $('#panel').innerHTML=html;
+  szeneStatisch(mi.szene);
+  mi.fragen.forEach((q,k)=>{const f=F_(m,k);
+    const pr=$('#pr'+k);if(pr)pr.onclick=()=>pruefe(idx,k);
+    const inp=$('#in'+k);if(inp&&!f.ok)inp.onkeydown=e=>{if(e.key==='Enter')pruefe(idx,k)};
+    const tp=$('#tp'+k);if(tp)tp.onclick=()=>{$('#ex'+k).innerHTML=`<div class="tipp"><b>Tipp:</b> ${q.tipp}</div>`};
+    const lw=$('#lw'+k);if(lw)lw.onclick=()=>{$('#ex'+k).innerHTML=`<div class="loes"><b>Lösungsweg:</b><br>${q.loes}</div>`};});
+  const wb=$('#weiter');if(wb)wb.onclick=()=>gehe(idx+2);
+}
+function pruefe(idx,k){
+  const mi=MIS[idx],q=mi.fragen[k],m=M(mi.id),f=F_(m,k);
+  const inp=$('#in'+k);const x=zahl(inp.value);f.v=inp.value;
+  if(isNaN(x)){$('#fb'+k).innerHTML='<div class="fb bad">Bitte eine Zahl eingeben (Komma ist okay).</div>';return}
+  const richtig=Math.abs(x-q.ans)<=Math.abs(q.ans)*q.tol;
+  const abschluss=()=>{
+    if(richtig){f.ok=true;f.pts=f.vers===0?3:f.vers===1?2:1;changed();viewMission(idx);dots();}
+    else{f.vers++;changed();
+      let hin='Noch nicht. ';const r=x/q.ans;
+      if(Math.abs(r-3.6)<.15||Math.abs(r-1/3.6)<.05)hin+='Sieht nach einem Umrechnungsfehler zwischen km/h und m/s aus.';
+      else if(Math.abs(r-2)<.08||Math.abs(r-.5)<.04)hin+='Faktor 2 daneben – habt ihr das ½ vergessen?';
+      else if(Math.abs(r*r-1)>0&&Math.abs(r-Math.sqrt(2))<.05)hin+='Fast – denkt an die Wurzel und an die 2.';
+      else hin+='Lest nochmal genau, was gegeben und was gesucht ist.';
+      $('#fb'+k).innerHTML=`<div class="fb bad">${hin}</div>`;
+      if(f.vers===2&&!$('#lw'+k)){const b=document.createElement('button');b.className='ghost';b.id='lw'+k;b.textContent='Lösungsweg';b.onclick=()=>{$('#ex'+k).innerHTML=`<div class="loes"><b>Lösungsweg:</b><br>${q.loes}</div>`};$('#tp'+k).parentElement.appendChild(b)}}
+  };
+  if(q.anim&&mi.id==='schornstein'){$('#pr'+k).disabled=true;$('#fb'+k).innerHTML='<div class="tipp">Achtung … Geschenk fällt! 🎁</div>';animSchornstein(x,()=>{const b=$('#pr'+k);if(b)b.disabled=false;abschluss()});return}
+  if(q.anim&&mi.id==='turbo'){if(x<=0||x>40){$('#fb'+k).innerHTML='<div class="fb bad">So stark kann nicht mal Rudolph. Rechnet nochmal.</div>';return}
+    $('#pr'+k).disabled=true;$('#fb'+k).innerHTML='<div class="tipp">Rudolph gibt Gas … 🦌💨</div>';animTurbo(x,()=>{const b=$('#pr'+k);if(b)b.disabled=false;abschluss()});return}
+  abschluss();
+}
+
+/* ---------- Tresor ---------- */
+const CODE=MIS.map(x=>x.ziffer).join('');
+function viewTresor(){
+  const offen=alleMis()||LEHRER;
+  if(!offen){$('#panel').innerHTML=`<h2>🔐 Der Tresor des Grinch</h2><div class="tresortuer">🔒</div><p class="story">Der Tresor bleibt zu, bis ihr alle fünf Missionen geschafft habt. Jede Mission verrät eine Ziffer.</p><p class="klein">Noch offen: ${MIS.filter(x=>!misDone(x)).map(x=>x.sym+' '+x.titel).join(' · ')}</p>`;return}
+  if(ST.tresor){$('#panel').innerHTML=`<h2>🔓 Weihnachten ist gerettet!</h2><div class="tresortuer">🎁</div><div class="fb ok">Der Tresor ist offen – alle Geschenke sind frei. Frohe Weihnachten! 🎄</div>
+    <div class="merke"><b>Das habt ihr heute gebraucht:</b><br>v = a · t · s = ½ · a · t² · freier Fall mit a = g = 9,81 m/s² · t = 2 · s : v<br>Und: Erst umstellen, dann Zahlen einsetzen – mit Einheiten!</div>
+    <p class="klein">Bonus für Schnelle: Wie hoch müsste der Schlitten über dem Schornstein schweben, damit das Geschenk genau 5 s fällt?</p>`+viewSpielhalle();bindeSpielhalle();if(!ST.konfettiGesehen){ST.konfettiGesehen=true;konfetti()}return}
+  $('#panel').innerHTML=`<h2>🔐 Der Tresor des Grinch</h2><div class="tresortuer" id="tuer">🔒</div><p class="story">Gebt die fünf Ziffern aus euren Missionen ein – in der Reihenfolge der Missionen.</p>
+   <div class="tresor" id="tr">${[0,1,2,3,4].map(i=>`<input inputmode="numeric" maxlength="1" aria-label="Ziffer ${i+1}" id="z${i}">`).join('')}</div>
+   <div class="btns"><button id="oeffnen">Tresor öffnen</button></div><div id="tfb"></div>`;
+  const ins=[0,1,2,3,4].map(i=>$('#z'+i));
+  ins.forEach((el,i)=>{el.oninput=()=>{el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&i<4)ins[i+1].focus()};el.onkeydown=e=>{if(e.key==='Backspace'&&!el.value&&i>0)ins[i-1].focus();if(e.key==='Enter')oeffne()}});
+  $('#oeffnen').onclick=oeffne;
+  function oeffne(){const c=ins.map(x=>x.value).join('');
+    if(c===CODE){ST.tresor=true;ST.tresorPts=ST.tresorVers?3:5;changed();$('#tuer').classList.add('auf');setTimeout(()=>{viewTresor();dots()},700)}
+    else{ST.tresorVers=(ST.tresorVers||0)+1;changed();$('#tfb').innerHTML='<div class="fb bad">❌ Falscher Code. Der Grinch lacht. Schaut in die Code-Leiste oben!</div>'}}
+}
+let konfAktiv=false;
+function konfetti(){if(konfAktiv)return;konfAktiv=true;const cv=$('#konfetti');cv.style.display='block';const dpr=window.devicePixelRatio||1;const w=innerWidth,h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const farben=['#E0A800','#22703C','#0B50C4','#B42318','#FFFFFF'];const T=Array.from({length:120},()=>({x:Math.random()*w,y:-20-Math.random()*h*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,f:farben[Math.floor(Math.random()*5)],s:4+Math.random()*5}));
+  let n=0;const lauf=()=>{c.clearRect(0,0,w,h);T.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.f;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});if(++n<240)requestAnimationFrame(lauf);else{c.clearRect(0,0,w,h);cv.style.display='none';konfAktiv=false}};lauf();}
+
+/* ================= Spielhalle im Tresor ================= */
+const SPIELE=[
+ {id:'flappy',sym:'🦌',titel:'Flappy-Rentier',info:'Tippen = Flügelschlag (bzw. Leertaste). Die Schwerkraft zieht Rudolph nach unten – flieg zwischen Schornsteinen und Eiszapfen durch!'},
+ {id:'regen',sym:'🎁',titel:'Geschenke-Regen',info:'Finger auf dem Spielfeld nach links/rechts ziehen (oder ◀ ▶). Fang die Geschenke, weich der Kohle aus! Die Geschenke fallen mit s = ½·g·t² – darum werden sie unten immer schneller.'},
+ {id:'laby',sym:'🌟',titel:'Rudolphs Labyrinth',info:'Steuern mit den Pfeiltasten unter dem Spielfeld. Sammle alle Glitzersterne, weich den Schneemonstern aus. Ein großer Stern ⭐ macht die Monster kurz harmlos – dann kannst du sie jagen!'}
+];
+const VERSUCHE=3;
+let spielId=0,aktivSpiel=null;
+function SP(id){if(!ST.spiele)ST.spiele={};if(!ST.spiele[id])ST.spiele[id]={best:0,runden:[]};return ST.spiele[id]}
+function rest(id){return LEHRER?99:Math.max(0,VERSUCHE-SP(id).runden.length)}
+addEventListener('keydown',e=>{if(aktivSpiel&&aktivSpiel.key&&aktivSpiel.key(e))e.preventDefault()});
+addEventListener('keyup',e=>{if(aktivSpiel&&aktivSpiel.keyup)aktivSpiel.keyup(e)});
+
+function viewSpielhalle(){
+  spielId++;aktivSpiel=null;
+  return `<h3 style="margin-top:20px">🎮 Im Tresor lag noch etwas: die Spielhalle!</h3>
+  <p class="lead">Jedes Spiel hat ${VERSUCHE} Versuche. Euer bester Wert zählt – vergleicht eure Rekorde!</p>
+  <div class="wahl" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${SPIELE.map(s=>{const d=SP(s.id);return `<button class="ghost spielkarte" data-s="${s.id}" style="text-align:left;padding:14px;min-height:110px"><span style="font-size:34px">${s.sym}</span><br><span style="font-size:19px">${s.titel}</span><br><span class="klein" style="font-weight:600">Rekord: ${d.best} · noch ${rest(s.id)===99?'∞':rest(s.id)} Versuche</span></button>`}).join('')}</div>`;
+}
+function bindeSpielhalle(){document.querySelectorAll('.spielkarte').forEach(b=>b.onclick=()=>starteSpielAnsicht(b.dataset.s))}
+
+function starteSpielAnsicht(id){
+  const s=SPIELE.find(x=>x.id===id);const d=SP(id);
+  spielId++;aktivSpiel=null;
+  const steuer=id==='regen'?`<div class="btns" style="justify-content:center"><button class="ghost" id="li" style="min-width:110px;font-size:26px">◀</button><button class="ghost" id="re" style="min-width:110px;font-size:26px">▶</button></div>`
+   :id==='laby'?`<div style="display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,60px);gap:8px;justify-content:center;margin-top:10px"><span></span><button class="ghost" data-d="0,-1" style="font-size:26px">▲</button><span></span><button class="ghost" data-d="-1,0" style="font-size:26px">◀</button><button class="ghost" data-d="0,1" style="font-size:26px">▼</button><button class="ghost" data-d="1,0" style="font-size:26px">▶</button></div>`:'';
+  $('#panel').innerHTML=`<h2>${s.sym} ${s.titel}</h2><p class="lead">${s.info}</p>
+   <div class="btns" style="margin:0 0 6px;align-items:center"><span class="klein" id="sinfo"><b>Rekord: ${d.best}</b> · noch ${rest(id)===99?'∞':rest(id)} Versuche</span></div>
+   <div style="position:relative"><canvas id="gcv" class="szene" style="touch-action:${id==='regen'?'pan-y':'manipulation'};-webkit-user-select:none;user-select:none" role="img" aria-label="Spielfeld ${s.titel}"></canvas>
+   <div id="govl" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"></div></div>
+   ${steuer}
+   <div class="btns"><button id="los">${rest(id)>0?'▶ Spielen':'Keine Versuche mehr'}</button><button class="ghost" id="zur">‹ Zurück zum Tresor</button></div>`;
+  $('#zur').onclick=()=>{spielId++;aktivSpiel=null;viewTresor()};
+  const los=$('#los');if(rest(id)<=0)los.disabled=true;
+  const ende=score=>{if(!LEHRER){d.runden.push(score);d.best=Math.max(d.best,score);changed();}
+    $('#sinfo').innerHTML=`<b>Rekord: ${d.best}</b> · noch ${rest(id)===99?'∞':rest(id)} Versuche`;
+    $('#govl').innerHTML=`<div style="background:rgba(14,34,64,.92);color:#fff;border:2px solid #E0A800;border-radius:14px;padding:16px 22px;text-align:center"><div style="font-size:15px;color:#BFD3EE;font-weight:700;letter-spacing:.08em">ERGEBNIS</div><div style="font-size:48px;font-weight:800;color:#FFE38A">${score}</div>${score>=d.best&&score>0?'<div style="font-weight:700">🏆 Neuer Rekord!</div>':''}</div>`;
+    los.disabled=rest(id)<=0;los.textContent=rest(id)>0?'▶ Nochmal':'Keine Versuche mehr';};
+  los.onclick=()=>{if(rest(id)<=0)return;los.disabled=true;$('#govl').innerHTML='';
+    if(id==='flappy')spielFlappy(ende);else if(id==='regen')spielRegen(ende);else spielLaby(ende);};
+  // Vorschaubild
+  const {c,w,h}=canvasVorbereiten($('#gcv'),spielHoehe(id));himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-24,w,24);emo(c,s.sym,w/2,h/2-10,64);txt(c,'Auf „Spielen“ tippen',w/2,h/2+60,18,'#FFE38A','center');
+}
+function spielHoehe(id){const w=$('#panel').clientWidth-40;if(id==='laby')return Math.round(Math.min(w,540)*15/17)+32;return Math.max(300,Math.min(440,Math.round(innerHeight*.55)))}
+
+/* ---------- 1) Flappy-Rentier ---------- */
+function spielFlappy(ende){
+  const my=++spielId;const cv=$('#gcv');const {c,w,h}=canvasVorbereiten(cv,spielHoehe('flappy'));
+  const boden=h-22,G=h*3.6,JUMP=-h*1.05,pw=58,gap=Math.max(118,h*.36),x=Math.max(70,w*.22),r=17;
+  let y=h*.45,vy=0,pipes=[],score=0,spawn=.6,last=null,laeuft=false,vorbei=false,tt=0;
+  const flap=()=>{if(vorbei)return;laeuft=true;vy=JUMP};
+  cv.onpointerdown=e=>{if(e.pointerType!=='mouse'||e.button===0)flap()};
+  aktivSpiel={key:e=>{if(e.code==='Space'||e.key==='ArrowUp'){flap();return true}}};
+  function zeichne(){himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,boden,w,h-boden);
+    pipes.forEach(p=>{c.fillStyle='#CFE7FF';c.fillRect(p.x+6,0,pw-12,p.gy);c.beginPath();c.moveTo(p.x+6,p.gy);c.lineTo(p.x+pw/2,p.gy+22);c.lineTo(p.x+pw-6,p.gy);c.closePath();c.fill();
+      const unten=p.gy+gap;c.fillStyle='#8A3B2A';c.fillRect(p.x,unten,pw,boden-unten);c.fillStyle='#6E2C1F';for(let yy=unten+12;yy<boden;yy+=14)c.fillRect(p.x,yy,pw,2);c.fillStyle='#F4F8FC';rr(c,p.x-4,unten-8,pw+8,12,5);c.fill()});
+    c.save();c.translate(x,y);c.rotate(Math.max(-.5,Math.min(.9,vy/(h*1.6))));c.scale(-1,1);emo(c,'🦌',0,0,38);c.restore();
+    txt(c,String(score),w/2,52,40,'#FFE38A','center');
+    if(!laeuft)txt(c,'Tippen zum Starten!',w/2,h/2+70,20,'#fff','center');}
+  function schritt(now){if(my!==spielId)return;if(last===null)last=now;const dt=Math.min(.033,(now-last)/1000);last=now;
+    if(laeuft&&!vorbei){tt+=dt;vy+=G*dt;y+=vy*dt;const v=150+Math.min(170,score*7);spawn-=dt;
+      if(spawn<=0){const min=h*.12,max=boden-gap-h*.1;pipes.push({x:w+10,gy:min+Math.random()*(max-min),ok:false});spawn=Math.max(1.05,1.75-score*.035)}
+      pipes.forEach(p=>{p.x-=v*dt;if(!p.ok&&p.x+pw<x-r){p.ok=true;score++}});pipes=pipes.filter(p=>p.x>-pw-10);
+      if(y-r<0){y=r;vy=0}let crash=y+r>boden;pipes.forEach(p=>{if(x+r-4>p.x&&x-r+4<p.x+pw&&(y-r+4<p.gy+10||y+r-4>p.gy+gap))crash=true});
+      if(crash){vorbei=true;zeichne();aktivSpiel=null;ende(score);return}}
+    zeichne();requestAnimationFrame(schritt)}
+  requestAnimationFrame(schritt);
+}
+
+/* ---------- 2) Geschenke-Regen ---------- */
+function spielRegen(ende){
+  const my=++spielId;const cv=$('#gcv');const {c,w,h}=canvasVorbereiten(cv,spielHoehe('regen'));
+  const DAUER=60,korbY=h-46,kb=Math.max(76,w*.13);let bx=w/2,ziel=w/2,items=[],score=0,leben=3,tt=0,dropT=.8,last=null,flash=0,links=false,rechts=false,vorbei=false,txts=[];
+  const setze=e=>{const r=cv.getBoundingClientRect();ziel=Math.max(kb/2,Math.min(w-kb/2,e.clientX-r.left))};
+  cv.onpointerdown=setze;cv.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons||e.pressure>0)setze(e)};
+  const li=$('#li'),re=$('#re');
+  li.onpointerdown=()=>links=true;re.onpointerdown=()=>rechts=true;[li,re].forEach(b=>{b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{links=false;rechts=false}});
+  aktivSpiel={key:e=>{if(e.key==='ArrowLeft'){links=true;return true}if(e.key==='ArrowRight'){rechts=true;return true}},keyup:e=>{if(e.key==='ArrowLeft')links=false;if(e.key==='ArrowRight')rechts=false}};
+  function zeichne(sx){himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-20,w,20);
+    c.save();c.translate(sx,34);c.scale(-1,1);emo(c,'🦌',-38,0,30);emo(c,'🛷',0,2,30);c.restore();emo(c,'🎅',sx+4,26,22);
+    items.forEach(it=>{if(it.k==='kohle'){c.fillStyle='#1A1A1A';c.beginPath();c.arc(it.x,it.y,13,0,7);c.fill();c.fillStyle='#FF6A3D';c.beginPath();c.arc(it.x+3,it.y-3,3,0,7);c.fill()}else emo(c,it.k==='stern'?'⭐':'🎁',it.x,it.y,it.k==='stern'?28:30)});
+    emo(c,'🧝',bx,korbY-26,30);c.fillStyle='#8B5A2B';rr(c,bx-kb/2,korbY-6,kb,22,6);c.fill();c.fillStyle='#A9713B';for(let i=6;i<kb-4;i+=10)c.fillRect(bx-kb/2+i,korbY-4,3,18);
+    txts.forEach(t=>txt(c,t.t,t.x,t.y,18,t.c,'center'));
+    txt(c,'🎁 '+score,14,30,22,'#FFE38A');txt(c,'❤'.repeat(leben),w-14,30,20,'#FF6A6A','right');txt(c,Math.max(0,Math.ceil(DAUER-tt))+' s',w-14,56,16,'#BFD3EE','right');
+    if(flash>0){c.fillStyle='rgba(180,35,24,'+(flash*.5)+')';c.fillRect(0,0,w,h)}}
+  function schritt(now){if(my!==spielId)return;if(last===null)last=now;const dt=Math.min(.033,(now-last)/1000);last=now;tt+=dt;
+    const sx=w/2+(w/2-60)*Math.sin(tt*(.9+tt*.012));
+    if(links)ziel=Math.max(kb/2,ziel-w*1.1*dt);if(rechts)ziel=Math.min(w-kb/2,ziel+w*1.1*dt);bx+=(ziel-bx)*Math.min(1,dt*18);
+    dropT-=dt;if(dropT<=0){const r=Math.random();items.push({x:sx,t:0,k:r<.22+Math.min(.18,tt*.004)?'kohle':r>.93?'stern':'geschenk'});dropT=Math.max(.38,1.0-tt*.012)}
+    const gpx=h*(.55+tt*.012);
+    items.forEach(it=>{it.t+=dt;it.y=50+.5*gpx*it.t*it.t;
+      if(!it.weg&&it.y>korbY-12&&it.y<korbY+16&&Math.abs(it.x-bx)<kb/2+6){it.weg=true;
+        if(it.k==='kohle'){leben--;flash=1;txts.push({t:'Kohle! −❤',x:bx,y:korbY-50,c:'#FF9A8A',l:.8})}
+        else{const p=it.k==='stern'?3:1;score+=p;txts.push({t:'+'+p,x:bx,y:korbY-50,c:'#FFE38A',l:.6})}}});
+    items=items.filter(it=>!it.weg&&it.y<h+20);txts.forEach(t=>{t.l-=dt;t.y-=40*dt});txts=txts.filter(t=>t.l>0);flash=Math.max(0,flash-dt*2.5);
+    if(!vorbei&&(leben<=0||tt>=DAUER)){vorbei=true;zeichne(sx);aktivSpiel=null;ende(score);return}
+    zeichne(sx);requestAnimationFrame(schritt)}
+  requestAnimationFrame(schritt);
+}
+
+/* ---------- 3) Rudolphs Labyrinth ---------- */
+const LAB=["#################","#o......#......o#","#.##.##.#.##.##.#","#...............#","#.##.#.###.#.##.#","#....#..#..#....#","####.##.#.##.####"," ......M.M...... ","####.#.###.#.####","#....#.....#....#","#.##.###.###.##.#","#o.#....R....#.o#","##.#.#.###.#.#.##","#....#..#..#....#","#################"];
+function spielLaby(ende){
+  const my=++spielId;const cv=$('#gcv');const H=LAB.length,Wd=LAB[0].length;
+  const {c,w,h}=canvasVorbereiten(cv,spielHoehe('laby'));const cs=Math.floor(Math.min(w/Wd,(h-32)/H));const ox=Math.floor((w-cs*Wd)/2),oy=30;
+  const frei=(x,y)=>{if(y<0||y>=H)return false;x=(x+Wd)%Wd;return LAB[y][x]!=='#'};
+  let punkte,score=0,leben=3,level=1,last=null,angst=0,pause=0,vorbei=false,txts=[];
+  const ladePunkte=()=>{punkte={};LAB.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.'||ch==='o')punkte[x+','+y]=ch}))};
+  const start={};LAB.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='R')start.R=[x,y]}));const home=[[7,7],[9,7],[8,9]];
+  let ru,mon;
+  const neu=()=>{ru={x:start.R[0],y:start.R[1],nx:start.R[0],ny:start.R[1],p:0,dx:0,dy:0,wx:0,wy:0};
+    mon=home.map((hp,i)=>({x:hp[0],y:hp[1],nx:hp[0],ny:hp[1],p:0,dx:0,dy:0,weg:0,warte:1.2+i*1.5}));pause=1.2};
+  ladePunkte();neu();
+  const setW=(dx,dy)=>{ru.wx=dx;ru.wy=dy;if(dx===-ru.dx&&dy===-ru.dy&&(dx||dy)&&ru.p>0){const tx=ru.x,ty=ru.y;ru.x=ru.nx;ru.y=ru.ny;ru.nx=tx;ru.ny=ty;ru.dx=dx;ru.dy=dy;ru.p=1-ru.p}};
+  document.querySelectorAll('[data-d]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();const [dx,dy]=b.dataset.d.split(',').map(Number);setW(dx,dy)});
+  aktivSpiel={key:e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){setW(m[0],m[1]);return true}}};
+  let sx0=null,sy0=null;cv.onpointerdown=e=>{sx0=e.clientX;sy0=e.clientY};cv.onpointerup=e=>{if(sx0===null)return;const dx=e.clientX-sx0,dy=e.clientY-sy0;sx0=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;if(Math.abs(dx)>Math.abs(dy))setW(Math.sign(dx),0);else setW(0,Math.sign(dy))};
+  const pos=e=>{let x=e.x+(e.nx-e.x)*e.p;if(Math.abs(e.nx-e.x)>1){const dir=e.x===0?-1:1;x=e.p<.5?e.x+dir*e.p:e.nx-dir*(1-e.p)}return [x,e.y+(e.ny-e.y)*e.p]};
+  function ankommen(e){e.x=(e.nx+Wd)%Wd;e.y=e.ny;e.p=0}
+  function weiterRu(){if(ru.p>0)return;
+    if((ru.wx||ru.wy)&&frei(ru.x+ru.wx,ru.y+ru.wy)){ru.dx=ru.wx;ru.dy=ru.wy}
+    if((ru.dx||ru.dy)&&frei(ru.x+ru.dx,ru.y+ru.dy)){ru.nx=ru.x+ru.dx;ru.ny=ru.y+ru.dy;if(ru.nx<0)ru.nx=Wd-1;if(ru.nx>=Wd)ru.nx=0}else{ru.nx=ru.x;ru.ny=ru.y}}
+  function weiterMon(m){const opt=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>frei(m.x+d[0],m.y+d[1]));let o=opt.filter(d=>!(d[0]===-m.dx&&d[1]===-m.dy));if(!o.length)o=opt;
+    let d;if(angst>0||Math.random()<.28)d=o[Math.floor(Math.random()*o.length)];
+    else{let best=1e9;o.forEach(q=>{const dd=Math.hypot(m.x+q[0]-ru.x,m.y+q[1]-ru.y);if(dd<best){best=dd;d=q}})}
+    m.dx=d[0];m.dy=d[1];m.nx=m.x+d[0];m.ny=m.y+d[1];if(m.nx<0)m.nx=Wd-1;if(m.nx>=Wd)m.nx=0}
+  function bewege(e,v,dt,ist){if(e.nx===e.x&&e.ny===e.y){ist?weiterRu():weiterMon(e);if(e.nx===e.x&&e.ny===e.y)return}
+    e.p+=v*dt;while(e.p>=1){const rest=e.p-1;ankommen(e);if(ist){const k=e.x+','+e.y;if(punkte[k]){if(punkte[k]==='o'){angst=6;score+=5}else score+=1;delete punkte[k]}weiterRu()}else weiterMon(e);
+      if(e.nx===e.x&&e.ny===e.y)break;e.p=rest}}
+  function zeichne(){c.fillStyle='#0E2240';c.fillRect(0,0,w,h);
+    for(let y=0;y<H;y++)for(let x=0;x<Wd;x++)if(LAB[y][x]==='#'){c.fillStyle='#1F4E8C';rr(c,ox+x*cs+1,oy+y*cs+1,cs-2,cs-2,cs*.25);c.fill()}
+    Object.keys(punkte).forEach(k=>{const [x,y]=k.split(',').map(Number);const cx=ox+(x+.5)*cs,cy=oy+(y+.5)*cs;if(punkte[k]==='o'){if(Math.floor(performance.now()/250)%2)emo(c,'⭐',cx,cy,cs*.8)}else{c.fillStyle='#FFE38A';c.beginPath();c.arc(cx,cy,Math.max(2,cs*.1),0,7);c.fill()}});
+    mon.forEach(m=>{if(m.weg>0)return;const [x,y]=pos(m);emo(c,angst>0?(angst<1.5&&Math.floor(performance.now()/150)%2?'⛄':'🥶'):'⛄',ox+(x+.5)*cs,oy+(y+.5)*cs,cs*.92)});
+    const [rx,ry]=pos(ru);c.save();c.translate(ox+(rx+.5)*cs,oy+(ry+.5)*cs);if(ru.dx>0)c.scale(-1,1);emo(c,'🦌',0,0,cs*.95);c.restore();
+    txts.forEach(t=>txt(c,t.t,t.x,t.y,16,'#FFE38A','center'));
+        txt(c,'✨ '+score+'   ❤ '+leben+'   Level '+level,ox+4,21,15,'#fff');
+    if(pause>0&&!vorbei)txt(c,'Los geht’s!',w/2,oy+cs*7.7,22,'#FFE38A','center')}
+  function schritt(now){if(my!==spielId)return;if(last===null)last=now;const dt=Math.min(.033,(now-last)/1000);last=now;
+    if(pause>0){pause-=dt;zeichne();requestAnimationFrame(schritt);return}
+    angst=Math.max(0,angst-dt);const vR=5+level*.4,vM=(angst>0?2.6:3.6+level*.45);
+    bewege(ru,vR,dt,true);
+    mon.forEach(m=>{if(m.weg>0){m.weg-=dt;if(m.weg<=0){m.x=m.nx=8;m.y=m.ny=7;m.p=0}return}if(m.warte>0){m.warte-=dt;return}bewege(m,vM,dt,false)});
+    const [rx,ry]=pos(ru);
+    for(const m of mon){if(m.weg>0||m.warte>0)continue;const [mx,my2]=pos(m);if(Math.hypot(mx-rx,my2-ry)<.6){
+      if(angst>0){m.weg=3;score+=20;txts.push({t:'+20',x:ox+(mx+.5)*cs,y:oy+(my2+.5)*cs,l:.8})}
+      else{leben--;if(leben<=0){vorbei=true;zeichne();aktivSpiel=null;ende(score);return}neu();break}}}
+    if(!Object.keys(punkte).length){level++;score+=25;ladePunkte();neu();txts.push({t:'Level geschafft! +25',x:w/2,y:h/2,l:1.5})}
+    txts.forEach(t=>{t.l-=dt;t.y-=30*dt});txts=txts.filter(t=>t.l>0);
+    zeichne();requestAnimationFrame(schritt)}
+  requestAnimationFrame(schritt);
+}
+
+/* ---------- Kopf, Navigation ---------- */
+function punkte(){let p=ST.um.pts;MIS.forEach(mi=>{const m=M(mi.id);mi.fragen.forEach((_,k)=>{p+=F_(m,k).pts||0})});return p+(ST.tresor?ST.tresorPts:0)}
+const PUNKTE_MAX=UM_MAX+MIS.reduce((n,mi)=>n+mi.fragen.length*PMAX_F,0)+5;
+function renderKopf(){$('#punkte').textContent=punkte();
+  $('#code').innerHTML=MIS.map(mi=>`<span class="ziffer${misDone(mi)?' da':''}" style="display:inline-flex;margin-right:6px" title="${mi.titel}">${misDone(mi)?mi.ziffer:mi.sym}</span>`).join('')}
+const NAV=[{sym:'🔁',t:'Warm-up'}].concat(MIS.map(x=>({sym:x.sym,t:x.titel}))).concat([{sym:'🔐',t:'Tresor'}]);
+function istDone(i){return i===0?ST.um.done:i<=MIS.length?misDone(MIS[i-1]):ST.tresor}
+function dots(){$('#dots').innerHTML=NAV.map((n,i)=>`<button class="dot${i===cur?' cur':''}${istDone(i)?' done':''}${i===NAV.length-1&&!alleMis()&&!LEHRER?' zu':''}" data-i="${i}" aria-label="${n.t}" title="${n.t}">${n.sym}</button>`).join('');
+  document.querySelectorAll('#dots .dot').forEach(b=>b.onclick=()=>gehe(+b.dataset.i))}
+function gehe(i){animId++;spielId++;aktivSpiel=null;cur=i;dots();if(i===0)viewUmstellen();else if(i<=MIS.length)viewMission(i-1);else viewTresor();window.scrollTo(0,0)}
+addEventListener('resize',()=>{if(cur>=1&&cur<=MIS.length)szeneStatisch(MIS[cur-1].szene)});
+
+/* Schneeflocken im Kopf */
+(function(){const k=$('#kopf');for(let i=0;i<14;i++){const s=document.createElement('span');s.className='flocke';s.textContent='❄';s.style.left=(i*7.3%100)+'%';s.style.fontSize=(10+(i%4)*3)+'px';s.style.animationDuration=(6+(i%5)*1.7)+'s';s.style.animationDelay=(-i*0.9)+'s';k.appendChild(s)}})();
+
+/* ---------- Speichern ---------- */
+function getState(){
+  const erledigt=NAV.map((n,i)=>istDone(i)?n.t:null).filter(Boolean);
+  const details={};MIS.forEach(mi=>{const m=M(mi.id);details[mi.titel]=mi.fragen.map((q,k)=>{const f=F_(m,k);return (f.ok?'✔ ':'') +q.l+' = '+(f.v||'–')+' '+q.u+(f.vers?' ('+f.vers+' Fehlversuche)':'')}).join(' · ')});
+  details['Warm-up']=ST.um.pts+' / '+UM_MAX+' Schritte auf Anhieb';details['Tresor']=ST.tresor?'geöffnet':'zu';
+  SPIELE.forEach(sp=>{const d=SP(sp.id);if(d.runden.length)details['Spiel: '+sp.titel]='Rekord '+d.best+' · Runden: '+d.runden.join(', ')});
+  return {punkte:punkte(),max:PUNKTE_MAX,stationen:NAV.map(n=>n.t),erledigt,details,daten:{ST:ST}};
+}
+function setState(s){try{if(s&&s.daten&&s.daten.ST){const n=s.daten.ST;ST.um=Object.assign(ST.um,n.um||{});ST.m=n.m||{};ST.tresor=!!n.tresor;ST.tresorPts=n.tresorPts||0;ST.tresorVers=n.tresorVers||0;ST.spiele=n.spiele||{};ST.konfettiGesehen=!!n.konfettiGesehen}}catch(e){}
+  bereit=true;renderKopf();gehe(cur)}
+
+/* ---------- Lehreransicht (#lehrer, nur mit Code, nicht in der Schüler-App) ---------- */
+function lehrerBanner(){if(document.getElementById('lehrerBanner'))return;const b=document.createElement('div');b.id='lehrerBanner';
+  b.textContent=APP_LEHRER?'LEHRER-TESTANSICHT – alles offen, Lösungswege sichtbar':'LEHRERANSICHT – alles offen, Lösungswege sichtbar · nichts wird gespeichert';
+  b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:60;background:#13305A;color:#fff;text-align:center;font:600 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;padding:6px 10px;pointer-events:none';document.body.appendChild(b)}
+if(LEHRER)lehrerBanner();
+(function(){
+  const LKEY='physik-lehreransicht';
+  function an(){LEHRER=true;lehrerBanner();gehe(cur)}
+  function pruefen(){
+    if(!/lehrer/i.test(location.hash)||LEHRER)return;
+    if(window.parent!==window)return;
+    try{const t=+localStorage.getItem(LKEY);if(t&&Date.now()-t<12*3600*1000){an();return}}catch(e){}
+    const H=8593057088301367;
+    const hx=(s)=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);};
+    const gt=document.createElement('div');
+    gt.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(6,8,11,.9);display:flex;align-items:center;justify-content:center';
+    gt.innerHTML='<form style="background:#fff;border-radius:16px;padding:24px;width:min(92vw,340px);text-align:center"><h2 style="margin:0 0 6px;color:#13305A;font-size:22px">Lehreransicht</h2><p style="margin:0 0 14px;color:#37465A;font-size:15px">Bitte Lehrer-Code eingeben.</p><input type="password" inputmode="numeric" autocomplete="off" aria-label="Lehrer-Code" style="width:100%;font-size:22px;text-align:center;letter-spacing:6px;padding:10px;border:2px solid #A7B7CA;border-radius:10px"><p class="err" style="min-height:20px;margin:10px 0 0;color:#B42318;font-size:14px"></p><div class="btns" style="justify-content:center"><button type="button" class="ghost">Abbrechen</button><button>Öffnen</button></div></form>';
+    document.body.appendChild(gt);
+    const f=gt.querySelector('form'),inp=gt.querySelector('input'),err=gt.querySelector('.err');let fails=0,warten=0;
+    setTimeout(()=>{try{inp.focus()}catch(e){}},50);
+    gt.querySelector('button[type=button]').onclick=()=>{gt.remove();history.replaceState(null,'',location.pathname+location.search)};
+    f.onsubmit=e=>{e.preventDefault();if(Date.now()<warten)return;
+      if(hx('physik-lehrer:'+inp.value.trim())===H){try{localStorage.setItem(LKEY,String(Date.now()))}catch(x){}gt.remove();an()}
+      else{fails++;inp.value='';err.textContent=fails>=3?'Falscher Code. Bitte kurz warten.':'Falscher Code.';if(fails>=3)warten=Date.now()+Math.min(30000,fails*3000)}};
+  }
+  addEventListener('hashchange',pruefen);
+  pruefen();
+})();
+
+renderKopf();gehe(0);
+if(!(LEHRER&&!APP_LEHRER)&&!/lehrer/i.test(location.hash)&&window.AppBridge&&AppBridge.register){try{AppBridge.register({getState:getState,setState:setState})}catch(e){}}
+window.__pol={ST:()=>ST,getState,setState,gehe,CODE};
+})();
+</script>
+</body>
+</html>
