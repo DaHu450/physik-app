@@ -40,6 +40,14 @@ nav button .done{color:var(--green);font-weight:700}
 nav button[aria-selected="true"] .done{color:var(--bg)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 section.st{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.gwst h2{margin-bottom:6px}
+.gwrow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.gwl,.gwsl label{font-weight:700;font-size:14px;min-width:3.6em}
+.chips.sm{margin-top:0;gap:6px}
+.chips.sm button{font-size:14px;padding:4px 10px;min-height:36px}
+.gwsl{display:grid;grid-template-columns:3.6em auto minmax(0,1fr) auto 5.2em;gap:8px;align-items:center;margin-top:8px}
+.gwsl output{font-family:var(--f-mono);font-size:15px;text-align:right;white-space:nowrap}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
 section.st.single{grid-template-columns:minmax(0,1fr);max-width:820px}
 @media (max-width:900px){section.st{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:901px){.stage{position:sticky;top:10px}}
@@ -176,19 +184,30 @@ input[type=range]{accent-color:var(--accent)}
   <div class="card" id="t1"></div>
 </section>
 
-<section class="st" id="s7" hidden>
+<section class="st" id="s8" hidden>
   <div class="card stage">
+    <h2>Der Photonen-Automat</h2>
+    <p class="lead">Dasselbe Licht läuft in zwei Automaten. Oben eine Spardose, die alles sammelt (Wellenmodell). Unten ein Automat, der jede Münze einzeln prüft (Photonen). Ein Ticket ist ein ausgelöstes Elektron.</p>
+    <canvas id="c8" height="380"></canvas>
+    <div class="slider"><label for="auL">Farbe</label><input type="range" id="auL" min="200" max="700" step="5" value="630"><output id="auLO"></output></div>
+    <div class="slider"><label for="auI">Helligkeit</label><input type="range" id="auI" min="1" max="12" step="1" value="10"><output id="auIO"></output></div>
+    <div class="chips" id="auMat"></div>
+    <div class="chips" id="auPre"></div>
+    <div class="row" style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" id="auChg" style="width:22px;height:22px;accent-color:var(--navy)"> Wechselgeld zeigen</label><button class="btn ghost" type="button" id="auReset">Zurücksetzen</button></div>
+    <div class="read" id="auRead"></div>
+    <div class="merk"><b>Die Regel des Automaten:</b> Er sammelt nicht und wechselt nicht zusammen. Jede Münze muss allein reichen. Münze = Photon, Wert = Energie h·f (1 € ≙ 1 eV), Münzen pro Sekunde = Helligkeit, Ticketpreis = Ablösearbeit, Ticket = Elektron, Wechselgeld = Bewegungsenergie.</div>
+  </div>
+  <div class="card" id="t8"></div>
+</section>
+
+<section class="st" id="s7" hidden>
+  <div class="card stage gwst">
     <h2>Die Grenzwellenlänge</h2>
-    <canvas id="c7" height="250"></canvas>
-    <canvas id="c7b" height="78" style="margin-top:8px"></canvas>
-    <p class="small" style="margin:10px 0 4px">Metall auf dem Elektroskop (negativ geladen):</p>
-    <div class="chips" id="gwMat"></div>
-    <p class="small" style="margin:10px 0 4px">Lichtquellen vom Arbeitsblatt:</p>
-    <div class="chips" id="gwSrc"></div>
-    <div class="slider"><label for="gwL">Wellenlänge λ</label><input type="range" id="gwL" min="200" max="750" step="1" value="450"><output id="gwLO"></output></div>
-    <div class="row" style="margin:2px 0 0"><button class="btn ghost" type="button" id="gwM">−1 nm</button><button class="btn ghost" type="button" id="gwP">+1 nm</button></div>
-    <div class="slider"><label for="gwI">Helligkeit</label><input type="range" id="gwI" min="1" max="10" step="1" value="5"><output id="gwIO"></output></div>
-    <div class="read" id="gwRead"></div>
+    <canvas id="c7" height="252"></canvas>
+    <div class="gwrow"><span class="gwl">Metall</span><div class="chips sm" id="gwMat"></div></div>
+    <div class="gwrow"><span class="gwl">Licht</span><div class="chips sm" id="gwSrc"></div></div>
+    <div class="gwsl"><label for="gwL">λ</label><button class="btn ghost sm" type="button" id="gwM">−1</button><input type="range" id="gwL" min="200" max="750" step="1" value="450"><button class="btn ghost sm" type="button" id="gwP">+1</button><output id="gwLO"></output></div>
+    <div class="gwsl"><label for="gwI">hell</label><span></span><input type="range" id="gwI" min="1" max="10" step="1" value="5"><span></span><output id="gwIO"></output></div>
   </div>
   <div class="card" id="t7"></div>
 </section>
@@ -550,49 +569,115 @@ function phDraw() {
 
 /* ---------- 1b Grenzwellenlänge ---------- */
 const GWM = { Zn: ['Zink', 288], Na: ['Natrium', 540], Cs: ['Cäsium', 640] }; // Grenzwellenlängen in nm (versteckt, die Schüler finden sie selbst)
-const GWS = [[254, 'UV-Lampe 254 nm'], [465, 'blaue LED 465 nm'], [525, 'grüne LED 525 nm'], [630, 'rote LED 630 nm']];
+const GWS = [[254, 'UV 254'], [465, 'blau 465'], [525, 'grün 525'], [630, 'rot 630']];
 const GW = { mat: 'Zn', lam: 450, I: 5, dots: [], t: 0, n: 0, rate: 0, q: 1 };
 const gwOn = () => GW.lam < GWM[GW.mat][1] && GW.q > 0;
 function gwDraw() {
-  const [x, w, h] = fit($('#c7')), ink = cv('--ink'), mu = cv('--muted'), cx = w * .62, py = 74, c = rgb(GW.lam), on = gwOn();
-  x.font = '13px ' + cv('--f-mono');
-  const lx = Math.max(44, w * .13), ly = 48, a = .12 + GW.I * .05;
+  const [x, w, h] = fit($('#c7')), ink = cv('--ink'), mu = cv('--muted'), c = rgb(GW.lam), on = gwOn();
+  const cx = w * .66, py = 82, top = 192;
+  x.fillStyle = ink; x.font = 'bold 14px ' + cv('--f-body'); x.fillText(GWM[GW.mat][0] + ' · ' + GW.lam + ' nm (' + farbe(GW.lam) + ') · Helligkeit ' + GW.I, 10, 18);
+  x.font = 'bold 15px ' + cv('--f-body'); x.fillStyle = GW.q <= 0 ? mu : on ? cv('--good') : cv('--bad');
+  x.fillText(GW.q <= 0 ? 'Platte entladen (neu einstellen lädt sie wieder auf)' : on ? 'Elektronen treten aus: etwa ' + GW.rate + ' pro Sekunde' : 'kein einziges Elektron', 10, 38);
+  const lx = Math.max(40, w * .14), ly = 116;
   const g = x.createLinearGradient(lx, ly, cx, py); g.addColorStop(0, css(c, .35 + GW.I * .06)); g.addColorStop(1, css(c, .15));
-  x.globalAlpha = a + .3; x.fillStyle = g; x.beginPath(); x.moveTo(lx + 16, ly - 6); x.lineTo(cx + 62, py - 8); x.lineTo(cx - 62, py + 2); x.lineTo(lx + 8, ly + 16); x.fill(); x.globalAlpha = 1;
-  x.fillStyle = css(c); x.beginPath(); x.arc(lx, ly, 17, 0, 7); x.fill(); x.strokeStyle = mu; x.lineWidth = 1; x.stroke();
-  x.fillStyle = ink; x.fillText(GW.lam + ' nm', lx - 26, ly + 36); x.fillStyle = mu; x.fillText(farbe(GW.lam), lx - 26, ly + 52);
-  x.fillStyle = '#9AA7B5'; x.fillRect(cx - 60, py - 6, 120, 9); x.fillStyle = ink; x.fillText(GWM[GW.mat][0], cx + 68, py + 4);
-  x.strokeStyle = ink; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, py + 3); x.lineTo(cx, py + 150); x.stroke();
-  x.lineWidth = 2; x.strokeStyle = mu; x.beginPath(); x.arc(cx, py + 110, 62, 0, 7); x.stroke();
-  const za = rad(8 + 52 * GW.q); x.strokeStyle = cv('--orange'); x.lineWidth = 4; x.beginPath(); x.moveTo(cx, py + 80); x.lineTo(cx + 62 * Math.sin(za), py + 80 + 62 * Math.cos(za)); x.stroke();
-  x.fillStyle = cv('--blue'); x.font = 'bold 17px ' + cv('--f-mono'); const nq = Math.round(GW.q * 7); for (let i = 0; i < nq; i++) x.fillText('−', cx - 52 + i * 16, py - 12);
-  GW.dots.forEach(d => { x.beginPath(); x.arc(d.x, d.y, 3.5, 0, 7); x.fill(); });
-  x.font = 'bold 15px ' + cv('--f-body'); x.fillStyle = on ? cv('--good') : cv('--bad');
-  x.fillText(GW.q <= 0 ? 'Platte entladen' : on ? 'Elektronen treten aus' : 'kein einziges Elektron', 12, h - 12);
-}
-function gwBar() { // Spektrum 200–750 nm mit Markierung der eingestellten Wellenlänge
-  const [x, w, h] = fit($('#c7b')), X0 = 10, W = w - 20, X = l => X0 + (l - 200) / 550 * W, mu = cv('--muted'), ink = cv('--ink');
-  for (let i = 0; i < W; i++) { const l = 200 + i / W * 550; x.fillStyle = css(rgb(l), l < 380 || l > 750 ? .5 : 1); x.fillRect(X0 + i, 6, 1.3, 26); }
-  x.fillStyle = mu; x.font = '12px ' + cv('--f-mono'); x.textAlign = 'center';
-  for (let l = 200; l <= 750; l += 50) { x.fillRect(X(l), 32, 1, 5); x.fillText(l, X(l), 50); }
-  x.fillText('UV', X(290), 23); x.fillStyle = '#fff'; x.fillText('sichtbar', X(565), 23);
-  const m = X(GW.lam); x.strokeStyle = ink; x.lineWidth = 2.5; x.beginPath(); x.moveTo(m, 2); x.lineTo(m, 36); x.stroke();
-  x.fillStyle = ink; x.font = 'bold 13px ' + cv('--f-mono'); x.fillText('▲ ' + GW.lam + ' nm', Math.min(w - 50, Math.max(50, m)), 70); x.textAlign = 'start';
+  x.globalAlpha = .42 + GW.I * .05; x.fillStyle = g; x.beginPath(); x.moveTo(lx + 14, ly - 8); x.lineTo(cx + 56, py - 8); x.lineTo(cx - 56, py + 2); x.lineTo(lx + 6, ly + 14); x.fill(); x.globalAlpha = 1;
+  x.fillStyle = css(c); x.beginPath(); x.arc(lx, ly, 15, 0, 7); x.fill(); x.strokeStyle = mu; x.lineWidth = 1; x.stroke();
+  x.fillStyle = mu; x.font = '12px ' + cv('--f-mono'); x.fillText('Lampe', lx - 20, ly + 32);
+  x.fillStyle = '#9AA7B5'; x.fillRect(cx - 55, py - 6, 110, 8); x.fillStyle = ink; x.font = '13px ' + cv('--f-mono'); x.fillText(GWM[GW.mat][0], cx + 60, py + 2);
+  x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(cx, py + 2); x.lineTo(cx, py + 100); x.stroke();
+  x.lineWidth = 2; x.strokeStyle = mu; x.beginPath(); x.arc(cx, py + 70, 38, 0, 7); x.stroke();
+  const za = rad(8 + 52 * GW.q); x.strokeStyle = cv('--orange'); x.lineWidth = 3.5; x.beginPath(); x.moveTo(cx, py + 50); x.lineTo(cx + 40 * Math.sin(za), py + 50 + 40 * Math.cos(za)); x.stroke();
+  x.fillStyle = cv('--blue'); x.font = 'bold 15px ' + cv('--f-mono'); const nq = Math.round(GW.q * 6); for (let i = 0; i < nq; i++) x.fillText('−', cx - 48 + i * 16, py - 10);
+  GW.dots.forEach(d => { x.beginPath(); x.arc(d.x, d.y, 3, 0, 7); x.fill(); });
+  const X0 = 10, W = w - 20, X = l => X0 + (l - 200) / 550 * W;
+  for (let i = 0; i < W; i++) { const l = 200 + i / W * 550; x.fillStyle = css(rgb(l), l < 380 ? .5 : 1); x.fillRect(X0 + i, top, 1.3, 22); }
+  x.fillStyle = mu; x.font = '11px ' + cv('--f-mono'); x.textAlign = 'center';
+  for (let l = 200; l <= 750; l += 50) { x.fillRect(X(l), top + 22, 1, 4); if (w > 420 || l % 100 === 0) x.fillText(l, X(l), top + 38); }
+  x.fillStyle = '#3A2A6E'; x.fillText('UV', X(290), top + 15);
+  const m = X(GW.lam); x.strokeStyle = ink; x.lineWidth = 2.5; x.beginPath(); x.moveTo(m, top - 4); x.lineTo(m, top + 26); x.stroke();
+  x.fillStyle = ink; x.font = 'bold 12px ' + cv('--f-mono'); x.fillText('▼', m, top - 6);
+  x.textAlign = 'right'; x.fillStyle = mu; x.font = '11px ' + cv('--f-mono'); x.fillText('Wellenlänge in nm', w - 10, h - 2); x.textAlign = 'start';
 }
 function gwStep(dt) {
-  const cx = $('#c7').clientWidth * .62; GW.t += dt;
+  const cx = $('#c7').clientWidth * .66; GW.t += dt;
   if (gwOn()) GW.q = Math.max(0, GW.q - dt * .006 * GW.I);
-  if (gwOn() && Math.random() < .1 * GW.I) { GW.dots.push({ x: cx - 55 + Math.random() * 110, y: 66, vx: (Math.random() - .5) * 60, vy: -40 - Math.random() * 50 }); GW.n++; }
+  if (gwOn() && Math.random() < .1 * GW.I) { GW.dots.push({ x: cx - 50 + Math.random() * 100, y: 74, vx: (Math.random() - .5) * 60, vy: -40 - Math.random() * 50 }); GW.n++; }
   if (GW.t > 1) { GW.rate = GW.n; GW.n = 0; GW.t = 0; gwRead(); }
-  GW.dots.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; }); GW.dots = GW.dots.filter(d => d.y > -5);
+  GW.dots.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; }); GW.dots = GW.dots.filter(d => d.y > 46);
   if (!S.x.gw[GW.mat]) { S.x.gw[GW.mat] = 1; appChanged(); gwRead(); }
 }
-function gwRead() {
-  $('#gwLO').textContent = GW.lam + ' nm'; $('#gwIO').textContent = GW.I + ' von 10';
-  $('#gwRead').innerHTML = `${GWM[GW.mat][0]} · λ = <b>${GW.lam} nm</b> (${farbe(GW.lam)}) · Helligkeit ${GW.I} von 10<br>Austretende Elektronen: <b>${gwOn() ? 'ja, etwa ' + GW.rate + ' pro Sekunde' : GW.q <= 0 ? 'keine mehr, die Platte ist entladen (neu einstellen lädt sie wieder auf)' : 'keine'}</b>`;
-}
-const gwAll = () => { gwRead(); chips('#gwSrc', GWS, () => GW.lam, k => gwSet(+k)); if (active === 's7') { gwDraw(); gwBar(); } };
+function gwRead() { $('#gwLO').textContent = GW.lam + ' nm'; $('#gwIO').textContent = GW.I + '/10'; }
+const gwAll = () => { gwRead(); chips('#gwSrc', GWS, () => GW.lam, k => gwSet(+k)); if (active === 's7') gwDraw(); };
 const gwSet = l => { GW.lam = Math.max(200, Math.min(750, l)); $('#gwL').value = GW.lam; GW.dots = []; GW.q = 1; gwAll(); };
+
+/* ---------- Photonen-Automat (s8) ---------- */
+const AUM = { zn: ['Zink', 4.3], na: ['Natrium', 2.3], cs: ['Cäsium', 1.9] };
+const AU = { lam: 630, I: 10, mat: 'zn', chg: false, t: 0, fill: 0, next: .2, coins: [], tk: [], wtk: [], rej: [], nA: 0, nB: 0, fA: null, fB: null, back: 0 };
+const auEv = l => 1240 / l, auEur = v => fmt(v, 2) + ' €';
+function auCol(l, a = 1) { const c = rgb(l); return `rgba(${c.map(v => Math.round(v * 255)).join(',')},${a})`; }
+function auReset() { Object.assign(AU, { t: 0, fill: 0, next: .2, coins: [], tk: [], wtk: [], rej: [], nA: 0, nB: 0, fA: null, fB: null, back: 0 }); auRead(); }
+function auRead() {
+  const v = auEv(AU.lam), p = AUM[AU.mat][1];
+  $('#auLO').textContent = AU.lam + ' nm'; $('#auIO').textContent = AU.I + ' /s';
+  $('#auRead').innerHTML = `Münzwert: ${auEur(v)} · Ticket: ${auEur(p)}` + (AU.chg ? ` · Wechselgeld: ${v >= p ? auEur(v - p) : '–'}` : '');
+}
+function auGeo(w, h) { const n = w < 520; return { n, lh: h / 2, lx: w * .09, mx: w * (n ? .44 : .56), mw: w * (n ? .26 : .18) }; }
+function auStep(dt) {
+  const c = $('#c8'), g = auGeo(c.clientWidth, 380), p = AUM[AU.mat][1];
+  AU.t += dt; AU.fill += .09 * AU.I * dt;
+  if (AU.fill >= p) { AU.fill -= p; AU.nA++; if (AU.fA === null) AU.fA = AU.t; AU.wtk.push({ x: g.mx + g.mw / 2, y: g.lh * .26, vx: 55, vy: -80, a: 1 }); }
+  AU.next -= dt;
+  while (AU.next <= 0) { AU.next += -Math.log(1 - Math.random()) / AU.I; AU.coins.push({ p: 0, v: auEv(AU.lam), l: AU.lam, dy: (Math.random() - .5) * 16 }); }
+  AU.coins.forEach(k => k.p += dt / .9);
+  AU.coins.filter(k => k.p >= 1).forEach(k => {
+    if (k.v >= p) { AU.nB++; if (AU.fB === null) AU.fB = AU.t; const ch = k.v - p, sp = 40 + 90 * Math.sqrt(ch); AU.tk.push({ x: g.mx + g.mw / 2, y: g.lh * 1.26, vx: sp * .6, vy: -sp, a: 1, ch }); }
+    else { AU.back++; AU.rej.push({ x: g.mx - 6, y: g.lh * 1.45, vy: 0, l: k.l, a: 1 }); }
+  });
+  AU.coins = AU.coins.filter(k => k.p < 1);
+  [...AU.tk, ...AU.wtk].forEach(k => { k.x += k.vx * dt; k.y += k.vy * dt; k.a -= dt * .55; });
+  AU.tk = AU.tk.filter(k => k.a > 0); AU.wtk = AU.wtk.filter(k => k.a > 0);
+  AU.rej.forEach(r => { r.vy += 600 * dt; r.y += r.vy * dt; r.a -= dt * .9; }); AU.rej = AU.rej.filter(r => r.a > 0);
+}
+function auDraw() {
+  const [x, w, h] = fit($('#c8')), g = auGeo(w, h), ink = cv('--ink'), mu = cv('--muted'), ln = cv('--line'), nv = cv('--navy'), gr = cv('--green'), pn = cv('--panel'), p = AUM[AU.mat][1];
+  const T = (s, a, b, sz, c, al = 'left', wt = 400) => { x.font = `${wt} ${sz}px ${cv('--f-body')}`; x.fillStyle = c; x.textAlign = al; x.fillText(s, a, b); };
+  const el = (k, lab) => { x.globalAlpha = Math.max(0, k.a); rr(x, k.x - 17, k.y - 11, 34, 22, 6); x.fillStyle = gr; x.fill(); T('e⁻', k.x, k.y + 5, 14, '#fff', 'center', 700); if (lab) T(lab, k.x, k.y - 15, 12, gr, 'center', 700); x.globalAlpha = 1; };
+  for (let L = 0; L < 2; L++) {
+    const y0 = L * g.lh, cy = y0 + g.lh * .52, my = y0 + g.lh * .28, mh = g.lh * .56;
+    x.save(); x.beginPath(); x.rect(0, y0, w, g.lh); x.clip();
+    if (L) { x.strokeStyle = ln; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y0); x.lineTo(w, y0); x.stroke(); }
+    T(g.n ? (L ? 'Münzautomat (Photonen)' : 'Spardose (Wellenmodell)') : (L ? 'Münzautomat: so ist es (Photonen, Einstein 1905)' : 'Spardose: so dachte man um 1900 (Wellenmodell)'), 10, y0 + 20, 14, nv, 'left', 700);
+    rr(x, g.lx - 20, cy - 18, 40, 36, 7); x.fillStyle = nv; x.fill(); x.beginPath(); x.arc(g.lx + 20, cy, 11, -Math.PI / 2, Math.PI / 2); x.fillStyle = auCol(AU.lam); x.fill();
+    rr(x, g.mx, my, g.mw, mh, 10); x.fillStyle = pn; x.fill(); x.strokeStyle = nv; x.lineWidth = 3; x.stroke();
+    rr(x, g.mx + 6, my + 6, g.mw - 12, 22, 5); x.fillStyle = nv; x.fill(); T('Ticket ' + auEur(p), g.mx + g.mw / 2, my + 21, g.n ? 10 : 12, pn, 'center', 700);
+    if (!L) {
+      const amp = 3 + AU.I * 1.4; x.strokeStyle = auCol(AU.lam, .9); x.lineWidth = 3; x.beginPath();
+      for (let a = g.lx + 34; a <= g.mx - 4; a += 3) { const b = cy + Math.sin((a - AU.t * 160) / 12) * amp; a === g.lx + 34 ? x.moveTo(a, b) : x.lineTo(a, b); } x.stroke();
+      const bx = g.mx + 12, bw = g.mw - 24, by = my + 36, bh = mh - 46, f = Math.min(1, AU.fill / p);
+      rr(x, bx, by, bw, bh, 5); x.strokeStyle = ln; x.lineWidth = 2; x.stroke(); if (f > .02) { rr(x, bx, by + bh * (1 - f), bw, bh * f, 5); x.fillStyle = auCol(AU.lam, .55); x.fill(); }
+      T(auEur(AU.fill), g.mx + g.mw / 2, by + bh / 2 + 5, 13, ink, 'center', 700);
+      AU.wtk.forEach(k => el(k));
+    } else {
+      AU.coins.forEach(k => { const a = g.lx + 36 + (g.mx - g.lx - 36) * k.p, b = cy + k.dy * (1 - k.p) + (my + 42 - cy) * k.p * k.p, r = g.n ? 10 : 13;
+        x.beginPath(); x.arc(a, b, r, 0, 7); x.fillStyle = auCol(k.l); x.fill(); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1.5; x.stroke(); T(fmt(k.v, 1), a, b + 4, g.n ? 9 : 10, '#111', 'center', 700); });
+      x.fillStyle = ink; x.fillRect(g.mx - 3, my + 34, 6, 16);
+      T('Rückgabe: ' + AU.back, g.mx + g.mw / 2, my + mh - 10, g.n ? 10 : 12, mu, 'center');
+      AU.rej.forEach(r => { x.globalAlpha = Math.max(0, r.a); x.beginPath(); x.arc(r.x, r.y, 8, 0, 7); x.fillStyle = auCol(r.l); x.fill(); x.globalAlpha = 1; });
+      AU.tk.forEach(k => el(k, AU.chg ? '+' + auEur(k.ch) : ''));
+    }
+    const sx = g.mx + g.mw + 10, n = L ? AU.nB : AU.nA, f1 = L ? AU.fB : AU.fA;
+    T('Tickets', sx, my + 14, 12, mu); T(String(n), sx, my + 32, 18, ink, 'left', 700);
+    T('erstes nach', sx, my + 54, 12, mu); T(f1 === null ? '–' : fmt(f1, 1) + ' s', sx, my + 72, 18, ink, 'left', 700);
+    x.restore();
+  }
+  T('Zeit: ' + fmt(AU.t, 1) + ' s', w - 8, h - 6, 11, mu, 'right');
+}
+chips('#auMat', Object.keys(AUM).map(k => [k, `${AUM[k][0]}: Ticket ${auEur(AUM[k][1])}`]), () => AU.mat, k => { AU.mat = k; auReset(); });
+chips('#auPre', [['r', 'Rot, ganz hell'], ['uvs', 'UV, ganz schwach'], ['uvh', 'UV, hell']], () => '', k => { const P = { r: [630, 12], uvs: [255, 1], uvh: [255, 10] }[k]; AU.lam = P[0]; AU.I = P[1]; $('#auL').value = AU.lam; $('#auI').value = AU.I; auReset(); });
+bind('#auL', v => { AU.lam = v; auRead(); }); bind('#auI', v => { AU.I = v; auRead(); });
+$('#auChg').onchange = e => { AU.chg = e.target.checked; auRead(); };
+$('#auReset').onclick = auReset;
+auRead();
 
 /* ---------- Aufgaben ---------- */
 function build() {
@@ -604,6 +689,18 @@ function build() {
   mc(t, { id: 'hw_glas', q: 'Eine Glasscheibe vor der UV-Lampe stoppt die Entladung. Warum?', opts: ['Glas lässt sichtbares Licht durch, aber kein UV-Licht.', 'Glas macht das Licht insgesamt zu dunkel.', 'Glas lädt die Platte wieder auf.'], correct: 0, ok: 'Es kommt also auf die <i>Art</i> des Lichts an, nicht auf die Helligkeit.' });
   mc(t, { id: 'hw_welle', q: 'Stell die Glühlampe auf volle Helligkeit. Nach dem Wellenmodell bringt helleres Licht mehr Energie. Was müsste man erwarten, und was passiert?', opts: ['Erwartung: Irgendwann reicht die Energie, die Platte entlädt sich. Beobachtung: Es passiert nichts, egal wie hell.', 'Erwartung und Beobachtung stimmen überein: Die Platte entlädt sich langsam.', 'Erwartung: nichts. Beobachtung: Die Platte entlädt sich.'], correct: 0, ok: 'Genau das ist der Widerspruch. Das Wellenmodell kann den Hallwachs-Versuch nicht erklären.' });
   merk(t, '<b>Merke:</b> Licht kann Elektronen aus Metallen herauslösen (Photoeffekt). Ob das klappt, hängt von der Frequenz des Lichts ab, nicht von der Helligkeit.'); nextBtn(t);
+
+  t = begin('s8');
+  txt(t, 'Stell das Licht und das Metall ein und beobachte beide Automaten. Mit „Zurücksetzen“ startet die Zeit neu.');
+  mc(t, { id: 'au_rot', q: 'Zink, rotes Licht (630 nm), Helligkeit ganz oben. Was machen die beiden Automaten?', opts: ['Die Spardose liefert nach ein paar Sekunden Tickets, der Münzautomat nie.', 'Beide liefern nie ein Ticket.', 'Beide liefern Tickets, die Spardose etwas langsamer.'], correct: 0, ok: 'Jede rote Münze ist nur 1,97 € wert. Der Münzautomat legt nichts zusammen, also kommt nie ein Ticket.' });
+  mc(t, { id: 'au_halo', q: 'Welcher Automat passt zum Hallwachs-Versuch mit dem 500-Watt-Strahler?', opts: ['Die Spardose: Man muss nur lange genug warten.', 'Der Münzautomat: Jedes Photon des Strahlers hat zu wenig Energie, und viele Photonen helfen nicht.', 'Beide, je nach Helligkeit.'], correct: 1, ok: 'Im Versuch blieb der Zeiger stehen, egal wie lange. Genau wie der Münzautomat.' });
+  mc(t, { id: 'au_uv', q: 'Zink, UV-Licht (255 nm), Helligkeit ganz unten. Wer liefert das erste Ticket?', opts: ['Die Spardose, weil sie alles sammelt.', 'Beide gleichzeitig.', 'Der Münzautomat, schon beim ersten Treffer.'], correct: 2, ok: 'Die Spardose braucht fast eine Minute. Im Versuch fiel der Zeiger sofort, das passt zum Münzautomaten.' });
+  txt(t, 'Jetzt die vier Fragen aus der Tabelle (AB Aufgabe 4c). Nimm Zink und UV-Licht und schalte „Wechselgeld zeigen“ ein. Das Wechselgeld zeigt, wie schnell ein Elektron wegfliegt.');
+  mc(t, { id: 'au_iA', q: 'Du machst das Licht heller. Wie ändert sich die Anzahl der Elektronen pro Sekunde?', opts: ['Sie wird kleiner.', 'Sie bleibt gleich.', 'Sie wird größer.'], correct: 2, ok: 'Mehr Photonen pro Sekunde, und jedes löst ein Elektron.' });
+  mc(t, { id: 'au_iV', q: 'Du machst das Licht heller. Wie ändert sich die Geschwindigkeit eines Elektrons?', opts: ['Sie bleibt gleich.', 'Sie wird größer.', 'Sie wird kleiner.'], correct: 0, ok: 'Jedes Photon hat dieselbe Energie, also bleibt dasselbe Wechselgeld übrig. Das ist Einsteins Vorhersage, die prüfen wir mit der Photozelle.' });
+  mc(t, { id: 'au_lA', q: 'Du vergrößerst die Wellenlänge (Richtung Rot). Wie ändert sich die Anzahl der Elektronen pro Sekunde?', opts: ['Sie wird größer.', 'Sie bleibt gleich, solange ein Photon reicht. Wird es zu rot, kommen keine mehr.', 'Sie wird langsam immer kleiner.'], correct: 1, ok: 'Jedes Photon reicht oder reicht nicht. Dazwischen gibt es nichts.' });
+  mc(t, { id: 'au_lV', q: 'Du vergrößerst die Wellenlänge, aber es kommen noch Elektronen. Wie ändert sich ihre Geschwindigkeit?', opts: ['Sie wird größer.', 'Sie bleibt gleich.', 'Sie wird kleiner.'], correct: 2, ok: 'Größere Wellenlänge heißt kleinere Frequenz, also weniger Energie pro Photon. Nach dem Ticket bleibt weniger Wechselgeld übrig.' });
+  nextBtn(t);
 
   t = begin('s7');
   txt(t, 'Jedes Metall hat eine <b>Grenzwellenlänge</b> λ<sub>G</sub>: Nur Licht mit kleinerer Wellenlänge löst Elektronen aus. Finde sie selbst heraus. Stell eine kleine Wellenlänge ein und schieb sie langsam nach rechts, bis kein Elektron mehr austritt. Die letzten Nanometer gehst du mit „+1 nm“.');
@@ -707,13 +804,13 @@ bind('#gwL', v => { GW.lam = v; GW.dots = []; GW.q = 1; gwAll(); }); bind('#gwI'
 $('#gwM').onclick = () => gwSet(GW.lam - 1); $('#gwP').onclick = () => gwSet(GW.lam + 1);
 let last = 0;
 function loop(ts) { const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
-  if (active === 's1') { hwStep(dt); hwDraw(); } if (active === 's7') { gwStep(dt); gwDraw(); } if (active === 's2') { pzStep(dt); pzDrawA(); } if (active === 's4' && !reduce) { PH.ph += dt; phDraw(); }
+  if (active === 's1') { hwStep(dt); hwDraw(); } if (active === 's7') { gwStep(dt); gwDraw(); } if (active === 's8') { auStep(dt); auDraw(); } if (active === 's2') { pzStep(dt); pzDrawA(); } if (active === 's4' && !reduce) { PH.ph += dt; phDraw(); }
   requestAnimationFrame(loop); }
 start({
-  tabs: [['Wette', 's0', 'bet'], ['Hallwachs', 's1'], ['Grenzwellenlänge', 's7'], ['Photozelle', 's2'], ['Einstein', 's3'], ['Photon', 's4'], ['Training', 's5', 'train'], ['Exit-Check', 's6', 'quiz']],
+  tabs: [['Wette', 's0', 'bet'], ['Hallwachs', 's1'], ['Photonen-Automat', 's8'], ['Grenzwellenlänge', 's7'], ['Photozelle', 's2'], ['Einstein', 's3'], ['Photon', 's4'], ['Training', 's5', 'train'], ['Exit-Check', 's6', 'quiz']],
   bet: { opts: ['Mit einer sehr hellen Glühlampe', 'Mit einer schwachen UV-Lampe', 'Mit beiden, mit der hellen nur schneller', 'Mit keiner von beiden'], correct: 1, later: 'Ob das stimmt, probierst du gleich selbst aus.', reveal: 'Nur das UV-Licht entlädt die Platte, auch wenn es schwach ist. Die Glühlampe schafft es nie, egal wie hell.' },
   x: { hw: {}, mess: {}, gw: {} }, build, gen: GEN, quiz: QUIZ,
-  draw: a => { if (a === 's1') { hwRead(); hwDraw(); } if (a === 's7') { gwAll(); } if (a === 's2') pzAll(); if (a === 's3') ebDraw(); if (a === 's4') { phRead(); phDraw(); } },
+  draw: a => { if (a === 's1') { hwRead(); hwDraw(); } if (a === 's7') { gwAll(); } if (a === 's8') { auRead(); auDraw(); } if (a === 's2') pzAll(); if (a === 's3') ebDraw(); if (a === 's4') { phRead(); phDraw(); } },
   detail: { s2: () => 'Messwerte: ' + (Object.keys(S.x.mess).map(k => MAT[k][0] + ' ' + Object.keys(S.x.mess[k]).length).join(', ') || 'keine') }
 });
 requestAnimationFrame(loop);
