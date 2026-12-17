@@ -414,24 +414,25 @@ const SPIELE=[
  {id:'regen',sym:'🎁',titel:'Geschenke-Regen',info:'Finger auf dem Spielfeld nach links/rechts ziehen (oder ◀ ▶). Fang die Geschenke, weich der Kohle aus! Die Geschenke fallen mit s = ½·g·t² – darum werden sie unten immer schneller.'},
  {id:'laby',sym:'🌟',titel:'Rudolphs Labyrinth',info:'Steuern mit den Pfeiltasten unter dem Spielfeld. Sammle alle Glitzersterne, weich den Schneemonstern aus. Ein großer Stern ⭐ bringt die Schneemänner kurz zum Schmelzen 💧 – dann sind sie harmlos und du kannst sie jagen! Blinken sie wieder als ⛄, wird’s gefährlich.'}
 ];
-const SPIELZEIT=240; // Sekunden pro Spiel
+const SPIELZEITEN={flappy:240,regen:120,laby:240}; // Sekunden pro Spiel
+const SPIELZEIT=id=>SPIELZEITEN[id]||240;
 let spielId=0,aktivSpiel=null;
 function SP(id){if(!ST.spiele)ST.spiele={};if(!ST.spiele[id])ST.spiele[id]={best:0,runden:[],zeit:0};const d=ST.spiele[id];if(typeof d.zeit!=='number')d.zeit=0;return d}
-function rest(id){return LEHRER?Infinity:Math.max(0,SPIELZEIT-SP(id).zeit)}
+function rest(id){return LEHRER?Infinity:Math.max(0,SPIELZEIT(id)-SP(id).zeit)}
 function restText(id){const r=rest(id);if(r===Infinity)return 'Spielzeit unbegrenzt';if(r<=0)return 'Spielzeit aufgebraucht';const rr_=Math.ceil(r),m=Math.floor(rr_/60),sek=rr_%60;return 'noch '+m+':'+String(sek).padStart(2,'0')+' min'}
 let tickId=null,tickSave=0;
 /* läuft in jedem Spiel-Frame: zieht Spielzeit ab, true = Zeit ist um */
-function tick(dt){if(LEHRER||!tickId)return false;const d=SP(tickId);d.zeit=Math.min(SPIELZEIT,d.zeit+dt);tickSave+=dt;
+function tick(dt){if(LEHRER||!tickId)return false;const d=SP(tickId);d.zeit=Math.min(SPIELZEIT(tickId),d.zeit+dt);tickSave+=dt;
   const si=$('#sinfo');if(si)si.innerHTML=`<b>Rekord: ${d.best}</b> · ${restText(tickId)}`;
   if(tickSave>15){tickSave=0;changed()}
-  return d.zeit>=SPIELZEIT}
+  return d.zeit>=SPIELZEIT(tickId)}
 addEventListener('keydown',e=>{if(aktivSpiel&&aktivSpiel.key&&aktivSpiel.key(e))e.preventDefault()});
 addEventListener('keyup',e=>{if(aktivSpiel&&aktivSpiel.keyup)aktivSpiel.keyup(e)});
 
 function viewSpielhalle(){
   spielId++;aktivSpiel=null;
   return `<h3 style="margin-top:20px">🎮 Im Tresor lag noch etwas: die Spielhalle!</h3>
-  <p class="lead">Jedes Spiel hat 4 Minuten Spielzeit – so viele Runden, wie reinpassen. Euer bester Wert zählt, vergleicht eure Rekorde!</p>
+  <p class="lead">Spielzeit: Flappy-Rentier und Labyrinth je 4 Minuten, Geschenke-Regen 2 Minuten – so viele Runden, wie reinpassen. Euer bester Wert zählt, vergleicht eure Rekorde!</p>
   <div class="wahl" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${SPIELE.map(s=>{const d=SP(s.id);return `<button class="ghost spielkarte" data-s="${s.id}" style="text-align:left;padding:14px;min-height:110px"><span style="font-size:34px">${s.sym}</span><br><span style="font-size:19px">${s.titel}</span><br><span class="klein" style="font-weight:600">Rekord: ${d.best} · ${restText(s.id)}</span></button>`}).join('')}</div>`;
 }
 function bindeSpielhalle(){document.querySelectorAll('.spielkarte').forEach(b=>b.onclick=()=>starteSpielAnsicht(b.dataset.s))}
@@ -593,7 +594,7 @@ function getState(){
   const erledigt=NAV.map((n,i)=>istDone(i)?n.t:null).filter(Boolean);
   const details={};MIS.forEach(mi=>{const m=M(mi.id);details[mi.titel]=mi.fragen.map((q,k)=>{const f=F_(m,k);return (f.ok?'✔ ':'') +q.l+' = '+(f.v||'–')+' '+q.u+(f.vers?' ('+f.vers+' Fehlversuche)':'')}).join(' · ')});
   details['Warm-up']=ST.um.pts+' / '+UM_MAX+' Schritte auf Anhieb';details['Tresor']=ST.tresor?'geöffnet':'zu';
-  SPIELE.forEach(sp=>{const d=SP(sp.id);if(d.runden.length)details['Spiel: '+sp.titel]='Rekord '+d.best+' · '+d.runden.length+' Runden · '+Math.round(d.zeit/60*10)/10+' von 4 min gespielt'});
+  SPIELE.forEach(sp=>{const d=SP(sp.id);if(d.runden.length)details['Spiel: '+sp.titel]='Rekord '+d.best+' · '+d.runden.length+' Runden · '+Math.round(d.zeit/60*10)/10+' von '+SPIELZEIT(sp.id)/60+' min gespielt'});
   return {punkte:punkte(),max:PUNKTE_MAX,stationen:NAV.map(n=>n.t),erledigt,details,daten:{ST:ST}};
 }
 function setState(s){try{if(s&&s.daten&&s.daten.ST){const n=s.daten.ST;ST.um=Object.assign(ST.um,n.um||{});ST.m=n.m||{};ST.tresor=!!n.tresor;ST.tresorPts=n.tresorPts||0;ST.tresorVers=n.tresorVers||0;ST.spiele=n.spiele||{};ST.konfettiGesehen=!!n.konfettiGesehen;if(varOk(n.var)){ST.var=n.var;MIS=bauMIS(ST.var)}}}catch(e){}
