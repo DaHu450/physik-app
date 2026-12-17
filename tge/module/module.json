@@ -140,7 +140,7 @@
         "41"
       ],
       "freigegeben": true,
-      "gesperrt": true,
+      "gesperrt": false,
       "gesperrtText": "Öffnet in der letzten Stunde vor Weihnachten 🎄",
       "farbe": "#13305A",
       "icon": "spiel",
