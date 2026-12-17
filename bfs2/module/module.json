@@ -104,6 +104,20 @@
       "freigegeben": true,
       "farbe": "#13305A",
       "icon": "linse"
+    },
+    {
+      "id": "weihnachts-escape",
+      "art": "mission",
+      "titel": "Rettet Weihnachten!",
+      "untertitel": "Physik-Escape-Room im Team · mit Spielhalle",
+      "datei": "weihnachts-escape.html",
+      "klassen": [
+        "61"
+      ],
+      "freigegeben": true,
+      "gesperrt": true,
+      "farbe": "#13305A",
+      "icon": "spiel"
     }
   ]
 }
