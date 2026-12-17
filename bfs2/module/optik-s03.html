@@ -521,35 +521,6 @@ details.drawbox>summary{cursor:pointer;padding:10px 12px;font-weight:700;min-hei
   </div>
 </section>
 
-<!-- Gold -->
-<section class="box sec gold">
-  <span class="tag">Gold · freiwillig</span>
-  <div class="sh"><span class="circ">⭐</span><h2>Profi-Aufgaben</h2></div>
-  <p>Du willst mehr? Diese Aufgaben sind schwerer und freiwillig. Für den Checkpoint brauchst du sie nicht.</p>
-
-  <div class="task gold" data-id="g1" data-nr="G1" data-afb="2" data-op="Berechne">
-    <p>Ein Baum ist <b id="g1G">–</b> hoch und steht <b id="g1g">–</b> von dir entfernt. In deinem Auge ist die Netzhaut 2,0 cm hinter der Linse. Wie groß ist das Bild des Baums auf deiner Netzhaut?</p>
-    <div class="formel">B : G = b : g</div>
-    <div class="row"><label>B =</label><input type="number" data-key="g1" data-num="g1" data-tol="0.01" step="0.01" inputmode="decimal" aria-label="Bildgröße in cm"> cm</div>
-    <div class="hints" data-h='["Das ist der Abbildungsmaßstab von Station 2. b ist der Abstand Linse–Netzhaut.","Rechne alles zuerst in cm um: 1 m = 100 cm.","Stelle um: B = G · b : g"]'></div>
-  </div>
-
-  <div class="task gold" data-id="g2" data-nr="G2" data-afb="3" data-op="Begründe">
-    <p>Ohne Taucherbrille siehst du unter Wasser alles unscharf. Fische dagegen sehen dort scharf. Sie haben eine kugelrunde, sehr dicke Linse. Der Grund: Unter Wasser knickt die Hornhaut das Licht kaum noch. Begründe damit.</p>
-    <p class="gap">Unter Wasser fällt die Brechung an der
-      <select data-key="g2a" data-ok="horn"><option value="">– wählen –</option><option value="netz">Netzhaut</option><option value="horn">Hornhaut</option><option value="pup">Pupille</option></select>
-      fast weg. Die Linse muss das Licht deshalb
-      <select data-key="g2b" data-ok="st"><option value="">– wählen –</option><option value="sw">schwächer</option><option value="st">stärker</option></select>
-      bündeln. Eine dickere Linse hat eine
-      <select data-key="g2c" data-ok="kl"><option value="">– wählen –</option><option value="gr">größere</option><option value="kl">kleinere</option></select>
-      Brennweite. Bei dir unter Wasser liegt das Bild
-      <select data-key="g2d" data-ok="hin"><option value="">– wählen –</option><option value="vor">vor</option><option value="hin">hinter</option></select>
-      der Netzhaut, denn deine Linse kann nicht so dick werden wie die eines Fisches.</p>
-    <div class="hints" data-h='["Wenn ein Teil das Licht nicht mehr knickt, muss ein anderes Teil mehr leisten.","Denk an die Simulation: Liegt das Bild hinter der Netzhaut, muss die Linse dicker werden."]'></div>
-  </div>
-</section>
-
-
 <!-- Fuß -->
 <div class="box">
   <p class="small"><b>Quellen:</b> Eigene Darstellungen. Die Simulation ist ein vereinfachtes Modell des Auges.</p>
@@ -949,7 +920,7 @@ function memFertig(){ const i = $('input[data-key="t7m"]'), v = S.sim.mem.length
 function goldWerte(){ const s = BKS().seed; return { G: 2 + (s % 9) * 0.5, g: 10 + (Math.floor(s / 9) % 11) * 2 }; }
 NUM.g1 = () => { const w = goldWerte(); return [2 * w.G / w.g]; };
 function zeichneGold(){ const w = goldWerte(), k = x => String(x).replace('.', ',');
-  $('#g1G').textContent = k(w.G) + ' m'; $('#g1g').textContent = k(w.g) + ' m'; }
+  if(!$('#g1G')) return; $('#g1G').textContent = k(w.G) + ' m'; $('#g1g').textContent = k(w.g) + ' m'; }
 
 /* ---------- Haken für den Baukasten ---------- */
 function stationNachStatus(){ ZF.forEach(r => r()); }
