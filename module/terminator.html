@@ -216,6 +216,17 @@ header{flex-wrap:wrap}
 .bossbrief .sigma-svg.gross{width:150px;margin:0}
 .befoerd .sigma-svg.gross{width:170px;margin:6px auto}
 @media (max-width:560px){.bbild{width:104px}}
+.schilde{color:#5AA9FF;letter-spacing:3px;font-size:1.05em;text-shadow:0 0 8px rgba(90,169,255,.7)}
+.schilde .leer{color:#3A4552;text-shadow:none}
+.bschild{margin-top:6px;font-size:.82rem;color:var(--neben)}
+.angriff{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,43,43,.05),rgba(255,43,43,.45));animation:angriff .9s ease forwards;display:flex;align-items:center;justify-content:center}
+.angriff span{font-family:var(--heavy);font-weight:900;letter-spacing:.2em;font-size:clamp(1.6rem,6vw,2.6rem);color:#fff;text-transform:uppercase;text-shadow:0 0 14px #FF2B2B,0 0 30px #FF2B2B}
+@keyframes angriff{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.niederlage{text-align:center;animation:niederlage .8s ease}
+.niederlage .sigma-svg.gross{width:220px;margin:6px auto}
+@keyframes niederlage{0%{filter:brightness(3) hue-rotate(-20deg)}30%{transform:translateX(-8px)}50%{transform:translateX(6px)}100%{filter:none;transform:none}}
+.rotchrom{font-size:clamp(2.2rem,8vw,3.6rem);margin:4px 0 8px;filter:drop-shadow(0 0 10px rgba(255,43,43,.9)) drop-shadow(0 3px 0 #1a0003)!important}
+.terminal.rot{color:#FF8A8A;text-align:left;display:inline-block}
 @media (max-width:720px){.zentrale{grid-template-columns:1fr}.karte{max-height:62vh}.m{font-size:1.3rem}.heft .gl{font-size:1.3rem}.reihe .lbl{width:100%}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
@@ -395,7 +406,7 @@ const WELTEN=[
 ];
 const TYPEN={w1:['plus','plusR','mal','minus','malplus','malminus'],w2:['prod1','prod1','quotZ','quotZ','prod1','quotN'],
   w3:['lin','linA','quotN','prod3','quotN','halb','minusLin'],w4:['lin','quotN','linA','halbW','wurzel'],w5:['sum3','linA','klammer','klammerMinus','quadrV','quadrA','minusQuadr']};
-WELTEN.forEach(w=>w.aufgaben.forEach((a,i)=>{a.id=w.id+'-'+(i+1);a.welt=w;a.typ=TYPEN[w.id][i]}));
+WELTEN.forEach(w=>w.aufgaben.forEach((a,i)=>{a.id=w.id+'-'+(i+1);a.welt=w;a.typ=TYPEN[w.id][i];if(w.id==='w5')a.slot=i}));
 const ALLE=[].concat.apply([],WELTEN.map(w=>w.aufgaben));
 const ORIG=new Set(ALLE.map(a=>a.id));
 const MAXP=ALLE.length*3;
@@ -451,14 +462,71 @@ function nachschub(w,quelle){
   (ST.extra[w.id]=ST.extra[w.id]||[]).push(d);
   return d}
 function liste(w){
+  if(w.id==='w5')return w.aufgaben.map((a,j)=>bossSlot(j));
+  if(w.id==='rep')return (ST.kampf.rep?ST.kampf.rep.aufg:[]).map((d,j)=>repAufgabe(d,j));
   const ex=(ST.extra[w.id]||[]),out=[],drin=new Set();
   const add=t=>{out.push(t);drin.add(t.id);ex.filter(d=>d.nach===t.id).forEach(d=>add(bauExtra(w,d)))};
   w.aufgaben.forEach(add);
   ex.forEach(d=>{if(!drin.has(d.id))add(bauExtra(w,d))});
   return out}
 
+
+/* ============ Bosskampf: Schilde, Niederlage, Reparatur ============ */
+const SCHILDE_MAX=3;
+const REP={id:'rep',titel:'Reparatur',ut:'Reparatur',modus:'heft',ops:['+','−','·',':','²','√','±'],brief:['Reparatur läuft. Nur fehlerfreie Lösungen zählen.'],aufgaben:[]};
+const REP_TYPEN={summe:['lin','linA'],gegen:['prod1','quotZ'],faktor:['lin','linA'],innen:['halb','prod3'],wurzel:['halbW','wurzel'],nenner:['quotN','quotN'],rein:['quotN','linA'],zielselbst:['prod1','lin'],teil:['halb','halbW'],zeile:['lin','quotN'],sinnlos:['lin','prod1'],beide:['prod1','lin'],weg:['prod1','lin']};
+const ARTNAME={nenner:'Ziel im Nenner gelassen',rein:'Ziel in den Nenner gebracht',zielselbst:'mit dem Ziel selbst gerechnet',teil:'nur Teil eines Quadrats genommen',summe:'Summen-Falle',gegen:'falsche Gegenoperation',faktor:'Faktor mit ± weg',innen:'innen statt außen',wurzel:'Wurzel zu früh',beide:'Ziel auf beiden Seiten',sinnlos:'Schritt ohne Nutzen',weg:'Ziel verschwunden',zeile:'falsche nächste Zeile'};
+function K(){return ST.kampf}
+function kampfGewonnen(){return !!ST.kampf.gewonnen}
+function repSperre(){return !kampfGewonnen()&&!!ST.kampf.rep&&!ST.kampf.rep.fertig}
+function kampfLaeuft(){return !!W0&&W0.id==='w5'&&!kampfGewonnen()}
+function bossSlot(j){
+  const o=WELTEN[4].aufgaben[j],v=kampfGewonnen()?0:ST.kampf.variante;
+  if(!v)return o;
+  const ck='b'+j+'-'+v;if(CACHE[ck])return CACHE[ck];
+  const pool=POOL[o.typ],n=pool.length,k0=gleichungsKey(o);let i=(v-1+j)%n;
+  for(let k=0;k<n;k++){if(gleichungsKey(pool[i])!==k0)break;i=(i+1)%n}
+  const t={L:pool[i].L,R:pool[i].R,z:pool[i].z,typ:o.typ,id:o.id,welt:o.welt,slot:j};CACHE[ck]=t;return t}
+function repAufgabe(d,j){const ck='r'+j+'-'+d.typ+'-'+d.i;if(CACHE[ck])return CACHE[ck];const e=POOL[d.typ][d.i];const t={L:e.L,R:e.R,z:e.z,typ:d.typ,id:'rep-'+(j+1),welt:REP,rep:true,ri:j};CACHE[ck]=t;return t}
+function geloest(a){
+  if(a.rep)return !!(ST.kampf.rep&&ST.kampf.rep.aufg[a.ri]&&ST.kampf.rep.aufg[a.ri].ok);
+  if(a.welt&&a.welt.id==='w5'&&!kampfGewonnen())return ST.kampf.geloest.indexOf(a.slot)>=0;
+  return !!ST.best[a.id]}
+function schildeHTML(){const s=ST.kampf.schilde;return '<span class="schilde" aria-label="'+s+' von 3 Schilden">'+'◆'.repeat(s)+'<span class="leer">'+'◇'.repeat(SCHILDE_MAX-s)+'</span></span>'}
+function schildVerlust(){
+  if(!(kampfLaeuft()&&ersterVersuch))return false;
+  ST.kampf.schilde=Math.max(0,ST.kampf.schilde-1);bossSpruch=zuf(SPRUCH.angriff);
+  if(ST.kampf.schilde<=0){niederlage();return true}
+  effekt='angriff';return false}
+function niederlage(){
+  const k=ST.kampf,geschafft=k.geloest.length;
+  const arten=Object.keys(k.arten).map(a=>[a,k.arten[a]]).sort((x,y)=>y[1]-x[1]),top=arten[0];
+  const typen=(top&&REP_TYPEN[top[0]])||['lin','quotN'];
+  const aufg=typen.map(t=>({typ:t,i:Math.floor(Math.random()*POOL[t].length),ok:false}));
+  if(aufg[0].typ===aufg[1].typ&&aufg[0].i===aufg[1].i)aufg[1].i=(aufg[1].i+1)%POOL[aufg[1].typ].length;
+  k.rep={aufg:aufg,fertig:false};
+  k.letzte={geschafft:geschafft,art:top?top[0]:'',anzahl:top?top[1]:0};
+  k.verloren++;k.versuch++;k.variante++;k.geloest=[];k.schilde=SCHILDE_MAX;k.arten={};ST.hp=100;
+  geaendert();niederlageZeigen()}
+function niederlageZeigen(){
+  const k=ST.kampf,l=k.letzte||{geschafft:0};
+  main.innerHTML='<div class="niederlage">'+
+    '<div class="kennung" style="margin-top:6px">Kampf verloren</div>'+sigmaSVG(100,false,true)+
+    '<h2 class="chrom rotchrom">Σ gewinnt</h2>'+
+    '<div class="terminal rot">'+
+      '<div style="animation-delay:.4s">&gt; Alle Schilde zerstört.</div>'+
+      '<div style="animation-delay:1.1s">&gt; Du hast '+l.geschafft+' von 7 Zielen geschafft.</div>'+
+      (l.art?'<div style="animation-delay:1.8s">&gt; Schwachstelle erkannt: <b>'+ARTNAME[l.art]+'</b> ('+l.anzahl+'×)</div>':'')+
+      '<div style="animation-delay:2.5s">&gt; Σ hat sich komplett repariert und tauscht die Formeln aus.</div></div>'+
+    '<div class="bspruch" style="font-size:1rem;margin:10px 0">Σ: '+zuf(SPRUCH.sieg)+'</div>'+
+    '<div class="merke" style="text-align:left"><b>Rückkampf:</b> Erst dein System reparieren – <b>2 Reparatur-Ziele fehlerfrei</b> lösen. Sie trainieren genau deine Schwachstelle. Dann darfst du Σ wieder angreifen.</div>'+
+    '<div class="knoepfe" style="justify-content:center"><button class="knopftext" id="karteN">◂ Karte</button><button class="primaer" id="repN">🔧 Zur Reparatur ▸</button></div></div>';
+  document.getElementById('karteN').onclick=()=>{auswahl=4;zentrale()};
+  document.getElementById('repN').onclick=()=>starte(REP,0);
+  window.scrollTo(0,0)}
+
 /* ============ Stand ============ */
-let ST={best:{},fehler:{},arten:{},verw:false,frei:[0],extra:{},xz:{},zyk:{},joker:{},hp:100,sigmaTot:false,serie:0,serieMax:0,rang:0};
+let ST={best:{},fehler:{},arten:{},verw:false,frei:[0],extra:{},xz:{},zyk:{},joker:{},hp:100,sigmaTot:false,serie:0,serieMax:0,rang:0,kampf:{geloest:[],schilde:3,versuch:1,verloren:0,gewonnen:false,variante:0,rep:null,arten:{},letzte:null}};
 const RAENGE=[{n:'Rekrut',s:0},{n:'Späher',s:3},{n:'Jäger',s:6},{n:'Elite',s:10},{n:'Terminator',s:15}];
 function rangFuer(serie){let r=0;RAENGE.forEach((x,i)=>{if(serie>=x.s)r=i});return r}
 let bereit=false;setTimeout(()=>{bereit=true},1500);
@@ -466,10 +534,10 @@ function geaendert(){renderGesamt();if(bereit&&window.AppBridge&&AppBridge.chang
 const APP_LEHRER=(function(){try{return window.parent!==window&&window.parent.lehrerFreiAktiv===true}catch(e){return false}})();
 let LEHRER=APP_LEHRER;
 let ALLE_OFFEN=/[?&]alle=1/.test(location.search)||APP_LEHRER;
-function weltFertig(w){return liste(w).every(a=>ST.best[a.id])}
+function weltFertig(w){if(w.id==='w5')return kampfGewonnen();return liste(w).every(geloest)}
 function weltOffen(i){return ALLE_OFFEN||i===0||weltFertig(WELTEN[i-1])}
 function punkte(){return Object.keys(ST.best).filter(k=>ORIG.has(k)).reduce((s,k)=>s+(ST.best[k]||0),0)}
-function offenBei(l,j){return ALLE_OFFEN||j===0||!!ST.best[l[j-1].id]}
+function offenBei(l,j){return ALLE_OFFEN||j===0||geloest(l[j-1])}
 function renderGesamt(){document.getElementById('gesamt').innerHTML='RANG <b>'+RAENGE[ST.rang].n.toUpperCase()+'</b> · SERIE <b>'+ST.serie+'</b> · PRÄZISION <b>'+punkte()+'</b>/'+MAXP}
 function praez(n){return '<span class="praez">'+'<b>▰</b>'.repeat(n)+'▱'.repeat(3-n)+'</span>'}
 function nr2(n){return (n<10?'0':'')+n}
@@ -494,7 +562,7 @@ function karteSVG(sel,neu){
     s+='<path class="seg '+(an?'an':'zu')+(neu===i?' neu':'')+'" pathLength="100" d="M'+a[0]+' '+a[1]+' V'+my+' H'+b[0]+' V'+b[1]+'"/>';
   }
   WELTEN.forEach((w,i)=>{
-    const p=PUNKTE[i],offen=weltOffen(i),fertig=weltFertig(w),lw=liste(w),g=lw.filter(a=>ST.best[a.id]).length;
+    const p=PUNKTE[i],offen=weltOffen(i),fertig=weltFertig(w),lw=liste(w),g=lw.filter(geloest).length;
     const rechts=p[0]<170,tx=rechts?p[0]+40:p[0]-40,anc=rechts?'start':'end';
     const farbe=!offen?'#3A4552':fertig?'#FF2B2B':'#E9EFF5';
     s+='<g class="knoten '+(offen?'offen':'zu')+(neu===i?' neu':'')+'" data-w="'+i+'" transform="translate('+p[0]+' '+p[1]+')" tabindex="0" role="button" aria-label="Sektor '+(i+1)+' '+w.titel+(offen?'':' gesperrt')+'">'+
@@ -537,19 +605,28 @@ function briefing(i,neu){
     b.innerHTML=h;return}
   if(neu===i)h+='<div class="status ok">▲ ZUGANG FREIGEGEBEN</div>';
   else if(fertig)h+='<div class="status ok">SEKTOR GESÄUBERT</div>';
-  if(w.id==='w5')h+='<div class="bossbrief">'+sigmaSVG(Math.round(ST.hp),ST.sigmaTot,true)+'<div class="mono">'+(ST.sigmaTot?'STATUS: <b style="color:var(--gruen)">ZERSTÖRT</b>':'EINHEIT Σ · HP <b style="color:var(--rot)">'+Math.round(ST.hp)+'%</b><br><span class="neben">Bewaffnung: Summen, Klammern, Quadrate, Minuszeichen</span>')+'</div></div>';
+  const sperre=w.id==='w5'&&repSperre()&&!ALLE_OFFEN;
+  if(w.id==='w5'){const k=ST.kampf;
+    h+='<div class="bossbrief">'+sigmaSVG(Math.round(ST.hp),ST.sigmaTot,true)+'<div class="mono">'+(ST.sigmaTot?'STATUS: <b style="color:var(--gruen)">ZERSTÖRT</b>'+(k.versuch>1?'<br><span class="neben">besiegt im '+k.versuch+'. Kampf</span>':''):'EINHEIT Σ · HP <b style="color:var(--rot)">'+Math.round(ST.hp)+'%</b><br>DEINE SCHILDE '+schildeHTML()+'<br><span class="neben">Kampf '+k.versuch+(k.verloren?' · '+k.verloren+'× verloren':'')+'</span><br><span class="neben">Bewaffnung: Summen, Klammern, Quadrate, Minuszeichen</span>')+'</div></div>';
+    if(sperre){const lr=liste(REP);
+      h+='<div class="status gelb">🔧 REPARATUR ERFORDERLICH. Σ hat dich besiegt'+(k.letzte?' ('+k.letzte.geschafft+' von 7 Zielen)':'')+'. Löse 2 Reparatur-Ziele <b>fehlerfrei</b> – dann ist der Rückkampf frei.</div>';
+      h+='<div class="ziele">'+lr.map((a,j)=>{ZIEL=a.z;const f=MM(norm(a.L))+' <span class="m">=</span> '+MM(norm(a.R));ZIEL='';
+        return '<button class="zielz" data-r="'+j+'"'+(geloest(a)?' disabled':'')+'><span class="nr" style="color:var(--amber)">REPARATUR</span><span>'+f+'</span><span class="praez">'+(geloest(a)?'<b style="color:var(--gruen)">✓</b>':'🔧')+'</span></button>'}).join('')+'</div>';
+    }}
   h+='<div class="mono" style="margin:8px 0">'+w.brief.map((z,k)=>'<div class="zeile" style="animation-delay:'+(0.15+k*0.35)+'s">&gt; '+z+'</div>').join('')+'</div>';
   const lw=liste(w);let zn=0;
-  h+='<div class="status" style="border-color:var(--amber);background:rgba(255,176,32,.06);color:#FFD68A">REGEL: Ziel nicht fehlerfrei erledigt (Fehler oder Analyse) → 1 Nachschub-Ziel extra.<br>◎ SCAN-JOKER: Die erste Analyse im Sektor ist gratis – '+(ST.joker[w.id]?'<b>verbraucht</b>':'<b>noch verfügbar</b>')+'.</div>';
+  if(w.id==='w5')h+='<div class="status" style="border-color:var(--amber);background:rgba(255,176,32,.06);color:#FFD68A">BOSSKAMPF: Du hast 3 Schilde ◆◆◆. Jeder Fehler und jeder konkrete Analyse-Tipp kostet 1 Schild. Ziel fehlerfrei gelöst = 1 Schild zurück. Alle Schilde weg = <b>Σ gewinnt</b>.<br>◎ SCAN-JOKER: Die erste Analyse im Sektor ist gratis – '+(ST.joker[w.id]?'<b>verbraucht</b>':'<b>noch verfügbar</b>')+'.</div>';
+  else h+='<div class="status" style="border-color:var(--amber);background:rgba(255,176,32,.06);color:#FFD68A">REGEL: Ziel nicht fehlerfrei erledigt (Fehler oder Analyse) → 1 Nachschub-Ziel extra.<br>◎ SCAN-JOKER: Die erste Analyse im Sektor ist gratis – '+(ST.joker[w.id]?'<b>verbraucht</b>':'<b>noch verfügbar</b>')+'.</div>';
   h+='<div class="ziele">'+lw.map((a,j)=>{
-    const auf=offenBei(lw,j),lbl=a.extra?'<span style="color:var(--amber)">NACHSCHUB</span>':'ZIEL '+nr2(++zn);
+    const auf=!sperre&&offenBei(lw,j),lbl=a.extra?'<span style="color:var(--amber)">NACHSCHUB</span>':'ZIEL '+nr2(++zn);
     ZIEL=a.z;const f=MM(norm(a.L))+' <span class="m">=</span> '+MM(norm(a.R));ZIEL='';
     return '<button class="zielz" data-j="'+j+'"'+(auf?'':' disabled')+'><span class="nr">'+lbl+'</span><span>'+f+'</span>'+praez(ST.best[a.id]||0)+'</button>'}).join('')+'</div>';
-  h+='<button class="primaer" id="einsatz">'+(fertig?'Nochmal angreifen':'▶ Einsatz starten')+'</button>';
+  h+='<button class="primaer" id="einsatz">'+(sperre?'🔧 Reparatur starten':fertig?'Nochmal angreifen':w.id==='w5'&&ST.kampf.versuch>1?'▶ Rückkampf starten':'▶ Einsatz starten')+'</button>';
   b.innerHTML=h;
   const start=j=>{if(i===1&&!ST.verw)upgrade(()=>starte(w,j));else starte(w,j)};
-  b.querySelectorAll('.zielz').forEach(x=>x.onclick=()=>start(+x.dataset.j));
-  document.getElementById('einsatz').onclick=()=>{const j=lw.findIndex(a=>!ST.best[a.id]);start(j<0?0:j)};
+  b.querySelectorAll('.zielz[data-j]').forEach(x=>x.onclick=()=>start(+x.dataset.j));
+  b.querySelectorAll('.zielz[data-r]').forEach(x=>x.onclick=()=>starte(REP,+x.dataset.r));
+  document.getElementById('einsatz').onclick=()=>{if(sperre){const r=liste(REP).findIndex(a=>!geloest(a));starte(REP,r<0?0:r);return}const j=lw.findIndex(a=>!geloest(a));start(j<0?0:j)};
 }
 
 /* ============ Upgrade-Sequenz: Waage → = ============ */
@@ -571,10 +648,10 @@ function upgrade(weiter){
 }
 
 /* ============ Einsatz ============ */
-let zielSeiteVorher=null,ersterVersuch=true,neuNachschub=false,jokerHier=false,videoFaellig=false,kettenEnde=false,befoerderung='',sigmaFinale=false,bossSpruch='',A=null,W0=null,J=0,zeilen=[],gesperrt=false,fehlerHier=0,tippStufe=0,selOp=null,selE=null,wahl=null,chips=[],meldung=null,effekt=null;
+let schildPlus=false,repMeldung='',zielSeiteVorher=null,ersterVersuch=true,neuNachschub=false,jokerHier=false,videoFaellig=false,kettenEnde=false,befoerderung='',sigmaFinale=false,bossSpruch='',A=null,W0=null,J=0,zeilen=[],gesperrt=false,fehlerHier=0,tippStufe=0,selOp=null,selE=null,wahl=null,chips=[],meldung=null,effekt=null;
 
 function starte(w,j){
-  W0=w;J=j;A=liste(w)[j];ZIEL=A.z;ersterVersuch=!ST.best[A.id];neuNachschub=false;jokerHier=false;videoFaellig=false;kettenEnde=false;befoerderung='';sigmaFinale=false;bossSpruch=w.id==='w5'?zuf(SPRUCH.start):'';
+  W0=w;J=j;A=liste(w)[j];ZIEL=A.z;ersterVersuch=!geloest(A);schildPlus=false;repMeldung='';neuNachschub=false;jokerHier=false;videoFaellig=false;kettenEnde=false;befoerderung='';sigmaFinale=false;bossSpruch=w.id==='w5'&&!kampfGewonnen()?zuf(ST.kampf.versuch>1?SPRUCH.rueck:SPRUCH.start):'';
   zeilen=[{L:norm(A.L),R:norm(A.R),op:null}];
   gesperrt=false;fehlerHier=0;tippStufe=0;selOp=null;selE=null;wahl=null;effekt=null;
   meldung={k:'',h:j===0?w.brief[w.brief.length-1]:'Ziel erfasst. Eliminiere alles, was um '+zielHTML()+' herum steht.'};
@@ -685,7 +762,9 @@ function tipp(){
   if(tippStufe===0&&ersterVersuch&&!ST.joker[W0.id]){ST.joker[W0.id]=true;jokerHier=true;geaendert()}
   tippStufe++;
   if(tippStufe===1)meldung={k:'tipp',h:(jokerHier?'<b>SCAN-JOKER eingesetzt</b> – diese Analyse ist gratis. ':'')+'ANALYSE: '+tippText1()};
-  else{const t=tippSchritt();meldung={k:'tipp',h:t?'ANALYSE: Empfohlene Aktion <b>'+opText(t.op,t.E)+'</b>':'ANALYSE: Erst rückgängig machen.'}}
+  else{const t=tippSchritt();
+    let kost='';if(tippStufe===2&&kampfLaeuft()&&ersterVersuch){if(schildVerlust())return;kost=' <span style="color:var(--amber)">(kostet 1 Schild)</span>'}
+    meldung={k:'tipp',h:t?'ANALYSE: Empfohlene Aktion <b>'+opText(t.op,t.E)+'</b>'+kost:'ANALYSE: Erst rückgängig machen.'}}
   render()}
 
 function waehle(op,E){
@@ -702,9 +781,11 @@ function ausfuehren(op,E){
   zielSeiteVorher=z[zielSeite(z)];
   z.op={op:op,E:E};
   if(!r.ok){
-    fehlerHier++;ST.arten[r.art]=(ST.arten[r.art]||0)+1;
+    fehlerHier++;ST.arten[r.art]=(ST.arten[r.art]||0)+1;if(kampfLaeuft()&&ersterVersuch)ST.kampf.arten[r.art]=(ST.kampf.arten[r.art]||0)+1;
     zeilen.push({L:r.L,R:r.R,op:null,falsch:true});gesperrt=true;
-    meldung={k:'schlecht',h:fehlerText(r.art,op,E)};effekt='ruckel';bossHeilt();geaendert();render();return}
+    meldung={k:'schlecht',h:fehlerText(r.art,op,E)};effekt='ruckel';bossHeilt();
+    if(schildVerlust())return;
+    geaendert();render();return}
   if(W0.modus==='netz'){
     wahl={r:r,opts:optionen(z,op,E,r),falsch:[],op:op,E:E};
     meldung={k:'',h:'Aktion bestätigt. Welche Zeile steht als Nächstes im Heft?'};render();return}
@@ -744,8 +825,11 @@ function optionen(z,op,E,r){
 function nimmZeile(i){
   const o=wahl.opts[i];
   if(o.ok){weiter(wahl.r,wahl.op,wahl.E);return}
-  if(wahl.falsch.indexOf(i)<0){wahl.falsch.push(i);fehlerHier++;ST.arten.zeile=(ST.arten.zeile||0)+1;bossHeilt();geaendert()}
-  meldung={k:'schlecht',h:'<b>Falsche Zeile.</b> Prüf genau: Ist <b>jede</b> Seite – und zwar die <b>ganze</b> Seite – richtig behandelt?'};effekt='ruckel';render()}
+  let neuFalsch=false;
+  if(wahl.falsch.indexOf(i)<0){wahl.falsch.push(i);fehlerHier++;ST.arten.zeile=(ST.arten.zeile||0)+1;if(kampfLaeuft()&&ersterVersuch)ST.kampf.arten.zeile=(ST.kampf.arten.zeile||0)+1;bossHeilt();neuFalsch=true}
+  meldung={k:'schlecht',h:'<b>Falsche Zeile.</b> Prüf genau: Ist <b>jede</b> Seite – und zwar die <b>ganze</b> Seite – richtig behandelt?'};effekt='ruckel';
+  if(neuFalsch&&schildVerlust())return;
+  geaendert();render()}
 
 function rueckgaengig(){
   if(wahl){wahl=null;akt().op=null;meldung={k:'',h:'Aktion abgebrochen.'};render();return}
@@ -758,7 +842,7 @@ function sterne(){const t=strafTipps();return fehlerHier===0&&t===0?3:(fehlerHie
 let fertigSt=0;
 function fertig(){
   const st=sterne();fertigSt=st;const erst=ersterVersuch;
-  if(erst&&st<3){
+  if(erst&&st<3&&W0.id!=='w5'&&!A.rep){
     if(A.extra&&(A.tiefe||1)>=3)kettenEnde=true;
     else{if(A.extra&&(A.tiefe||1)===2)videoFaellig=true;nachschub(W0,A);neuNachschub=true}}
   if(erst){
@@ -766,9 +850,18 @@ function fertig(){
     ST.serieMax=Math.max(ST.serieMax,ST.serie);
     const r=rangFuer(ST.serie);if(r>ST.rang){ST.rang=r;befoerderung=RAENGE[r].n}}
   ersterVersuch=false;
-  ST.best[A.id]=Math.max(ST.best[A.id]||0,st);
-  ST.fehler[A.id]=(ST.fehler[A.id]||0)+fehlerHier;
-  if(W0.id==='w5'&&!ST.sigmaTot&&weltFertig(W0)){ST.sigmaTot=true;ST.hp=0;sigmaFinale=true}
+  if(A.rep){
+    const rp=ST.kampf.rep;
+    if(rp&&erst){
+      if(st===3){rp.aufg[A.ri].ok=true;repMeldung='ok';if(rp.aufg.every(x=>x.ok)){rp.fertig=true;repMeldung='fertig'}}
+      else{const d=rp.aufg[A.ri];d.i=(d.i+1)%POOL[d.typ].length;repMeldung='neu'}}
+  }else{
+    ST.best[A.id]=Math.max(ST.best[A.id]||0,st);
+    ST.fehler[A.id]=(ST.fehler[A.id]||0)+fehlerHier;}
+  if(W0.id==='w5'&&erst&&!kampfGewonnen()){
+    const k=ST.kampf;if(k.geloest.indexOf(A.slot)<0)k.geloest.push(A.slot);
+    if(st===3&&k.schilde<SCHILDE_MAX){k.schilde++;schildPlus=true}
+    if(k.geloest.length>=WELTEN[4].aufgaben.length){k.gewonnen=true;ST.sigmaTot=true;ST.hp=0;sigmaFinale=true}}
   geaendert();
   const z=akt();
   if(!(z.L.t==='var'&&z.L.k===ZIEL)){z.op={tausch:true};zeilen.push({L:z.R,R:z.L,op:null})}
@@ -808,15 +901,17 @@ function heftHTML(){
 function render(fertigSterne){
   const w=W0,wi=WELTEN.indexOf(w);
   const fx=effekt;effekt=null;const lw=liste(w);
-  let h='<div class="kopf"><button class="knopftext" id="zur">◂ Karte</button><span class="wt kennung">Sektor '+nr2(wi+1)+' // '+w.titel+' // '+(A.extra?'Nachschub':'Ziel')+' '+nr2(J+1)+'/'+nr2(lw.length)+'</span><span class="punkte">'+
-    lw.map((a,i)=>'<span class="'+(i===J?'jetzt':(ST.best[a.id]?'ok':''))+'"></span>').join('')+'</span></div>';
+  const istRep=w.id==='rep',imKampf=w.id==='w5'&&!kampfGewonnen()&&ersterVersuch;
+  let h='<div class="kopf"><button class="knopftext" id="zur">◂ Karte</button><span class="wt kennung">'+(istRep?'Sektor 05 // Reparatur // Teil '+nr2(J+1)+'/'+nr2(lw.length):'Sektor '+nr2(wi+1)+' // '+w.titel+' // '+(A.extra?'Nachschub':'Ziel')+' '+nr2(J+1)+'/'+nr2(lw.length))+'</span><span class="punkte">'+
+    lw.map((a,i)=>'<span class="'+(i===J?'jetzt':(geloest(a)?'ok':''))+'"></span>').join('')+'</span></div>';
   if(!fertigSterne){
     const sauber=fehlerHier===0&&strafTipps()===0;
     h+='<div class="mono" style="font-size:.78rem;letter-spacing:.12em;margin-top:8px;color:'+(!ersterVersuch?'var(--neben)':sauber?'var(--gruen)':'var(--amber)')+'">'+
-      (!ersterVersuch?'◇ TRAININGSLAUF – zählt nicht für Nachschub':sauber?'● FEHLERFREI · SERIE '+ST.serie:'▲ NACHSCHUB DROHT – Zusatzziel nach diesem Einsatz')+'</div>'}
-  if(w.id==='w5')h+=bossHTML(fx==='elim',fx==='ruckel');
+      (istRep?(sauber?'🔧 REPARATUR – nur fehlerfrei zählt':'▲ REPARATUR GEFÄHRDET – nicht mehr fehlerfrei'):imKampf?'SCHILDE '+schildeHTML()+' · Fehler oder konkreter Tipp kostet 1 Schild':!ersterVersuch?'◇ TRAININGSLAUF – zählt nicht für Nachschub':sauber?'● FEHLERFREI · SERIE '+ST.serie:'▲ NACHSCHUB DROHT – Zusatzziel nach diesem Einsatz')+'</div>'}
+  if(fx==='angriff'&&!fertigSterne)h+='<div class="angriff" aria-hidden="true"><span>Schild verloren</span></div>';
+  if(w.id==='w5')h+=bossHTML(fx==='elim',fx==='ruckel'||fx==='angriff');
   h+='<div class="auftrag"><span class="kennung">Isoliere</span><span class="fadenkreuz">'+zielHTML()+'</span><span class="neben">aus</span>'+MM(norm(A.L))+' <span class="m">=</span> '+MM(norm(A.R))+'</div>';
-  h+='<div class="hud buehne'+(fx==='ruckel'?' ruckel':'')+'" style="position:relative">';
+  h+='<div class="hud buehne'+(fx==='ruckel'||fx==='angriff'?' ruckel':'')+'" style="position:relative">';
   if(fx==='elim'&&!fertigSterne)h+='<div class="elim">Eliminiert</div>';
   const gueltig=zeilen.filter(x=>!x.falsch);
   if(w.modus==='waage')h+=waageHTML(gueltig[gueltig.length-1],false,fx==='elim');
@@ -828,11 +923,15 @@ function render(fertigSterne){
       '<div class="praezgross">PRÄZISION '+'<b>▰</b>'.repeat(fertigSterne)+'▱'.repeat(3-fertigSterne)+'</div>'+
       '<p class="neben">'+(fertigSterne===3?'Sauberer Einsatz – kein Umweg, keine Analyse.':fertigSterne===2?'Mit kleinem Umweg oder Analyse.':'Ziel erledigt. Beim nächsten Mal geht’s präziser.')+'</p>'+
       (befoerderung?'<div class="befoerd"><div class="kennung">Beförderung</div><div class="chrom">'+befoerderung+'</div><div class="mono neben" style="font-size:.8rem">'+ST.serie+' fehlerfreie Ziele in Folge</div></div>':'')+
+      (schildPlus?'<div class="status ok">◆ Schild repariert – fehlerfrei gelöst. Schilde jetzt: '+schildeHTML()+'</div>':'')+
+      (repMeldung==='fertig'?'<div class="status ok">🔧 SYSTEM REPARIERT. Der Rückkampf gegen Σ ist freigegeben – Σ hat neue Formeln geladen.</div>':
+       repMeldung==='ok'?'<div class="status ok">🔧 Modul repariert. Noch ein Reparatur-Ziel.</div>':
+       repMeldung==='neu'?'<div class="status gelb">🔧 Reparatur fehlgeschlagen – das zählt nur fehlerfrei. Neues Ersatzteil geladen, gleiche Bauart.</div>':'')+
       (sigmaFinale?'<div class="befoerd sigma"><div class="kennung">Endgegner</div>'+sigmaSVG(0,true,true)+'<div class="chrom">Σ zerstört</div><div class="mono neben" style="font-size:.8rem">Die Einheit Σ ist Geschichte. Mission erfüllt.</div></div>':'')+
       (videoFaellig?'<div class="status gelb">⚠ Zwei Nachschub-Ziele hintereinander. Zeit für ein <b>Trainingsvideo</b> – danach kommt noch ein letztes Zusatzziel.</div>':
        neuNachschub?'<div class="status gelb">⚠ NACHSCHUB: Nicht fehlerfrei – ein Zusatzziel gleicher Bauart ist in diesem Sektor gelandet. Erledige es direkt.</div>':
        kettenEnde?'<div class="status gelb">Nachschub-Kette beendet. Kein weiteres Zusatzziel – aber nutz ruhig die Analyse, wenn’s hakt.</div>':'')+
-      '<div class="knoepfe" style="justify-content:center"><button class="knopftext" id="nochmalA">↻ Nochmal</button><button class="primaer" id="weiterA">'+(videoFaellig?'▶ Trainingsvideo':J<lw.length-1?(lw[J+1].extra?'Nachschub-Ziel ▸':'Nächstes Ziel ▸'):'Zurück zur Karte')+'</button></div></div>';
+      '<div class="knoepfe" style="justify-content:center">'+(istRep?'':'<button class="knopftext" id="nochmalA">↻ Nochmal</button>')+'<button class="primaer" id="weiterA">'+(istRep?(repMeldung==='fertig'?'▶ Rückkampf starten':repMeldung==='neu'?'Neuer Versuch ▸':'Nächstes Reparatur-Ziel ▸'):videoFaellig?'▶ Trainingsvideo':sigmaFinale?'Zurück zur Karte':J<lw.length-1?(lw[J+1].extra?'Nachschub-Ziel ▸':'Nächstes Ziel ▸'):'Zurück zur Karte')+'</button></div></div>';
   }else if(wahl){
     h+='<div class="feld"><div class="wahl">'+wahl.opts.map((o,i)=>'<button data-i="'+i+'"'+(wahl.falsch.indexOf(i)>=0?' class="falsch" disabled':'')+'><span class="m">'+M(o.L)+' = '+M(o.R)+'</span></button>').join('')+'</div>'+
       '<div class="knoepfe"><button class="knopftext" id="rueck">↶ Andere Aktion</button></div></div>';
@@ -845,7 +944,7 @@ function render(fertigSterne){
   if(w.merke&&!fertigSterne)h+='<div class="merke">'+w.merke+'</div>';
   main.innerHTML=h;
   const $=id=>document.getElementById(id);
-  $('zur').onclick=()=>{auswahl=wi;zentrale()};
+  $('zur').onclick=()=>{auswahl=istRep?4:wi;zentrale()};
   if($('rueck'))$('rueck').onclick=rueckgaengig;
   if($('tipp'))$('tipp').onclick=tipp;
   if($('loesL'))$('loesL').onclick=()=>trainingsvideo(A,()=>starte(w,J),'Zurück zum Ziel');
@@ -854,6 +953,8 @@ function render(fertigSterne){
   main.querySelectorAll('.wahl [data-i]').forEach(b=>b.onclick=()=>nimmZeile(+b.dataset.i));
   if($('nochmalA'))$('nochmalA').onclick=()=>starte(w,J);
   if($('weiterA'))$('weiterA').onclick=()=>{
+    if(istRep){if(repMeldung==='fertig'){starte(WELTEN[4],0);return}if(repMeldung==='neu'){starte(REP,J);return}const r=liste(REP).findIndex(a=>!geloest(a));if(r<0){auswahl=4;zentrale()}else starte(REP,r);return}
+    if(sigmaFinale){auswahl=null;zentrale();return}
     if(videoFaellig){videoFaellig=false;trainingsvideo(A,()=>starte(w,J+1));return}
     if(J<liste(w).length-1)starte(w,J+1);
     else{auswahl=null;zentrale()}};
@@ -870,7 +971,10 @@ const SPRUCH={
   start:['Meine Summen sind unzerstörbar.','Du kommst nie an deine Variable ran.','Ich habe mehr Terme, als du zählen kannst.'],
   treffer:['Systemschaden … nicht möglich!','Das war nur ein Summand.','Ich habe noch genug Terme.','Warnung – Panzerung beschädigt.','Unwichtig. Ich rechne weiter.'],
   kritisch:['Kritischer Zustand! Notstrom aktiv.','Das … kann … nicht …','Alle Terme zurück zur Basis!'],
-  heil:['Ha! Fehlfunktion bei dir. Ich repariere mich.','Danke für die Energie.','Dein Fehler ist mein Upgrade.']};
+  heil:['Ha! Fehlfunktion bei dir. Ich repariere mich.','Danke für die Energie.','Dein Fehler ist mein Upgrade.'],
+  angriff:['Gegenangriff! Dein Schild ist weg.','Treffer bei dir. Ich hab’s dir ja gesagt.','Noch so ein Fehler, und du bist Geschichte.','Deine Schilde halten nicht ewig.'],
+  sieg:['Summen siegen immer.','Komm wieder, wenn du rechnen kannst.','Ich habe deine Variable gefressen.','War das alles?'],
+  rueck:['Du schon wieder? Ich habe neue Formeln geladen.','Rückkampf? Diesmal mache ich dich fertig.','Ich habe aus deinen Fehlern gelernt. Du auch?']};
 function zuf(a){return a[Math.floor(Math.random()*a.length)]}
 let BOSS_DMG=5;
 function bossTrifft(){
@@ -884,7 +988,7 @@ function bossHTML(treffer,heilt){
   if(ST.sigmaTot)return '<div class="boss tot"><div class="bbild">'+sigmaSVG(0,true)+'</div><div class="binfo"><div class="bkopf"><span class="kennung">Einheit Σ</span><span class="mono">ZERSTÖRT</span></div><div class="bspruch">Trainingslauf – Σ ist schon Geschichte.</div></div></div>';
   const hp=Math.round(ST.hp);
   return '<div class="boss'+(treffer?' trifft':'')+(heilt?' heilt':'')+'"><div class="bbild">'+sigmaSVG(hp,false)+'</div><div class="binfo"><div class="bkopf"><span class="kennung">Einheit Σ</span><span class="mono">HP '+hp+'%</span></div>'+
-    '<div class="bbar"><div style="width:'+hp+'%"></div></div>'+(bossSpruch?'<div class="bspruch">Σ: '+bossSpruch+'</div>':'')+'</div></div>'}
+    '<div class="bbar"><div style="width:'+hp+'%"></div></div>'+(ersterVersuch?'<div class="bschild mono">DEINE SCHILDE '+schildeHTML()+'</div>':'')+(bossSpruch?'<div class="bspruch">Σ: '+bossSpruch+'</div>':'')+'</div></div>'}
 
 /* ============ Σ-Grafik ============ */
 function sigmaSVG(hp,tot,gross){
@@ -974,11 +1078,11 @@ function getState(){
   WELTEN.forEach((w,i)=>{const lw=liste(w),g=w.aufgaben.filter(a=>ST.best[a.id]).length,st=w.aufgaben.reduce((s,a)=>s+(ST.best[a.id]||0),0),f=lw.reduce((s,a)=>s+(ST.fehler[a.id]||0),0);
     const ex=lw.filter(a=>a.extra),exg=ex.filter(a=>ST.best[a.id]).length;
     details[namen[i]]=g+' von '+w.aufgaben.length+' gelöst, '+st+' Präzisionspunkte, '+f+' Fehlversuche, Nachschub: '+ex.length+' bekommen, '+exg+' erledigt'});
-  const AN={nenner:'Ziel im Nenner gelassen',rein:'Ziel in den Nenner gebracht',zielselbst:'mit dem Ziel selbst gerechnet',teil:'nur Teil eines Quadrats genommen',summe:'Summen-Falle',gegen:'falsche Gegenoperation',faktor:'Faktor mit ± weg',innen:'innen statt außen',wurzel:'Wurzel zu früh',beide:'Ziel auf beiden Seiten',sinnlos:'Schritt ohne Nutzen',weg:'Ziel verschwunden',zeile:'falsche nächste Zeile'};
+  const AN=ARTNAME;
   const fa=Object.keys(ST.arten).filter(k=>ST.arten[k]).map(k=>(AN[k]||k)+': '+ST.arten[k]);
   details['Fehlerarten']=fa.length?fa.join(', '):'keine';
   details['Rang']=RAENGE[ST.rang].n+' (beste Serie: '+ST.serieMax+' fehlerfrei in Folge)';
-  details['Endgegner Σ']=ST.sigmaTot?'zerstört':'HP '+Math.round(ST.hp)+'%';
+  {const k=ST.kampf;details['Endgegner Σ']=(k.gewonnen?'besiegt im '+k.versuch+'. Kampf':'noch nicht besiegt · Kampf '+k.versuch+' · HP '+Math.round(ST.hp)+'% · Schilde '+k.schilde+'/3 · '+k.geloest.length+' von 7 Zielen')+(k.verloren?' · '+k.verloren+'× verloren':'')+(k.letzte&&k.letzte.art?' · letzte Schwachstelle: '+ARTNAME[k.letzte.art]:'')+(repSperre()?' · Reparatur offen':'');}
   return {punkte:punkte(),punkteMax:MAXP,stationen:namen,erledigt:WELTEN.filter(weltFertig).map(w=>namen[WELTEN.indexOf(w)]),details:details,daten:JSON.parse(JSON.stringify(ST))}}
 function setState(s){
   try{const d=s&&s.daten;if(d){
@@ -989,6 +1093,14 @@ function setState(s){
     ST.verw=!!d.verw;
     if(typeof d.hp==='number'&&isFinite(d.hp))ST.hp=Math.max(0,Math.min(100,d.hp));
     ST.sigmaTot=!!d.sigmaTot;
+    {const k=d.kampf;if(k&&typeof k==='object'){const n=WELTEN[4].aufgaben.length,int=(x,a,b,def)=>Number.isInteger(x)&&x>=a&&x<=b?x:def;
+      ST.kampf={geloest:Array.isArray(k.geloest)?k.geloest.filter(x=>Number.isInteger(x)&&x>=0&&x<n).filter((x,i,a)=>a.indexOf(x)===i):[],schilde:int(k.schilde,1,SCHILDE_MAX,SCHILDE_MAX),versuch:int(k.versuch,1,999,1),verloren:int(k.verloren,0,999,0),gewonnen:!!k.gewonnen,variante:int(k.variante,0,999,0),arten:{},letzte:null,rep:null};
+      if(k.arten&&typeof k.arten==='object')Object.keys(k.arten).forEach(a=>{if(ARTNAME[a])ST.kampf.arten[a]=int(k.arten[a],0,999,0)});
+      if(k.letzte&&typeof k.letzte==='object')ST.kampf.letzte={geschafft:int(k.letzte.geschafft,0,n,0),art:ARTNAME[k.letzte.art]?k.letzte.art:'',anzahl:int(k.letzte.anzahl,0,999,0)};
+      if(k.rep&&Array.isArray(k.rep.aufg)&&k.rep.aufg.length===2&&k.rep.aufg.every(x=>x&&POOL[x.typ]&&Number.isInteger(x.i)&&x.i>=0&&x.i<POOL[x.typ].length))
+        ST.kampf.rep={aufg:k.rep.aufg.map(x=>({typ:x.typ,i:x.i,ok:!!x.ok})),fertig:!!k.rep.fertig};}
+     else if(ST.sigmaTot)ST.kampf.gewonnen=true;
+     if(ST.kampf.gewonnen)ST.sigmaTot=true;}
     if(d.joker&&typeof d.joker==='object')Object.keys(d.joker).forEach(k=>{if(TYPEN[k])ST.joker[k]=!!d.joker[k]});
     ['serie','serieMax'].forEach(k=>{if(Number.isInteger(d[k])&&d[k]>=0)ST[k]=d[k]});
     if(Number.isInteger(d.rang)&&d.rang>=0&&d.rang<RAENGE.length)ST.rang=d.rang;
@@ -1006,7 +1118,7 @@ function setState(s){
   bereit=true;renderGesamt();
   if(!A){auswahl=null;zentrale()}
 }
-window.__umstellen={versuchAuf:versuchAuf,chipsMit:chipsMit,chipsFuer:chipsFuer,fehlerText:fehlerText,setZ:z=>{ZIEL=z},setZV:z=>{zielSeiteVorher=z},zs:z=>z[zielSeite(z)],WELTEN:WELTEN,liste:liste,loesungsweg:loesungsweg,trainingsvideo:trainingsvideo,ST2:()=>ST,versuch:function(op,E){return versuch(op,E)},starte:starte,tippSchritt:tippSchritt,ausfuehren:ausfuehren,nimmZeile:nimmZeile,akt:akt,istFertig:istFertig,wahl:function(){return wahl},M:M,key:key,norm:norm};
+window.__umstellen={REP:REP,geloest:geloest,K:()=>ST.kampf,versuchAuf:versuchAuf,chipsMit:chipsMit,chipsFuer:chipsFuer,fehlerText:fehlerText,setZ:z=>{ZIEL=z},setZV:z=>{zielSeiteVorher=z},zs:z=>z[zielSeite(z)],WELTEN:WELTEN,liste:liste,loesungsweg:loesungsweg,trainingsvideo:trainingsvideo,ST2:()=>ST,versuch:function(op,E){return versuch(op,E)},starte:starte,tippSchritt:tippSchritt,ausfuehren:ausfuehren,nimmZeile:nimmZeile,akt:akt,istFertig:istFertig,wahl:function(){return wahl},M:M,key:key,norm:norm};
 /* ===== Lehreransicht: nur mit #lehrer, nicht in der Schüler-App, nur mit Lehrer-Code ===== */
 function lehrerBanner(){if(document.getElementById('lehrerBanner'))return;const b=document.createElement('div');b.id='lehrerBanner';
   b.textContent=APP_LEHRER?'LEHRER-TESTANSICHT – alle Sektoren und Ziele offen':'LEHRERANSICHT – alle Sektoren und Ziele offen · nichts wird gespeichert';
