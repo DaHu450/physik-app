@@ -463,22 +463,25 @@ function spielHoehe(id){const w=$('#panel').clientWidth-40;if(id==='laby')return
 /* ---------- 1) Flappy-Rentier ---------- */
 function spielFlappy(ende){
   const my=++spielId;const cv=$('#gcv');const {c,w,h}=canvasVorbereiten(cv,spielHoehe('flappy'));
-  const boden=h-22,G=h*2.3,JUMP=-h*.6,VMAX=h*1.05,pw=56,gap=Math.max(150,h*.43),x=Math.max(70,w*.22),r=17;
+  const boden=h-22,G=h*2.3,JUMP=-h*.6,VMAX=h*1.05,pw=56,GAP0=Math.max(150,h*.43),GAPMIN=Math.max(108,h*.28),x=Math.max(70,w*.22),r=17;
+  /* Schwierigkeit steigt mit jedem Punkt: Lücke kleiner, Tempo höher, Hindernisse dichter */
+  const lueckeBei=sc=>Math.max(GAPMIN,GAP0-sc*h*.007);let meldung=null;
   let y=h*.45,vy=0,pipes=[],score=0,spawn=.6,last=null,laeuft=false,vorbei=false,tt=0;
   const flap=()=>{if(vorbei)return;laeuft=true;vy=JUMP};
   cv.onpointerdown=e=>{if(e.pointerType!=='mouse'||e.button===0)flap()};
   aktivSpiel={key:e=>{if(e.code==='Space'||e.key==='ArrowUp'){flap();return true}}};
   function zeichne(){himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,boden,w,h-boden);
     pipes.forEach(p=>{c.fillStyle='#CFE7FF';c.fillRect(p.x+6,0,pw-12,p.gy);c.beginPath();c.moveTo(p.x+6,p.gy);c.lineTo(p.x+pw/2,p.gy+22);c.lineTo(p.x+pw-6,p.gy);c.closePath();c.fill();
-      const unten=p.gy+gap;c.fillStyle='#8A3B2A';c.fillRect(p.x,unten,pw,boden-unten);c.fillStyle='#6E2C1F';for(let yy=unten+12;yy<boden;yy+=14)c.fillRect(p.x,yy,pw,2);c.fillStyle='#F4F8FC';rr(c,p.x-4,unten-8,pw+8,12,5);c.fill()});
+      const unten=p.gy+p.gap;c.fillStyle='#8A3B2A';c.fillRect(p.x,unten,pw,boden-unten);c.fillStyle='#6E2C1F';for(let yy=unten+12;yy<boden;yy+=14)c.fillRect(p.x,yy,pw,2);c.fillStyle='#F4F8FC';rr(c,p.x-4,unten-8,pw+8,12,5);c.fill()});
     c.save();c.translate(x,y);c.rotate(Math.max(-.35,Math.min(.6,vy/(h*2.2))));c.scale(-1,1);emo(c,'🦌',0,0,38);c.restore();
     txt(c,String(score),w/2,52,40,'#FFE38A','center');
+    if(meldung)txt(c,meldung.t,w/2,90,22,'#FFE38A','center');
     if(!laeuft)txt(c,'Tippen zum Starten!',w/2,h/2+70,20,'#fff','center');}
   function schritt(now){if(my!==spielId)return;if(last===null)last=now;const dt=Math.min(.033,(now-last)/1000);last=now;
-    if(laeuft&&!vorbei){if(tick(dt)){vorbei=true;zeichne();aktivSpiel=null;ende(score,true);return}tt+=dt;vy=Math.min(VMAX,vy+G*dt);y+=vy*dt;const v=125+Math.min(110,score*5);spawn-=dt;
-      if(spawn<=0){const min=h*.12,max=boden-gap-h*.1;pipes.push({x:w+10,gy:min+Math.random()*(max-min),ok:false});spawn=Math.max(1.45,2.1-score*.03)}
-      pipes.forEach(p=>{p.x-=v*dt;if(!p.ok&&p.x+pw<x-r){p.ok=true;score++}});pipes=pipes.filter(p=>p.x>-pw-10);
-      if(y-r<0){y=r;vy=0}let crash=y+r>boden;pipes.forEach(p=>{if(x+r-7>p.x&&x-r+7<p.x+pw&&(y-r+7<p.gy+8||y+r-7>p.gy+gap))crash=true});
+    if(laeuft&&!vorbei){if(tick(dt)){vorbei=true;zeichne();aktivSpiel=null;ende(score,true);return}tt+=dt;vy=Math.min(VMAX,vy+G*dt);y+=vy*dt;const v=125+Math.min(185,score*7);spawn-=dt;
+      if(spawn<=0){const gp=lueckeBei(score);let min=h*.12,max=boden-gp-h*.1;const vor=pipes.length?pipes[pipes.length-1].gy:null;if(vor!==null){min=Math.max(min,vor-h*.28);max=Math.min(max,vor+h*.28)}pipes.push({x:w+10,gy:min+Math.random()*Math.max(0,max-min),gap:gp,ok:false});spawn=Math.max(1.0,2.1-score*.045)}
+      pipes.forEach(p=>{p.x-=v*dt;if(!p.ok&&p.x+pw<x-r){p.ok=true;score++;if(score%5===0)meldung={t:'Schneller! 💨',l:1.2}}});if(meldung){meldung.l-=dt;if(meldung.l<=0)meldung=null}pipes=pipes.filter(p=>p.x>-pw-10);
+      if(y-r<0){y=r;vy=0}let crash=y+r>boden;pipes.forEach(p=>{if(x+r-7>p.x&&x-r+7<p.x+pw&&(y-r+7<p.gy+8||y+r-7>p.gy+p.gap))crash=true});
       if(crash){vorbei=true;zeichne();aktivSpiel=null;ende(score);return}}
     zeichne();requestAnimationFrame(schritt)}
   requestAnimationFrame(schritt);
