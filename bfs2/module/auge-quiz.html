@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Auge – Aufbau und Funktion</title>
+<style>
+  :root{--navy:#13305A;--gruen:#22703C;--hell:#F3F6FA;--rot:#B3261E;--rand:#A7B7CA;--blau:#0B50C4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Arial,sans-serif;background:var(--hell);color:#0B1626;font-size:17px;line-height:1.45}
+  header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  header h1{margin:0;font-size:1.25rem}
+  .punkte{background:var(--gruen);border-radius:20px;padding:6px 14px;font-weight:600;white-space:nowrap}
+  main{max-width:860px;margin:0 auto;padding:14px}
+  .kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .kachel{min-height:64px;border:2px solid var(--rand);background:#fff;border-radius:12px;padding:8px 10px;text-align:left;font:inherit;font-size:.95rem;cursor:pointer;color:var(--navy)}
+  .kachel b{display:block}
+  .kachel small{color:#5b6875}
+  .kachel.aktiv{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+  .kachel.fertig{border-color:var(--gruen);background:#eef6f0}
+  .karte{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:16px}
+  .karte h2{margin:0 0 4px;color:var(--blau);font-size:1.2rem}
+  .auftrag{margin:0 0 14px;color:#37465A}
+  .zeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:2px solid transparent;border-radius:10px;margin-bottom:6px;background:#f8fafc}
+  .zeile .lbl{flex:1 1 220px}
+  .nr{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;flex:none}
+  select{font:inherit;min-height:44px;padding:6px 10px;border:2px solid var(--rand);border-radius:8px;background:#fff;max-width:100%}
+  .ok{border-color:var(--gruen)!important;background:#eef6f0!important}
+  .falsch{border-color:var(--rot)!important;background:#fbefec!important}
+  .loesung{font-size:.9rem;color:var(--rot);flex-basis:100%}
+  .mc{margin-bottom:14px;padding:10px;border:2px solid transparent;border-radius:10px;background:#f8fafc}
+  .mc p{margin:0 0 8px;font-weight:600}
+  .optionen{display:flex;flex-wrap:wrap;gap:8px}
+  .btn,.opt{min-height:44px;font:inherit;border-radius:10px;padding:8px 14px;cursor:pointer;border:2px solid var(--rand);background:#fff;color:#1d2733}
+  .opt.gewaehlt{border-color:var(--navy);background:#e3eaf3;font-weight:600}
+  .opt.richtig{border-color:var(--gruen);background:#dcefe1}
+  .btn.prim{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn.gr{background:var(--gruen);color:#fff;border-color:var(--gruen)}
+  .aktionen{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .ergebnis{font-weight:700;color:var(--navy)}
+  svg.auge{width:100%;max-width:560px;display:block;margin:0 auto 14px;background:#fff}
+  .luecke{line-height:2.6}
+  .luecke select{margin:0 3px;vertical-align:middle}
+  .luecke select.ok,.luecke select.falsch{border-width:3px}
+  .reihe{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:10px;border:2px dashed var(--rand);border-radius:10px;margin-bottom:10px;align-items:center}
+  .reihe .leer{color:#8a96a3}
+  .chip{min-height:44px;font:inherit;padding:8px 14px;border-radius:22px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+  .chip.drin{background:var(--navy);color:#fff}
+  .chip:disabled{opacity:.35;cursor:default}
+  .pfeil{color:var(--navy);font-weight:700}
+  .zwei{display:flex;gap:8px}
+  .zwei .opt{min-width:110px}
+</style>
+</head>
+<body>
+<header>
+  <h1>👁️ Das Auge – Aufbau und Funktion</h1>
+  <div class="punkte" id="punkte">0 Punkte</div>
+</header>
+<main>
+  <div class="kacheln" id="kacheln"></div>
+  <div class="karte" id="karte"></div>
+</main>
+
+<script src="../bridge.js"></script>
+<script>
+(function(){
+"use strict";
+
+// ---------- Inhalte ----------
+const TEILE = ["Aderhaut","Gelber Fleck","Glaskörper","Hornhaut","Iris","Lederhaut","Linse","Netzhaut","Pupille","Sehnerv"];
+
+const STATIONEN = [
+  { id:"beschriften", titel:"Beschriften", typ:"select", svg:true,
+    auftrag:"Welcher Teil des Auges ist bei welcher Nummer? Wähl für jede Nummer den passenden Begriff.",
+    items:[
+      {t:"1",r:"Hornhaut"},{t:"2",r:"Iris"},{t:"3",r:"Pupille"},{t:"4",r:"Linse"},{t:"5",r:"Glaskörper"},
+      {t:"6",r:"Netzhaut"},{t:"7",r:"Aderhaut"},{t:"8",r:"Lederhaut"},{t:"9",r:"Sehnerv"},{t:"10",r:"Gelber Fleck"}
+    ].map(i=>({...i,opts:TEILE})) },
+
+  { id:"quiz", titel:"Schnell-Quiz", typ:"mc",
+    auftrag:"Immer nur eine Antwort stimmt.",
+    items:[
+      {t:"Welcher Teil regelt, wie viel Licht ins Auge fällt?", opts:["Hornhaut","Linse","Pupille (über die Iris)"], r:2},
+      {t:"Mit welchen Sinneszellen sehen wir Farben?", opts:["Stäbchen","Zapfen","Linsenzellen"], r:1},
+      {t:"Wovor schützen Wimpern und Lider vor allem?", opts:["Vor zu hellem Licht","Vor Fremdkörpern","Vor Kälte"], r:1},
+      {t:"Die Netzhaut ist …", opts:["die äußerste Schicht des Augapfels","die mittlere Schicht","die innerste Schicht"], r:2},
+      {t:"Wer macht aus Lichtreizen elektrische Signale?", opts:["Die Iris","Die Lichtsinneszellen","Der Glaskörper"], r:1},
+      {t:"Was passiert mit der Pupille, wenn du aus der Sonne in einen dunklen Raum gehst?", opts:["Sie wird größer","Sie wird kleiner","Sie bleibt gleich"], r:0},
+      {t:"Wofür sind die Stäbchen zuständig?", opts:["Hell-Dunkel-Sehen","Farbsehen","Scharfstellen"], r:0},
+      {t:"Wo siehst du am schärfsten?", opts:["Am blinden Fleck","Am gelben Fleck","Am Rand der Netzhaut"], r:1}
+    ] },
+
+  { id:"funktion", titel:"Wer macht was?", typ:"select",
+    auftrag:"Ordne jedem Teil seine Aufgabe zu.",
+    items:(function(){
+      const a=[
+        {t:"Glaskörper",r:"hält den Augapfel in Form"},
+        {t:"Aderhaut",r:"versorgt die Netzhaut mit Sauerstoff und Nährstoffen"},
+        {t:"Pupille",r:"Öffnung, durch die das Licht eintritt"},
+        {t:"Netzhaut",r:"trägt die Lichtsinneszellen"},
+        {t:"Sehnerv",r:"leitet die Signale zum Gehirn"},
+        {t:"Lederhaut",r:"schützt den Augapfel und gibt ihm Halt"},
+        {t:"Linse",r:"bündelt das Licht"},
+        {t:"Iris",r:"verändert mit Muskeln die Größe der Pupille"}
+      ];
+      const o=a.map(x=>x.r).slice().sort();
+      return a.map(x=>({...x,opts:o}));
+    })() },
+
+  { id:"sortieren", titel:"Schutz oder Sehen?", typ:"sort",
+    auftrag:"Gehört der Teil zu den Schutzeinrichtungen oder ist er direkt am Sehen beteiligt?",
+    kat:["Schutz","Sehen"],
+    items:[
+      {t:"Augenhöhle",r:0},{t:"Linse",r:1},{t:"Augenbrauen",r:0},{t:"Netzhaut",r:1},{t:"Wimpern",r:0},
+      {t:"Tränendrüse",r:0},{t:"Hornhaut",r:1},{t:"Augenlider",r:0},{t:"Sehnerv",r:1},{t:"Bindehaut",r:0}
+    ] },
+
+  { id:"lichtweg", titel:"Der Weg des Lichts", typ:"order",
+    auftrag:"Tipp die Teile in der Reihenfolge an, in der das Licht sie durchläuft – von außen nach innen.",
+    pool:["Linse","Netzhaut","Hornhaut","Glaskörper","Pupille"],
+    r:["Hornhaut","Pupille","Linse","Glaskörper","Netzhaut"] },
+
+  { id:"sehvorgang", titel:"So sehen wir", typ:"luecke",
+    auftrag:"Füll die Lücken. Ein Begriff bleibt übrig.",
+    opts:["bündeln","Gehirn","Licht","Lichtsinneszellen","Netzhaut","reflektiert","Sehnerv","Signale","Tränendrüse"],
+    text:"Ein Gegenstand wird von {Licht} getroffen. Ein Teil davon wird {reflektiert} und gelangt in unser Auge. Hornhaut und Linse {bündeln} das Licht. Es läuft durch den Glaskörper und trifft auf die {Netzhaut}. Dort wandeln die {Lichtsinneszellen} die Lichtreize in elektrische {Signale} um. Über den {Sehnerv} kommen sie zum {Gehirn}, und erst dort entsteht das Bild." },
+
+  { id:"begriffe", titel:"Fachbegriffe", typ:"select",
+    auftrag:"Was bedeutet der Begriff? Wähl die passende Erklärung.",
+    items:(function(){
+      const a=[
+        {t:"Adaptation",r:"Die Pupille passt sich an die Helligkeit an"},
+        {t:"Blinder Fleck",r:"Hier verlässt der Sehnerv das Auge – keine Sinneszellen"},
+        {t:"Gelber Fleck",r:"Stelle mit den meisten Sinneszellen – schärfstes Sehen"},
+        {t:"Räumliches Sehen",r:"Zwei Augen sehen aus leicht verschiedenen Winkeln – Entfernungen schätzen"},
+        {t:"Zapfen",r:"Sinneszellen für Farben"},
+        {t:"Stäbchen",r:"Sinneszellen für hell und dunkel"}
+      ];
+      const o=a.map(x=>x.r).slice().sort();
+      return a.map(x=>({...x,opts:o}));
+    })() }
+];
+
+// Lückentext: Lücken aus dem Text holen
+STATIONEN.forEach(s=>{
+  if(s.typ==="luecke"){
+    s.items=[]; s.text.replace(/\{([^}]+)\}/g,(m,w)=>{s.items.push({r:w});return m;});
+  }
+  s.max = s.typ==="order" ? s.r.length : s.items.length;
+});
+
+// ---------- Zustand ----------
+let antworten = {};   // id -> Array der Antworten
+let geprueft  = {};   // id -> true
+let ergebnis  = {};   // id -> Punkte
+let aktuell   = STATIONEN[0].id;
+let bereit    = false;
+
+function leer(s){ return s.typ==="order" ? [] : s.items.map(()=>null); }
+STATIONEN.forEach(s=>{ antworten[s.id]=leer(s); });
+
+function meldeAenderung(){
+  if(bereit && window.AppBridge && typeof AppBridge.changed==="function"){
+    try{ AppBridge.changed(); }catch(e){}
+  }
+}
+
+// ---------- Auswertung ----------
+function istRichtig(s,i){
+  const a=antworten[s.id];
+  if(s.typ==="order") return a[i]===s.r[i];
+  return a[i]!==null && a[i]===s.items[i].r;
+}
+function zaehle(s){ let p=0; for(let i=0;i<s.max;i++) if(istRichtig(s,i)) p++; return p; }
+function gesamt(){ return Object.values(ergebnis).reduce((a,b)=>a+b,0); }
+function maxGesamt(){ return STATIONEN.reduce((a,s)=>a+s.max,0); }
+
+// ---------- Zeichnung Auge ----------
+function augeSVG(){
+  const m=[ // nr, marker x,y, ziel x,y
+    [1,52,70,108,118],[2,112,28,140,104],[3,40,150,136,150],[4,105,272,152,182],[5,230,150,null,null],
+    [6,300,22,277,69],[7,195,18,212,51],[8,170,288,192,253],[9,380,250,372,178],[10,372,105,322,150]
+  ];
+  let s='<svg class="auge" viewBox="0 0 400 300" role="img" aria-label="Schnitt durch das Auge mit Nummern 1 bis 10">';
+  s+='<rect x="0" y="0" width="400" height="300" fill="#fff"/>';
+  s+='<rect x="335" y="165" width="62" height="24" rx="6" fill="#e7d3a0" stroke="#a88f55" stroke-width="2"/>';
+  s+='<circle cx="230" cy="150" r="91" fill="#dcecf5"/>';
+  s+='<path d="M147.3,92.1 A101,101 0 1 1 147.3,207.9" fill="none" stroke="#a0453a" stroke-width="7"/>';
+  s+='<path d="M158,89.6 A94,94 0 1 1 158,210.4" fill="none" stroke="#e8a24a" stroke-width="6"/>';
+  s+='<path d="M134.7,95 A110,110 0 1 1 134.7,205" fill="none" stroke="#d9d2c1" stroke-width="12"/>';
+  s+='<path d="M134.7,95 A63,63 0 0 0 134.7,205" fill="#eef6fb" fill-opacity=".7" stroke="#7fb0cc" stroke-width="4"/>';
+  s+='<rect x="136" y="92" width="8" height="38" rx="3" fill="#4E7A5E"/>';
+  s+='<rect x="136" y="170" width="8" height="38" rx="3" fill="#4E7A5E"/>';
+  s+='<ellipse cx="152" cy="150" rx="13" ry="36" fill="#f2e6b8" stroke="#c9b36a" stroke-width="2"/>';
+  s+='<ellipse cx="321" cy="150" rx="4" ry="9" fill="#f3d23a"/>';
+  s+='<line x1="20" y1="150" x2="95" y2="150" stroke="#f0b429" stroke-width="2" stroke-dasharray="5 4"/>';
+  m.forEach(([n,x,y,tx,ty])=>{
+    if(tx!==null) s+='<line x1="'+x+'" y1="'+y+'" x2="'+tx+'" y2="'+ty+'" stroke="#13305A" stroke-width="1.5"/>'
+      +'<circle cx="'+tx+'" cy="'+ty+'" r="3" fill="#13305A"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="#13305A"/>'
+      +'<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Arial">'+n+'</text>';
+  });
+  s+='<text x="62" y="141" font-size="11" fill="#9a7a10" font-family="Arial">Licht</text>';
+  return s+'</svg>';
+}
+
+// ---------- Darstellung ----------
+const $=id=>document.getElementById(id);
+function esc(t){ return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function zeichneKacheln(){
+  $("kacheln").innerHTML = STATIONEN.map((s,i)=>{
+    const f=geprueft[s.id];
+    return '<button class="kachel'+(s.id===aktuell?' aktiv':'')+(f?' fertig':'')+'" data-id="'+s.id+'">'
+      +'<b>'+(i+1)+'. '+esc(s.titel)+'</b><small>'+(f? (ergebnis[s.id]+' / '+s.max+' ✓') : s.max+' Punkte')+'</small></button>';
+  }).join("");
+  $("punkte").textContent = gesamt()+" / "+maxGesamt()+" Punkte";
+}
+
+function selectHTML(s,i,opts){
+  const a=antworten[s.id][i], g=geprueft[s.id];
+  let cls = g ? (istRichtig(s,i)?"ok":"falsch") : "";
+  return '<select data-i="'+i+'" class="'+cls+'"'+(g?' disabled':'')+'><option value="">– wählen –</option>'
+    + opts.map(o=>'<option'+(a===o?' selected':'')+'>'+esc(o)+'</option>').join("")+'</select>';
+}
+
+function zeichneKarte(){
+  const s=STATIONEN.find(x=>x.id===aktuell), g=geprueft[s.id], a=antworten[s.id];
+  let h='<h2>'+esc(s.titel)+'</h2><p class="auftrag">'+esc(s.auftrag)+'</p>';
+
+  if(s.typ==="select"){
+    if(s.svg) h+=augeSVG();
+    s.items.forEach((it,i)=>{
+      const cls = g ? (istRichtig(s,i)?" ok":" falsch") : "";
+      h+='<div class="zeile'+cls+'">'+(s.svg?'<span class="nr">'+esc(it.t)+'</span>':'<span class="lbl"><b>'+esc(it.t)+'</b></span>')
+        +selectHTML(s,i,it.opts)
+        +(g && !istRichtig(s,i) ? '<span class="loesung">Richtig: '+esc(it.r)+'</span>' : '')+'</div>';
+    });
+  }
+
+  if(s.typ==="mc"){
+    s.items.forEach((it,i)=>{
+      const cls = g ? (istRichtig(s,i)?" ok":" falsch") : "";
+      h+='<div class="mc'+cls+'"><p>'+(i+1)+'. '+esc(it.t)+'</p><div class="optionen">'
+        + it.opts.map((o,k)=>{
+            let c="opt"; if(a[i]===k) c+=" gewaehlt"; if(g && k===it.r && a[i]!==k) c+=" richtig";
+            return '<button class="'+c+'" data-i="'+i+'" data-k="'+k+'"'+(g?' disabled':'')+'>'+esc(o)+'</button>';
+          }).join("")+'</div></div>';
+    });
+  }
+
+  if(s.typ==="sort"){
+    s.items.forEach((it,i)=>{
+      const cls = g ? (istRichtig(s,i)?" ok":" falsch") : "";
+      h+='<div class="zeile'+cls+'"><span class="lbl"><b>'+esc(it.t)+'</b></span><span class="zwei">'
+        + s.kat.map((k,ki)=>'<button class="opt'+(a[i]===ki?' gewaehlt':'')+'" data-i="'+i+'" data-k="'+ki+'"'+(g?' disabled':'')+'>'+esc(k)+'</button>').join("")
+        + '</span></div>';
+    });
+  }
+
+  if(s.typ==="order"){
+    h+='<div class="reihe'+(g?(zaehle(s)===s.max?' ok':' falsch'):'')+'">'
+      + (a.length? a.map((w,i)=>(i?'<span class="pfeil">→</span>':'')+'<span class="chip drin">'+esc(w)+'</span>').join("") : '<span class="leer">Hier entsteht der Lichtweg …</span>')
+      + '</div><div class="optionen">'
+      + s.pool.map(w=>'<button class="chip" data-w="'+esc(w)+'"'+(g||a.indexOf(w)>=0?' disabled':'')+'>'+esc(w)+'</button>').join("")
+      + '</div>';
+    if(!g && a.length) h+='<div class="aktionen"><button class="btn" id="zurueck">↩ Letzten entfernen</button></div>';
+    if(g && zaehle(s)<s.max) h+='<p class="loesung">Richtig: '+s.r.map(esc).join(" → ")+'</p>';
+  }
+
+  if(s.typ==="luecke"){
+    let i=0;
+    h+='<p class="luecke">'+esc(s.text).replace(/\{([^}]+)\}/g,()=>selectHTML(s,i++,s.opts))+'</p>';
+    if(g && zaehle(s)<s.max) h+='<p class="loesung">Richtig: '+s.items.map(x=>esc(x.r)).join(", ")+'</p>';
+  }
+
+  const fertig = s.typ==="order" ? a.length===s.max : a.every(x=>x!==null);
+  h+='<div class="aktionen">';
+  if(!g) h+='<button class="btn prim" id="pruefen"'+(fertig?'':' disabled style="opacity:.5"')+'>Prüfen</button>'
+           +(fertig?'':'<span style="color:#5b6875">Erst alles ausfüllen.</span>');
+  else{
+    h+='<span class="ergebnis">'+ergebnis[s.id]+' von '+s.max+' richtig'+(ergebnis[s.id]===s.max?' – stark! 🎉':'')+'</span>';
+    if(ergebnis[s.id]<s.max) h+='<button class="btn" id="nochmal">Nochmal versuchen</button>';
+    const idx=STATIONEN.indexOf(s);
+    if(idx<STATIONEN.length-1) h+='<button class="btn gr" id="weiter">Weiter →</button>';
+  }
+  h+='</div>';
+  $("karte").innerHTML=h;
+}
+
+function alles(){ zeichneKacheln(); zeichneKarte(); }
+
+// ---------- Ereignisse ----------
+$("kacheln").addEventListener("click",e=>{
+  const b=e.target.closest(".kachel"); if(!b) return;
+  aktuell=b.dataset.id; alles(); $("karte").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+$("karte").addEventListener("change",e=>{
+  const sel=e.target.closest("select"); if(!sel) return;
+  const s=STATIONEN.find(x=>x.id===aktuell);
+  antworten[s.id][+sel.dataset.i] = sel.value===""?null:sel.value;
+  zeichneKarte(); meldeAenderung();
+});
+
+$("karte").addEventListener("click",e=>{
+  const s=STATIONEN.find(x=>x.id===aktuell), a=antworten[s.id];
+  const t=e.target;
+  if(t.id==="pruefen"){
+    geprueft[s.id]=true; ergebnis[s.id]=zaehle(s); alles(); meldeAenderung(); return;
+  }
+  if(t.id==="nochmal"){
+    // falsche Antworten löschen, richtige behalten
+    if(s.typ==="order") antworten[s.id]=[];
+    else antworten[s.id]=a.map((x,i)=>istRichtig(s,i)?x:null);
+    delete geprueft[s.id]; delete ergebnis[s.id]; alles(); meldeAenderung(); return;
+  }
+  if(t.id==="weiter"){
+    aktuell=STATIONEN[STATIONEN.indexOf(s)+1].id; alles(); $("karte").scrollIntoView({behavior:"smooth",block:"start"}); return;
+  }
+  if(t.id==="zurueck"){ a.pop(); zeichneKarte(); meldeAenderung(); return; }
+  if(geprueft[s.id]) return;
+  if((s.typ==="mc"||s.typ==="sort") && t.dataset.k!==undefined){
+    a[+t.dataset.i]=+t.dataset.k; zeichneKarte(); meldeAenderung(); return;
+  }
+  if(s.typ==="order" && t.dataset.w){
+    if(a.indexOf(t.dataset.w)<0 && a.length<s.max){ a.push(t.dataset.w); zeichneKarte(); meldeAenderung(); }
+  }
+});
+
+// ---------- App-Anbindung ----------
+function getState(){
+  const details={};
+  STATIONEN.forEach(s=>{ if(geprueft[s.id]) details[s.id]=ergebnis[s.id]+"/"+s.max; });
+  return {
+    punkte: gesamt(),
+    stationen: STATIONEN.map(s=>s.id),
+    erledigt: STATIONEN.filter(s=>geprueft[s.id]).map(s=>s.id),
+    details: details,
+    daten: { antworten: JSON.parse(JSON.stringify(antworten)), geprueft: Object.assign({},geprueft), aktuell: aktuell }
+  };
+}
+function setState(st){
+  try{
+    const d=st && st.daten;
+    if(d){
+      STATIONEN.forEach(s=>{
+        const x=d.antworten && d.antworten[s.id];
+        if(Array.isArray(x)) antworten[s.id] = s.typ==="order" ? x.filter(w=>s.pool.indexOf(w)>=0).slice(0,s.max)
+                                                               : leer(s).map((_,i)=>x[i]===undefined?null:x[i]);
+      });
+      geprueft={}; ergebnis={};
+      if(d.geprueft) STATIONEN.forEach(s=>{ if(d.geprueft[s.id]){ geprueft[s.id]=true; ergebnis[s.id]=zaehle(s); } });
+      if(d.aktuell && STATIONEN.some(s=>s.id===d.aktuell)) aktuell=d.aktuell;
+    }
+  }catch(e){}
+  alles();
+  bereit=true;
+}
+
+alles();
+if(window.AppBridge && typeof AppBridge.register==="function"){
+  try{ AppBridge.register({getState:getState,setState:setState}); }catch(e){}
+}
+setTimeout(()=>{ bereit=true; },1500);
+
+})();
+</script>
+</body>
+</html>

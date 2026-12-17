@@ -65,7 +65,8 @@
       ],
       "freigegeben": true,
       "farbe": "#2E8B4E",
-      "icon": "auge"
+      "icon": "auge",
+      "gesperrt": true
     },
     {
       "id": "optik-s04",
@@ -104,6 +105,18 @@
       "freigegeben": true,
       "farbe": "#13305A",
       "icon": "linse"
+    },
+    {
+      "id": "auge-quiz",
+      "titel": "Das Auge – Aufbau und Funktion",
+      "untertitel": "Quiz zum Sofatutor-Video · 7 Stationen",
+      "datei": "auge-quiz.html",
+      "klassen": [
+        "61"
+      ],
+      "freigegeben": true,
+      "farbe": "#13305A",
+      "icon": "auge"
     },
     {
       "id": "weihnachts-escape",
