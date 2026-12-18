@@ -39,6 +39,11 @@
   .meldung{margin-top:10px;font-weight:600;min-height:1.5em}
   .meldung.nein{color:var(--rot)}
   .meldung.ja{color:var(--gruen)}
+  .schritt-ok{color:var(--gruen);margin:6px 0}
+  .tipp .btn{margin:4px 6px 4px 0}
+  .blink{animation:hilfeblink 1.2s ease-in-out 3;border-color:#E0A800!important;background:#FFF6CC!important}
+  @keyframes hilfeblink{50%{transform:scale(1.06)}}
+  @media (prefers-reduced-motion:reduce){.blink{animation:none}}
   .wackeln{animation:w .35s}
   @keyframes w{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
   .tipp{margin-top:12px}
@@ -98,6 +103,7 @@ const RAETSEL = [
    C:'<p>Ein Wichtel hat geflüstert:<br><b>„Nur die ersten drei Stationen zählen.“</b></p>',
    frage:"Wie lautet der dreistellige Code?",
    tipp:"Das Licht geht zuerst durch die Hornhaut, dann durch die Pupille, dann …",
+   hilfen:["Das Licht kommt von draußen. Welcher Teil des Auges ist ganz vorne?", "Reihenfolge im Auge: Hornhaut → Pupille → Linse → Glaskörper → Netzhaut. Ihr braucht nur die ersten drei.", "Hornhaut = 4, Pupille = 2, Linse = ?. Der Code ist 4 2 ?."],
    pruef:a=>norm(a)==="429", code:"429",
    physik:"Das Licht läuft durch Hornhaut → Pupille → Linse → Glaskörper → Netzhaut.",
    bonus:true },
@@ -110,6 +116,7 @@ const RAETSEL = [
    C:'<p>Die Reihenfolge:<br><b>1.</b> Farbe vom Mantel des Weihnachtsmanns<br><b>2.</b> Farbe der Tanne<br><b>3.</b> Farbe des Himmels</p>',
    frage:"Wie heißt das Lösungswort?",
    tipp:"Im Tropfen seht ihr winzige rote, grüne und blaue Punkte. Kein Wasser zur Hand? Dann fragt eure Lehrerin.",
+   hilfen:["Schaut ganz nah auf den Tropfen. Seht ihr kleine bunte Punkte?", "Im Tropfen seht ihr nur drei Farben: Rot, Grün und Blau. Kein Wasser? Fragt eure Lehrerin.", "Rot = ST, Grün = ER, Blau = N. In der Reihenfolge Mantel – Tanne – Himmel: ST + ER + ?"],
    pruef:a=>norm(a)==="STERN", code:"STERN",
    physik:"Der Wassertropfen wirkt wie eine Lupe (eine Sammellinse). Jeder Bildpunkt besteht aus einem roten, einem grünen und einem blauen Teilchen. Leuchten alle drei, sieht dein Auge Weiß. Dafür sorgen die drei Zapfen-Sorten in deiner Netzhaut."},
 
@@ -120,7 +127,12 @@ const RAETSEL = [
    C:'<p>Der Navi will die Geschwindigkeit in <b>km pro Sekunde</b>, gerundet auf eine ganze Zahl.</p><p class="neben">Hinweis: 1 Stunde = 3600 s</p>',
    frage:"Wie viele km/s braucht der Schlitten?",
    tipp:"Gesamtstrecke = 500 000 000 · 100 m. Das in km umrechnen und durch die Zeit in Sekunden (10 · 3600 s) teilen.",
+   hilfen:["Ihr braucht zuerst die ganze Strecke: Anzahl Häuser mal Abstand.", "500 000 000 · 100 m = 50 000 000 000 m. Für km durch 1000 teilen. Zeit: 10 · 3600 s.", "Rechnet mit dem Taschenrechner: 50 000 000 : 36 000 = ?"],
    pruef:a=>{const n=zahl(a); return n!==null && n>=1380 && n<=1395;}, code:"1389",
+   schritte:[
+     {t:"Schritt 1: Wie lang ist die ganze Strecke in km?", e:"km", pruef:a=>{const n=zahl(a); return n!==null && n>=4.9e7 && n<=5.1e7;}, l:"50 000 000"},
+     {t:"Schritt 2: Wie viele Sekunden sind 10 Stunden?", e:"s", pruef:a=>zahl(a)===36000, l:"36 000"},
+     {t:"Schritt 3: Wie viele km schafft der Schlitten in einer Sekunde?", e:"km/s", pruef:a=>{const n=zahl(a); return n!==null && n>=1380 && n<=1395;}, l:"1389"}],
    physik:"Strecke: 50 000 000 km. Zeit: 36 000 s. Das sind etwa 1389 km/s, also rund 5 Millionen km/h! Licht wäre trotzdem noch gut 200-mal schneller (300 000 km/s)."},
 
  { id:"spiegel", titel:"Die Spiegelbotschaft",
@@ -130,6 +142,7 @@ const RAETSEL = [
    C:'<p>Dein Teil der Nachricht:</p><p><span class="spiegel">und in eurem Auge sitzt.</span></p>',
    frage:"Wie heißt das gesuchte Teil?",
    tipp:"Spiegelschrift lest ihr am leichtesten mit einem Spiegel, zum Beispiel mit der Selfie-Kamera eines Handys oder einem Fenster.",
+   hilfen:["Lest jedes Wort von rechts nach links.", "Nehmt die Selfie-Kamera vom Handy oder ein Fenster als Spiegel.", "Die Nachricht: „Gesucht ist das Teil, das das Licht bündelt und in eurem Auge sitzt.“ Es fängt mit L an."],
    pruef:a=>norm(a)==="LINSE"||norm(a)==="AUGENLINSE"||norm(a)==="DIELINSE", code:"LINSE",
    physik:"Ein Spiegel vertauscht vorne und hinten. Deshalb sieht Schrift im Spiegel seitenverkehrt aus. Die Augenlinse ist eine Sammellinse und bündelt das Licht auf die Netzhaut."},
 
@@ -145,19 +158,21 @@ const RAETSEL = [
    C:'<p>Der Code ist: <b>Länge oben minus Länge unten in Millimetern.</b></p>',
    frage:"Wie viele Millimeter ist die obere Linie länger?",
    tipp:"Legt ein Blatt Papier an und markiert die Enden. Ihr werdet staunen.",
+   hilfen:["Nicht schätzen – messen!", "Legt das Lineal an und messt nur die Linie, ohne die Pfeilspitzen.", "Beide Linien sind gleich lang. Oben minus unten = ?"],
    pruef:a=>{const n=zahl(a); return n===0;}, code:"0",
    physik:"Beide Linien sind gleich lang (Müller-Lyer-Täuschung). Das Auge liefert die richtige Information, aber euer Gehirn deutet die Pfeilspitzen als Ecken im Raum und „verlängert“ die obere Linie."},
 
  { id:"wahr", titel:"Physik oder Weihnachtsmärchen?",
    story:"Der Weihnachtsmann testet, ob ihr echte Physik-Elfen seid. Jede Aussage hat eine Zahl. Wahr oder nicht?",
-   A:'<p><b>(4)</b> Rentiere können UV-Licht sehen.</p><p><b>(7)</b> Schnee ist weiß, weil Eis weiß ist.</p>',
-   B:'<p><b>(2)</b> Im Weltall kann man Weihnachtsglocken nicht läuten hören.</p><p><b>(5)</b> Ein Schneemann mit Mantel schmilzt schneller als einer ohne.</p>',
-   C:'<p><b>(3)</b> Sonnenlicht braucht gut 8 Minuten bis zur Erde.</p><p><b>(6)</b> Eine Weihnachtskugel zeigt euer Spiegelbild vergrößert.</p>',
+   A:'<p><b>(1)</b> Licht knickt, wenn es schräg von Luft in Wasser geht.</p><p><b>(6)</b> Beim Spiegel ist der Einfallswinkel doppelt so groß wie der Reflexionswinkel.</p>',
+   B:'<p><b>(3)</b> Ein Wassertropfen kann wie eine kleine Lupe wirken.</p><p><b>(7)</b> Eine Zerstreuungslinse sammelt das Licht in einem Brennpunkt.</p>',
+   C:'<p><b>(5)</b> Ein Fisch im Wasser sieht höher aus, als er wirklich ist.</p><p><b>(8)</b> Eine dicke Sammellinse hat eine größere Brennweite als eine dünne.</p>',
    alle:'<div class="merke">Der Code ist die <b>Summe der Zahlen aller wahren Aussagen</b>, und zwar die von allen im Team!</div>',
    frage:"Wie lautet die Summe?",
    tipp:"Genau drei Aussagen sind wahr. Ein Mantel hält Wärme ab, und zwar in beide Richtungen.",
+   hilfen:["Von jeder Person ist genau eine Aussage wahr.", "Denkt an den Fisch-Versuch, an die Wassertropfen-Lupe und an die Brechung von Licht im Wasser.", "Wahr sind (1), (3) und (5). Rechnet 1 + 3 + 5."],
    pruef:a=>norm(a)==="9", code:"9",
-   physik:"Wahr: Rentiere sehen UV-Licht (praktisch im hellen Polarwinter). Im All gibt es keine Luft, also keinen Schall. Licht braucht etwa 8,3 Minuten von der Sonne zu uns. Falsch: Eis ist durchsichtig, Schnee wirkt weiß, weil die vielen Kristalle das Licht in alle Richtungen streuen. Ein Mantel isoliert, der Schneemann schmilzt also langsamer. Eine Weihnachtskugel ist ein Wölbspiegel und zeigt euch verkleinert."},
+   physik:"Wahr: Licht knickt an der Grenze von Luft und Wasser (Brechung). Ein Wassertropfen wirkt wie eine Sammellinse, also wie eine Lupe. Der Fisch sieht höher aus, weil das Licht an der Wasseroberfläche knickt. Falsch: Beim Spiegel gilt Einfallswinkel = Reflexionswinkel. Eine Zerstreuungslinse lässt das Licht auseinanderlaufen. Eine dicke Sammellinse knickt stärker und hat die kleinere Brennweite."},
 
  { id:"schloss", titel:"Das Schlittenschloss",
    story:"Fast geschafft! Der Schlitten ist mit einem fünfstelligen Zahlenschloss gesichert.",
@@ -166,13 +181,19 @@ const RAETSEL = [
    C:'<p>Die <b>5. Ziffer</b> ist der Code aus dem „Zuckerstangen-Trick“.</p>',
    frage:"Wie lautet die Kombination?",
    tipp:"Schaut in euer Notizbuch unten, da stehen alle Codes.",
+   hilfen:["Schaut in euer Notizbuch unten, da stehen alle Codes.", "1. Ziffer: „Physik oder Weihnachtsmärchen?“ · Ziffern 2–4: „Rudolphs Auge“ · 5. Ziffer: „Zuckerstangen-Trick“.", "Die Kombination ist 9 4 2 9 ?."],
    pruef:a=>norm(a)==="94290", code:"94290",
    physik:"Der Schlitten hebt ab. Ihr habt Weihnachten gerettet! 🎄"}
 ];
 
 // ---------- Zustand ----------
-let rolle=null, geloest=[], tipps={}, sek=0, strafe=0, bereit=false;
-const STRAFE_PRO_TIPP=60;
+let rolle=null, geloest=[], tipps={}, joker={}, falsch={}, schritt={}, sek=0, strafe=0, bereit=false;
+const STRAFE_PRO_TIPP=30;
+const HILFE_ICON=['💡','🔦','🗝️'], HILFE_NAME=['Denkanstoß','Hinweis','Lösungsweg'];
+function stufen(id){ const v=tipps[id]; return v===true?1:(+v||0); }
+function strafeNeu(){ strafe=Object.keys(tipps).reduce((a,k)=>a+stufen(k),0)*STRAFE_PRO_TIPP; }
+function sterneFuer(id){ if(joker[id]) return 1; const n=stufen(id); return n===0?3:(n===1?2:1); }
+function sterne(){ return geloest.reduce((a,id)=>a+sterneFuer(id),0); }
 
 function aktIndex(){ return geloest.length; }
 function fertig(){ return geloest.length===RAETSEL.length; }
@@ -372,13 +393,13 @@ const main=document.getElementById("panel");
 
 function kopf(){
   document.getElementById("zeit").textContent="⏱ "+fmt(sek+strafe);
-  document.getElementById("stand").textContent=geloest.length+" / "+RAETSEL.length+" 🔓";
+  document.getElementById("stand").textContent=geloest.length+" / "+RAETSEL.length+" 🔓  ⭐ "+sterne();
 }
 
 function zeigeStart(){
   let h='<div class="karte"><h2>Rettet Weihnachten! 🎅</h2>'
    +'<p>Der Grinch hat den Schlitten des Weihnachtsmanns lahmgelegt. Nur echte Physik-Elfen können ihn wieder starten.</p>'
-   +'<div class="merke"><b>So geht\'s:</b> Ihr spielt im Team zu dritt. Jede Person wählt eine <b>andere</b> Rolle und sieht dadurch andere Hinweise. Allein kommt niemand weiter, also redet miteinander! Den Lösungscode muss jede Person auf ihrem eigenen Tablet eingeben. Jeder Tipp kostet 1 Minute Strafzeit.</div>'
+   +'<div class="merke"><b>So geht\'s:</b> Ihr spielt im Team zu dritt. Jede Person wählt eine <b>andere</b> Rolle und sieht dadurch andere Hinweise. Allein kommt niemand weiter, also redet miteinander! Den Lösungscode muss jede Person auf ihrem eigenen Tablet eingeben.</div><div class="merke"><b>Sterne:</b> Jedes Rätsel bringt bis zu ⭐⭐⭐. Ohne Hilfe gibt es 3 Sterne, mit einer Hilfe 2, mit mehr Hilfen 1. Ihr könnt bei jedem Rätsel bis zu drei Hilfen holen (💡 → 🔦 → 🗝️), jede kostet 30 Sekunden. Kommt ihr gar nicht weiter, ruft eure Lehrerin.</div>'
    +'<h3>Wähle deine Rolle</h3><div class="rollen">'
    +Object.keys(ROLLEN).map(k=>'<button data-rolle="'+k+'" class="'+(rolle===k?'gewaehlt':'')+'"><span style="font-size:2rem">'+ROLLEN[k].icon+'</span><b>'+ROLLEN[k].name+'</b><span class="neben">Rolle '+k+'</span></button>').join("")
    +'</div><p class="neben">Ihr seid zu viert? Dann teilen sich zwei eine Rolle. Zu zweit? Dann übernimmt eine Person zwei Rollen und wechselt zwischendurch.</p>'
@@ -409,10 +430,21 @@ function zeigeRaetsel(){
   if(r.alle) h+=r.alle;
   if(LEHRER){ Object.keys(ROLLEN).forEach(k=>{ h+='<div class="rolle-box"><div class="kopf">'+ROLLEN[k].icon+' Nur für '+ROLLEN[k].name+' (Rolle '+k+'):</div>'+r[k]+'</div>'; }); }
   else h+='<div class="rolle-box"><div class="kopf">'+ROLLEN[rolle].icon+' Nur für '+ROLLEN[rolle].name+':</div>'+r[rolle]+'</div>';
-  h+='<p><b>'+r.frage+'</b></p>'
-    +'<div class="eingabe"><input id="antwort" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code eingeben"><button class="btn" id="pruefen">Prüfen 🔓</button></div>'
-    +'<div class="meldung" id="meldung"></div>'
-    +'<div class="tipp">'+(tipps[r.id]?'<div class="tipptext">💡 '+r.tipp+'</div>':'<button class="btn hell klein" id="tippbtn">💡 Tipp (+1 Min.)</button>')+'</div>';
+  h+='<p><b>'+r.frage+'</b></p>';
+  if(r.schritte){
+    const k=schritt[r.id]||0;
+    r.schritte.forEach((st,j)=>{ if(j<k) h+='<p class="schritt-ok">✅ '+st.t+' <b>'+st.l+' '+st.e+'</b></p>'; });
+    if(k<r.schritte.length){ const st=r.schritte[k];
+      h+='<p><b>'+st.t+'</b></p><div class="eingabe"><input id="antwort" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Zahl in '+st.e+'"><button class="btn" id="pruefen">Prüfen</button></div>'; }
+  } else {
+    h+='<div class="eingabe"><input id="antwort" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code eingeben"><button class="btn" id="pruefen">Prüfen 🔓</button></div>';
+  }
+  h+='<div class="meldung" id="meldung"></div>';
+  const n=stufen(r.id), hs=r.hilfen||[r.tipp];
+  h+='<div class="tipp">';
+  for(let j=0;j<n&&j<hs.length;j++) h+='<div class="tipptext">'+HILFE_ICON[j]+' <b>'+HILFE_NAME[j]+':</b> '+hs[j]+'</div>';
+  if(n<hs.length) h+='<button class="btn hell klein'+((falsch[r.id]||0)>=3?' blink':'')+'" id="tippbtn">'+HILFE_ICON[n]+' '+HILFE_NAME[n]+' holen (+30 s)</button> ';
+  h+='<button class="btn hell klein" id="jokerbtn">🔑 Lehrer-Joker</button><div id="jokerbox"></div></div>';
   if(LEHRER) h+='<div class="merke" style="margin-top:12px"><b>Lehreransicht:</b> Lösung <b>'+r.code+'</b><br>'+r.physik+'<div style="margin-top:8px"><button class="btn klein" id="lehrerLoesen">Code einsetzen &amp; weiter</button> <button class="btn hell klein" id="lehrerZiel">Direkt zum Ziel &amp; zur Spielhalle</button></div></div>';
   if(r.bonus) h+=blindTest();
   h+='</div>'+notizbuch();
@@ -422,19 +454,20 @@ function zeigeRaetsel(){
 function zeigeGeloest(r){
   const box=document.createElement("div");
   box.className="geloest";
-  box.innerHTML='<div>✅ Richtig! Code: <span class="code">'+r.code+'</span></div>'
+  box.innerHTML='<div>✅ '+(joker[r.id]?'Freigeschaltet':'Richtig')+'! Code: <span class="code">'+r.code+'</span> &nbsp; '+'⭐'.repeat(sterneFuer(r.id))+'</div>'
     +'<div class="merke" style="margin-bottom:6px"><b>Die Physik dahinter:</b> '+r.physik+'</div>'
     +'<button class="btn" id="weiter">'+(fertig()?'Zum Ziel 🎉':'Nächstes Rätsel ▶')+'</button>';
-  document.getElementById("pruefen").disabled=true;
-  document.getElementById("antwort").disabled=true;
+  const pb=document.getElementById("pruefen"), ab=document.getElementById("antwort");
+  if(pb) pb.disabled=true; if(ab) ab.disabled=true;
+  document.querySelectorAll('#tippbtn,#jokerbtn').forEach(b=>b.remove()); const jb=document.getElementById('jokerbox'); if(jb) jb.innerHTML='';
   const t=document.querySelector(".tipp"); if(t) t.after(box); else main.querySelector(".karte").appendChild(box);
 }
 
 function zeigeEnde(){
   main.innerHTML='<div class="karte ende"><h2>🎄 Weihnachten ist gerettet! 🎄</h2>'
-   +'<p>Der Schlitten ist gestartet. Eure Zeit (mit Strafminuten):</p><div class="zeit">'+fmt(sek+strafe)+'</div>'
-   +'<p class="neben">'+Object.keys(tipps).length+' Tipp(s) genutzt</p>'
-   +'<div class="merke" style="text-align:left">Zeigt eure Zeit eurer Lehrerin. Das schnellste Team gewinnt!<br><b>Frohe Weihnachten und schöne Ferien! ⭐</b></div>'
+   +'<p>Der Schlitten ist gestartet – ihr habt es geschafft!</p><div class="zeit">⭐ '+sterne()+' von '+(RAETSEL.length*3)+'</div>'
+   +'<p class="neben">Eure Zeit (mit Hilfen): '+fmt(sek+strafe)+'</p>'
+   +'<div class="merke" style="text-align:left">Zeigt eure Sterne eurer Lehrerin. Jedes Team, das hier ankommt, hat Weihnachten gerettet!<br><b>Frohe Weihnachten und schöne Ferien! ⭐</b></div>'
    +'</div><div class="karte">'+viewSpielhalle()+'</div>'+notizbuch();
   bindeSpielhalle();
   if(!ST.konfettiGesehen){ST.konfettiGesehen=true;konfetti();melde();}
@@ -456,25 +489,51 @@ main.addEventListener("click",e=>{
   if(t.dataset.rolle){ rolle=t.dataset.rolle; zeigeStart(); melde(); return; }
   if(t.id==="startbtn"){ gestartet=true; render(); melde(); window.scrollTo(0,0); return; }
   if(t.id==="rollewechsel"){ gestartet=false; render(); return; }
-  if(t.id==="tippbtn"){ const r=RAETSEL[aktIndex()]; tipps[r.id]=true; strafe+=STRAFE_PRO_TIPP; kopf(); zeigeRaetsel(); melde(); return; }
+  if(t.id==="tippbtn"){ const r=RAETSEL[aktIndex()]; const mx=(r.hilfen||[r.tipp]).length; tipps[r.id]=Math.min(mx,stufen(r.id)+1); strafeNeu(); kopf(); zeigeRaetsel(); melde(); return; }
+  if(t.id==="jokerbtn"){ const jb=document.getElementById('jokerbox'); jb.innerHTML='<div class="eingabe"><input id="jokercode" type="password" inputmode="numeric" autocomplete="off" placeholder="Code der Lehrerin"><button class="btn" id="jokerok">Freischalten</button></div><div class="meldung" id="jokermeld"></div>'; const ji=document.getElementById('jokercode'); if(ji) ji.focus(); return; }
+  if(t.id==="jokerok"){ jokerPruefen(); return; }
   if(t.id==="pruefen"){ pruefe(); return; }
-  if(t.id==="lehrerLoesen"){ const inp=document.getElementById("antwort"); if(inp){ inp.value=RAETSEL[aktIndex()].code; pruefe(); } return; }
+  if(t.id==="lehrerLoesen"){ const r=RAETSEL[aktIndex()]; if(r.schritte){ schritt[r.id]=r.schritte.length; zeigeRaetsel(); geloest.push(r.id); kopf(); zeigeGeloest(r); melde(); return; } const inp=document.getElementById("antwort"); if(inp){ inp.value=r.code; pruefe(); } return; }
   if(t.id==="lehrerZiel"){ geloest=RAETSEL.map(x=>x.id); render(); window.scrollTo(0,0); return; }
   if(t.id==="weiter"){ render(); window.scrollTo(0,0); return; }
 });
-main.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.id==="antwort") pruefe(); });
+main.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.id==="antwort") pruefe(); if(e.key==="Enter" && e.target.id==="jokercode") jokerPruefen(); });
+function lehrerHash(s){ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0,c;i<s.length;i++){ c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677);} h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); }
+let jokerFehl=0, jokerWarten=0;
+function jokerPruefen(){
+  const ji=document.getElementById('jokercode'), m=document.getElementById('jokermeld'); if(!ji) return;
+  if(Date.now()<jokerWarten){ m.textContent='Bitte kurz warten.'; m.className='meldung nein'; return; }
+  if(lehrerHash('physik-lehrer:'+ji.value.trim())===8593057088301367){
+    const r=RAETSEL[aktIndex()]; joker[r.id]=true; geloest.push(r.id); kopf(); zeigeGeloest(r); melde();
+  } else { jokerFehl++; ji.value=''; m.textContent='Falscher Code.'; m.className='meldung nein'; if(jokerFehl>=3) jokerWarten=Date.now()+Math.min(30000,jokerFehl*3000); }
+}
 
 function pruefe(){
   const inp=document.getElementById("antwort"), m=document.getElementById("meldung");
   if(!inp || inp.disabled) return;
   const r=RAETSEL[aktIndex()];
   if(!inp.value.trim()){ m.textContent="Erst einen Code eingeben."; m.className="meldung nein"; return; }
+  if(r.schritte){
+    const k=schritt[r.id]||0, st=r.schritte[k];
+    if(st.pruef(inp.value)){
+      schritt[r.id]=k+1; falsch[r.id]=0;
+      if(k+1>=r.schritte.length){ zeigeRaetsel(); geloest.push(r.id); kopf(); zeigeGeloest(r); melde(); return; }
+      zeigeRaetsel(); melde(); const ni=document.getElementById("antwort"); if(ni) ni.focus(); return;
+    }
+    falsch[r.id]=(falsch[r.id]||0)+1;
+    m.textContent=(falsch[r.id]>=3&&stufen(r.id)<3)?"❄️ Noch nicht. Holt euch die nächste Hilfe!":"❄️ Noch nicht richtig. Rechnet noch mal nach!";
+    m.className="meldung nein"; if(falsch[r.id]===3){ zeigeRaetsel(); const mm=document.getElementById("meldung"); mm.textContent="❄️ Noch nicht. Holt euch die nächste Hilfe!"; mm.className="meldung nein"; }
+    return;
+  }
   if(r.pruef(inp.value)){
     geloest.push(r.id); m.textContent=""; kopf(); zeigeGeloest(r); melde();
   }else{
-    m.textContent="❄️ Leider falsch, das Schloss bleibt zu. Redet noch mal miteinander!";
-    m.className="meldung nein";
-    inp.classList.remove("wackeln"); void inp.offsetWidth; inp.classList.add("wackeln");
+    falsch[r.id]=(falsch[r.id]||0)+1;
+    if(falsch[r.id]===3 && stufen(r.id)<3){ zeigeRaetsel(); }
+    const mm=document.getElementById("meldung");
+    mm.textContent=(falsch[r.id]>=3&&stufen(r.id)<3)?"❄️ Das Schloss bleibt zu. Holt euch die nächste Hilfe!":"❄️ Leider falsch, das Schloss bleibt zu. Redet noch mal miteinander!";
+    mm.className="meldung nein";
+    const ii=document.getElementById("antwort"); if(ii){ ii.classList.remove("wackeln"); void ii.offsetWidth; ii.classList.add("wackeln"); }
   }
 }
 
@@ -483,14 +542,14 @@ setInterval(()=>{ if(gestartet && rolle && !fertig() && !document.hidden){ sek++
 
 // ---------- App-Anbindung ----------
 function getState(){
-  const details={zeit:fmt(sek+strafe), tipps:Object.keys(tipps).length};
+  const details={sterne:sterne()+' / '+(RAETSEL.length*3), zeit:fmt(sek+strafe), hilfen:Object.keys(tipps).reduce((a,k)=>a+stufen(k),0), joker:Object.keys(joker).length};
   Object.keys(ST.spiele||{}).forEach(k=>{details['rekord_'+k]=ST.spiele[k].best;});
   return {
     punkte: geloest.length,
     stationen: RAETSEL.map(r=>r.id),
     erledigt: geloest.slice(),
     details: details,
-    daten: {rolle:rolle, geloest:geloest.slice(), tipps:Object.assign({},tipps), sek:sek, strafe:strafe, gestartet:gestartet, spiele:ST.spiele, konfettiGesehen:!!ST.konfettiGesehen}
+    daten: {rolle:rolle, geloest:geloest.slice(), tipps:Object.assign({},tipps), joker:Object.assign({},joker), schritt:Object.assign({},schritt), sek:sek, strafe:strafe, gestartet:gestartet, spiele:ST.spiele, konfettiGesehen:!!ST.konfettiGesehen}
   };
 }
 function setState(s){
@@ -500,9 +559,11 @@ function setState(s){
       rolle = ROLLEN[d.rolle]?d.rolle:null;
       geloest=[];
       if(Array.isArray(d.geloest)){ for(const r of RAETSEL){ if(d.geloest.indexOf(r.id)>=0) geloest.push(r.id); else break; } }
-      tipps={}; if(d.tipps) RAETSEL.forEach(r=>{ if(d.tipps[r.id]) tipps[r.id]=true; });
+      tipps={}; if(d.tipps) RAETSEL.forEach(r=>{ const v=d.tipps[r.id]; if(v) tipps[r.id]=(v===true?1:Math.min(3,+v||0)); });
+      joker={}; if(d.joker) RAETSEL.forEach(r=>{ if(d.joker[r.id]) joker[r.id]=true; });
+      schritt={}; if(d.schritt) RAETSEL.forEach(r=>{ if(r.schritte&&+d.schritt[r.id]>0) schritt[r.id]=Math.min(r.schritte.length,+d.schritt[r.id]); });
       sek = +d.sek>0 ? Math.floor(+d.sek) : 0;
-      strafe = Object.keys(tipps).length*STRAFE_PRO_TIPP;
+      strafeNeu();
       gestartet = !!d.gestartet && !!rolle;
       ST.spiele = (d.spiele && typeof d.spiele==='object') ? d.spiele : {};
       ST.konfettiGesehen = !!d.konfettiGesehen;
