@@ -5,22 +5,6 @@
   },
   "module": [
     {
-      "id": "nordpol-escape",
-      "art": "mission",
-      "titel": "Weihnachtsalarm am Nordpol",
-      "untertitel": "Team-Escape-Room · 8 Stationen",
-      "datei": "nordpol-escape.html",
-      "klassen": [
-        "51"
-      ],
-      "freigegeben": true,
-      "gesperrt": true,
-      "gesperrtText": "Der Escape-Room startet in der letzten Stunde vor Weihnachten 🎄",
-      "farbe": "#7A2442",
-      "icon": "spiel",
-      "lehreransicht": true
-    },
-    {
       "id": "mission-umrechenbar",
       "art": "mission",
       "titel": "Mission: Umrechenbar",
@@ -44,6 +28,22 @@
       ],
       "freigegeben": true,
       "farbe": "#14181F",
+      "icon": "spiel",
+      "lehreransicht": true
+    },
+    {
+      "id": "nordpol-escape",
+      "art": "mission",
+      "titel": "Weihnachtsalarm am Nordpol",
+      "untertitel": "Team-Escape-Room · 8 Stationen",
+      "datei": "nordpol-escape.html",
+      "klassen": [
+        "51"
+      ],
+      "freigegeben": true,
+      "gesperrt": true,
+      "gesperrtText": "Der Escape-Room startet in der letzten Stunde vor Weihnachten 🎄",
+      "farbe": "#7A2442",
       "icon": "spiel",
       "lehreransicht": true
     },
