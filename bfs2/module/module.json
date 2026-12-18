@@ -128,7 +128,8 @@
       ],
       "freigegeben": true,
       "farbe": "#13305A",
-      "icon": "spiel"
+      "icon": "spiel",
+      "lehreransicht": true
     }
   ]
 }

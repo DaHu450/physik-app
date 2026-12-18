@@ -177,14 +177,15 @@ const STRAFE_PRO_TIPP=60;
 function aktIndex(){ return geloest.length; }
 function fertig(){ return geloest.length===RAETSEL.length; }
 
-function melde(){ if(bereit && window.AppBridge && typeof AppBridge.changed==="function"){ try{AppBridge.changed();}catch(e){} } }
+function melde(){ if(bereit && !(LEHRER&&!APP_LEHRER) && window.AppBridge && typeof AppBridge.changed==="function"){ try{AppBridge.changed();}catch(e){} } }
 
 function fmt(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 
 
 /* ===== aus Operation Polarstern (TGE) übernommen ===== */
 const $=s=>document.querySelector(s);
-const LEHRER=false;
+const APP_LEHRER=(function(){try{return window.parent!==window&&window.parent.lehrerFreiAktiv===true}catch(e){return false}})();
+let LEHRER=APP_LEHRER;
 let ST={spiele:{}};
 function changed(){melde();}
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -406,11 +407,13 @@ function zeigeRaetsel(){
     +'<button class="btn hell klein" id="rollewechsel">'+ROLLEN[rolle].icon+' '+ROLLEN[rolle].name+'</button></div>'
     +'<p class="story">'+r.story+'</p>';
   if(r.alle) h+=r.alle;
-  h+='<div class="rolle-box"><div class="kopf">'+ROLLEN[rolle].icon+' Nur für '+ROLLEN[rolle].name+':</div>'+r[rolle]+'</div>';
+  if(LEHRER){ Object.keys(ROLLEN).forEach(k=>{ h+='<div class="rolle-box"><div class="kopf">'+ROLLEN[k].icon+' Nur für '+ROLLEN[k].name+' (Rolle '+k+'):</div>'+r[k]+'</div>'; }); }
+  else h+='<div class="rolle-box"><div class="kopf">'+ROLLEN[rolle].icon+' Nur für '+ROLLEN[rolle].name+':</div>'+r[rolle]+'</div>';
   h+='<p><b>'+r.frage+'</b></p>'
     +'<div class="eingabe"><input id="antwort" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code eingeben"><button class="btn" id="pruefen">Prüfen 🔓</button></div>'
     +'<div class="meldung" id="meldung"></div>'
     +'<div class="tipp">'+(tipps[r.id]?'<div class="tipptext">💡 '+r.tipp+'</div>':'<button class="btn hell klein" id="tippbtn">💡 Tipp (+1 Min.)</button>')+'</div>';
+  if(LEHRER) h+='<div class="merke" style="margin-top:12px"><b>Lehreransicht:</b> Lösung <b>'+r.code+'</b><br>'+r.physik+'<div style="margin-top:8px"><button class="btn klein" id="lehrerLoesen">Code einsetzen &amp; weiter</button> <button class="btn hell klein" id="lehrerZiel">Direkt zum Ziel &amp; zur Spielhalle</button></div></div>';
   if(r.bonus) h+=blindTest();
   h+='</div>'+notizbuch();
   main.innerHTML=h;
@@ -455,6 +458,8 @@ main.addEventListener("click",e=>{
   if(t.id==="rollewechsel"){ gestartet=false; render(); return; }
   if(t.id==="tippbtn"){ const r=RAETSEL[aktIndex()]; tipps[r.id]=true; strafe+=STRAFE_PRO_TIPP; kopf(); zeigeRaetsel(); melde(); return; }
   if(t.id==="pruefen"){ pruefe(); return; }
+  if(t.id==="lehrerLoesen"){ const inp=document.getElementById("antwort"); if(inp){ inp.value=RAETSEL[aktIndex()].code; pruefe(); } return; }
+  if(t.id==="lehrerZiel"){ geloest=RAETSEL.map(x=>x.id); render(); window.scrollTo(0,0); return; }
   if(t.id==="weiter"){ render(); window.scrollTo(0,0); return; }
 });
 main.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.id==="antwort") pruefe(); });
@@ -506,8 +511,37 @@ function setState(s){
   render(); bereit=true;
 }
 
+/* ===== Lehreransicht: nur mit #lehrer (Auswertung) oder Lehrer-Testansicht der App ===== */
+function lehrerBanner(){ if(document.getElementById('lehrerBanner')) return; const b=document.createElement('div'); b.id='lehrerBanner';
+  b.textContent=APP_LEHRER?'LEHRER-TESTANSICHT – alle Hinweise und Lösungen sichtbar':'LEHRERANSICHT – alle Hinweise und Lösungen sichtbar · nichts wird gespeichert';
+  b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:60;background:#13305A;color:#fff;text-align:center;font:600 12px -apple-system,Segoe UI,Arial,sans-serif;letter-spacing:.06em;padding:6px 10px;pointer-events:none'; document.body.appendChild(b); }
+function lehrerStart(){ if(!rolle) rolle=Object.keys(ROLLEN)[0]; gestartet=true; }
+if(LEHRER){ lehrerBanner(); lehrerStart(); }
+(function(){
+  const LKEY='physik-lehreransicht';
+  function an(){ LEHRER=true; lehrerBanner(); lehrerStart(); render(); }
+  function pruefen(){
+    if(!/lehrer/i.test(location.hash)||LEHRER) return;
+    if(window.parent!==window) return;
+    try{ const t=+localStorage.getItem(LKEY); if(t&&Date.now()-t<12*3600*1000){ an(); return; } }catch(e){}
+    const H=8593057088301367;
+    const hx=(s)=>{ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0,c;i<s.length;i++){ c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677);} h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); };
+    const g=document.createElement('div');
+    g.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(11,22,38,.92);display:flex;align-items:center;justify-content:center';
+    g.innerHTML='<form class="karte" style="width:min(92vw,340px);text-align:center;padding:24px"><h2 style="margin:0 0 12px">Lehreransicht</h2><input type="password" inputmode="numeric" autocomplete="off" aria-label="Lehrer-Code" style="width:100%;font-size:22px;text-align:center;letter-spacing:6px;padding:10px;border:2px solid #A7B7CA;border-radius:10px"><p class="fb" style="min-height:20px;color:#9B2C2C"></p><div style="display:flex;gap:10px;justify-content:center"><button type="button" class="btn hell">Abbrechen</button><button class="btn">Öffnen</button></div></form>';
+    document.body.appendChild(g);
+    const f=g.querySelector('form'),inp=g.querySelector('input'),err=g.querySelector('.fb'); let fails=0,warten=0;
+    setTimeout(()=>{ try{inp.focus()}catch(e){} },50);
+    g.querySelector('button[type=button]').onclick=()=>{ g.remove(); history.replaceState(null,'',location.pathname+location.search); };
+    f.onsubmit=e=>{ e.preventDefault(); if(Date.now()<warten) return;
+      if(hx('physik-lehrer:'+inp.value.trim())===H){ try{localStorage.setItem(LKEY,String(Date.now()))}catch(x){} g.remove(); an(); }
+      else{ fails++; inp.value=''; err.textContent=fails>=3?'Falscher Code. Bitte kurz warten.':'Falscher Code.'; if(fails>=3) warten=Date.now()+Math.min(30000,fails*3000); } };
+  }
+  addEventListener('hashchange',pruefen);
+  pruefen();
+})();
 render();
-if(window.AppBridge && typeof AppBridge.register==="function"){
+if(!(LEHRER&&!APP_LEHRER) && !/lehrer/i.test(location.hash) && window.AppBridge && typeof AppBridge.register==="function"){
   try{ AppBridge.register({getState:getState,setState:setState}); }catch(e){}
 }
 setTimeout(()=>{ bereit=true; },1500);
