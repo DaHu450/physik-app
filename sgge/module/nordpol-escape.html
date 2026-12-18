@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weihnachtsalarm am Nordpol – Escape-Room</title>
+<style>
+  :root{--blau:#9B2F52;--text:#2A1A1F;--neben:#5A4448;--rand:#D9B8A8;--navy:#7A2442;--gruen:#22703C;--terra:#C0562F;--bern:#C77B0A;
+        --gold:#E0A800;--goldf:#FFF6CC;--golds:#7A5C00;--rot:#B3261E}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Arial,sans-serif;background:#FBF5EE;color:var(--text);font-size:17px;line-height:1.5}
+  header{background:var(--navy);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  header h1{margin:0;font-size:1.2rem}
+  .info{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{border:2px solid #fff;border-radius:20px;padding:4px 12px;font-weight:600;font-size:.95rem;white-space:nowrap}
+  main{max-width:820px;margin:0 auto;padding:14px}
+  .karte{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:18px;margin-bottom:14px}
+  h2{color:var(--blau);margin:0 0 6px;font-size:1.3rem}
+  h3{color:var(--blau);margin:14px 0 6px;font-size:1.05rem}
+  .neben{color:var(--neben)}
+  .story{color:var(--neben);font-style:italic;margin:0 0 12px}
+  .rolle-box{border:2px solid var(--terra);border-radius:12px;padding:12px 14px;margin:12px 0;background:#FDF0E8}
+  .rolle-box .kopf{font-weight:700;color:var(--navy);margin-bottom:4px}
+  .merke{border-left:6px solid var(--gold);background:var(--goldf);color:var(--golds);border-radius:8px;padding:10px 14px;margin:12px 0}
+  .btn{min-height:48px;font:inherit;font-weight:600;border-radius:10px;padding:10px 18px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+  .btn.hell{background:#fff;color:var(--navy)}
+  .btn.klein{min-height:44px;padding:8px 14px;font-weight:500}
+  .rollen{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+  .rollen button{min-height:90px;font:inherit;border:2px solid var(--rand);border-radius:12px;background:#fff;cursor:pointer;color:var(--text);padding:10px}
+  .rollen button b{display:block;font-size:1.15rem;color:var(--navy)}
+  .rollen button.gewaehlt{border-color:var(--navy);box-shadow:0 0 0 3px var(--navy) inset}
+  .fortschritt{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .fortschritt span{flex:1 1 30px;min-width:30px;height:12px;border-radius:6px;background:#EEDDD3}
+  .fortschritt span.ok{background:var(--gruen)}
+  .fortschritt span.jetzt{background:var(--blau)}
+  .eingabe{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .eingabe input{flex:1 1 200px;min-width:0;width:100%;min-height:52px;font:inherit;font-size:1.25rem;letter-spacing:.08em;padding:8px 14px;border:2px solid var(--rand);border-radius:10px;text-transform:uppercase}
+  .eingabe input:focus{outline:none;border-color:var(--blau)}
+  .meldung{margin-top:10px;font-weight:600;min-height:1.5em}
+  .meldung.nein{color:var(--rot)}
+  .meldung.ja{color:var(--gruen)}
+  .schritt-ok{color:var(--gruen);margin:6px 0}
+  .tipp .btn{margin:4px 6px 4px 0}
+  .blink{animation:hilfeblink 1.2s ease-in-out 3;border-color:#E0A800!important;background:#FFF6CC!important}
+  @keyframes hilfeblink{50%{transform:scale(1.06)}}
+  @media (prefers-reduced-motion:reduce){.blink{animation:none}}
+  .wackeln{animation:w .35s}
+  @keyframes w{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .tipp{margin-top:12px}
+  .tipptext{border:2px dashed var(--rand);border-radius:10px;padding:10px 14px;margin-top:8px;color:var(--neben)}
+  .geloest{border:2px solid var(--gruen);border-radius:12px;padding:12px 14px;margin-top:14px}
+  .geloest .code{font-size:1.4rem;font-weight:700;color:var(--gruen);letter-spacing:.1em}
+  table.codes{border-collapse:collapse;margin:6px 0}
+  table.codes td{border:2px solid var(--rand);padding:6px 12px}
+  .spiegel{display:inline-block;transform:scaleX(-1);font-size:1.35rem;font-weight:700;color:var(--navy)}
+  .weissfeld{height:160px;border:2px solid var(--rand);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;color:#C9D2DE;margin:10px 0}
+  .blindtest{position:relative;height:120px;border:2px solid var(--rand);border-radius:12px;background:#fff;margin:10px 0;overflow:hidden}
+  .notiz{display:flex;flex-wrap:wrap;gap:8px}
+  .notiz span{border:2px solid var(--rand);border-radius:8px;padding:4px 10px;font-size:.95rem}
+  .notiz span b{color:var(--gruen)}
+  .ende{text-align:center}
+  .ende .zeit{font-size:2.4rem;font-weight:800;color:var(--blau)}
+  svg{max-width:100%;height:auto;display:block;margin:10px auto}
+  .zeile{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .lead{color:var(--neben);margin:0 0 12px}
+  .klein{font-size:14px;color:var(--neben)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  #panel .btns button,#panel button.ghost{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+  #panel button.ghost{background:#fff;color:var(--navy)}
+  #panel button:disabled{opacity:.45;cursor:default}
+  .wahl{display:grid;gap:10px;margin:10px 0}
+  .szene{width:100%;border-radius:12px;border:2px solid var(--rand);display:block;background:#0E2240;margin:8px 0}
+  .konfetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛷 Weihnachtsalarm am Nordpol</h1>
+  <div class="info"><span class="pill" id="zeit">⏱ 0:00</span><span class="pill" id="stand">0 / 6 🔓</span></div>
+</header>
+<main id="panel"></main>
+<canvas class="konfetti" id="konfetti" width="10" height="10" style="display:none"></canvas>
+
+<script src="../bridge.js"></script>
+<script>
+(function(){
+"use strict";
+
+const ROLLEN = {
+  A:{name:"Navigatorin",  icon:"🗺️"},
+  B:{name:"Technikerin",  icon:"🔧"},
+  C:{name:"Packmeisterin",icon:"📦"}
+};
+
+function norm(s){ return String(s||"").toUpperCase().replace(/\s+/g,"").replace(/Ä/g,"AE").replace(/Ö/g,"OE").replace(/Ü/g,"UE"); }
+function zahl(s){ const n=parseFloat(String(s||"").replace(/\s/g,"").replace(/\./g,"").replace(",", ".")); return isNaN(n)?null:n; }
+
+const BRUCH=(o,u)=>'<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px"><span style="padding:0 4px">'+o+'</span><span style="border-top:2px solid currentColor;padding:0 4px">'+u+'</span></span>';
+
+const DIAGRAMM='<svg style="max-width:440px" viewBox="0 0 340 230" aria-label="s-t-Diagramm der Schlittenfahrt">'
+ +'<g stroke="#D9B8A8" stroke-width="1">'+[0,1,2,3,4,5,6,7,8].map(i=>'<line x1="'+(40+i*35)+'" y1="20" x2="'+(40+i*35)+'" y2="200"/>').join('')+[0,1,2,3,4,5,6,7,8,9].map(i=>'<line x1="40" y1="'+(200-i*20)+'" x2="320" y2="'+(200-i*20)+'"/>').join('')+'</g>'
+ +'<g stroke="#2A1A1F" stroke-width="2.5" fill="none"><line x1="40" y1="205" x2="40" y2="12"/><line x1="35" y1="200" x2="330" y2="200"/><path d="M34 20 L40 8 L46 20"/><path d="M318 194 L332 200 L318 206"/></g>'
+ +'<polyline points="40,200 110,80 180,80 320,20" fill="none" stroke="#C0562F" stroke-width="5" stroke-linejoin="round"/>'
+ +'<g font-family="Arial" font-size="15" font-weight="700" fill="#7A2442"><text x="58" y="125">①</text><text x="137" y="70">②</text><text x="240" y="40">③</text></g>'
+ +'<g font-family="Arial" font-size="13" fill="#2A1A1F"><text x="8" y="16">s</text><text x="318" y="222">t</text></g>'
+ +'</svg>';
+
+const RAETSEL = [
+ { id:"express", titel:"Der Wunschzettel-Express",
+   story:"Die Wunschzettel-Post ist unterwegs zum Nordpol. Die Zentrale will wissen, wie schnell sie ist – aber in m/s!",
+   A:'<p>Auf dem Tacho der Post steht:</p><p style="font-size:1.5rem"><b>72 km/h</b></p>',
+   B:'<p>Im Handbuch steht:</p><div class="merke"><b>Merke:</b> 1 m/s = 3,6 km/h<br>Von km/h nach m/s: <b>durch 3,6 teilen</b>.</div>',
+   C:'<p>Die Zentrale sagt:<br><b>„Der Code ist die Geschwindigkeit in m/s, ohne Einheit.“</b></p>',
+   frage:"Wie lautet der Code?",
+   hilfen:["Ihr habt eine Geschwindigkeit in km/h und wollt m/s. Wer hat die Umrechnungsregel?", "Von km/h nach m/s teilt man durch 3,6.", "Rechnet 72 : 3,6 = ?"],
+   pruef:a=>zahl(a)===20, code:"20",
+   physik:"72 km/h : 3,6 = 20 m/s. Die Post legt also in jeder Sekunde 20 Meter zurück."},
+
+ { id:"diagramm", titel:"Die Schlittenfahrt im Diagramm",
+   story:"Der Fahrtenschreiber vom Schlitten hat ein s-t-Diagramm aufgezeichnet. Daraus ergibt sich das Passwort für die Backstube.",
+   alle:DIAGRAMM,
+   A:'<p>Code-Tabelle aus der Backstube:</p><table class="codes"><tr><td>Schlitten fährt <b>schnell</b></td><td><b>LEB</b></td></tr><tr><td>Schlitten <b>steht</b></td><td><b>KU</b></td></tr><tr><td>Schlitten fährt <b>langsam</b></td><td><b>CHEN</b></td></tr><tr><td>Schlitten fährt <b>rückwärts</b></td><td><b>PLÄTZ</b></td></tr></table>',
+   B:'<p>Lest das Diagramm <b>Abschnitt für Abschnitt</b>: erst ①, dann ②, dann ③. Für jeden Abschnitt gibt es eine Silbe.</p>',
+   C:'<div class="merke"><b>Merke:</b> Im s-t-Diagramm gilt:<br>Linie <b>waagrecht</b> → der Körper <b>steht</b>.<br>Linie <b>steiler</b> → der Körper ist <b>schneller</b>.</div>',
+   frage:"Wie heißt das Passwort?",
+   hilfen:["Wer hat die Regel, wie man das Diagramm liest? Und wer hat die Silben?", "① ist am steilsten, ② ist waagrecht, ③ steigt flacher als ①.", "① schnell = LEB, ② steht = KU, ③ langsam = ?"],
+   pruef:a=>norm(a)==="LEBKUCHEN", code:"LEBKUCHEN",
+   physik:"Im s-t-Diagramm ist die Steigung die Geschwindigkeit. ① steil = schnell, ② waagrecht = die Strecke ändert sich nicht, der Schlitten steht, ③ flacher = langsamer. Rückwärts würde die Linie nach unten gehen."},
+
+ { id:"bremsen", titel:"Schlitten einparken", spiel:true,
+   story:"Der Schlitten muss genau in der Garage landen. Bremst zu spät, und er kracht in die Werkstatt!",
+   alle:'<div class="merke"><b>Spielregel:</b> Eine von euch spielt, die anderen feuern an! Tippt auf <b>BREMSEN</b>, damit der Schlitten <b>in der grünen Garage</b> stehen bleibt. Schafft das <b>3-mal</b>, jede Runde wird schneller. Dann erscheint der Code.</div><div id="bremsspiel"></div>',
+   A:'<p>Du bist die <b>Pilotin</b>, wenn du Lust hast. Du kannst aber auch die Spielerin anfeuern und den Code weitersagen.</p>',
+   B:'<p>Technik-Tipp: Der Schlitten bremst immer <b>gleich stark</b>. Ist er schneller, braucht er <b>viel mehr</b> Platz zum Bremsen.</p>',
+   C:'<p>Beobachtet: Wie lang ist der <b>Bremsweg</b> in jeder Runde? Er wird nach jeder Landung angezeigt.</p>',
+   frage:"Wie lautet der Code aus dem Spiel?",
+   hilfen:["Bremst früher, als ihr denkt!", "Je schneller der Schlitten, desto früher bremsen. Bei doppelter Geschwindigkeit ist der Bremsweg 4-mal so lang!", "Die Garage ist jetzt extra breit. Probiert es noch mal!"],
+   pruef:a=>zahl(a)===8, code:"8",
+   physik:"Der Schlitten bremst mit gleicher Verzögerung. Der Bremsweg wächst aber mit dem <b>Quadrat</b> der Geschwindigkeit: doppelt so schnell → 4-facher Bremsweg. Deshalb ist Rasen im Schnee so gefährlich."},
+
+ { id:"rudolph", titel:"Rudolphs Raketenstart",
+   story:"Rudolph will beim Rentier-Rennen gewinnen. Sein Trainer will wissen, wie stark er beschleunigt.",
+   A:'<p>Rudolph startet <b>aus dem Stand</b>.</p><p>Nach <b>4 s</b> ist er <b>12 m/s</b> schnell.</p>',
+   B:'<p>Die Formel für die Beschleunigung:</p><p style="font-size:1.3rem"><b>a = '+BRUCH('Δv','Δt')+'</b></p><p class="neben">Δv heißt: Änderung der Geschwindigkeit.</p>',
+   C:'<p>Der Trainer will das Ergebnis in <b>m/s²</b>. Die Zahl davor ist der Code.</p>',
+   frage:"Wie groß ist Rudolphs Beschleunigung?",
+   hilfen:["Wer hat die Formel? Wer hat die Werte?", "Δv = 12 m/s − 0 m/s, Δt = 4 s.", "a = 12 m/s geteilt durch 4 s = ?"],
+   pruef:a=>zahl(a)===3, code:"3",
+   schritte:[
+     {t:"Schritt 1: Um wie viel ändert sich die Geschwindigkeit? Δv = ?", e:"m/s", pruef:a=>zahl(a)===12, l:"12"},
+     {t:"Schritt 2: Wie lange dauert das? Δt = ?", e:"s", pruef:a=>zahl(a)===4, l:"4"},
+     {t:"Schritt 3: a = Δv / Δt = ?", e:"m/s²", pruef:a=>zahl(a)===3, l:"3"}],
+   physik:"a = 12 m/s : 4 s = 3 m/s². Rudolph wird also jede Sekunde um 3 m/s schneller: nach 1 s 3 m/s, nach 2 s 6 m/s, nach 4 s 12 m/s."},
+
+ { id:"maerchen", titel:"Physik oder Weihnachtsmärchen?",
+   story:"Der Weihnachtsmann testet, ob ihr echte Nordpol-Profis seid. Jede Aussage hat eine Zahl. Wahr oder nicht?",
+   A:'<p><b>(1)</b> Im Weltall kann man eine Glocke nicht klingen hören.</p><p><b>(6)</b> Eine Schneeflocke hat meistens 8 Spitzen.</p>',
+   B:'<p><b>(2)</b> Auf dem Mond könnte der Weihnachtsmann viel höher springen als auf der Erde.</p><p><b>(8)</b> Licht ist langsamer als Schall.</p>',
+   C:'<p><b>(4)</b> Salz auf dem Gehweg bringt Eis zum Schmelzen.</p><p><b>(9)</b> Wasser gefriert schon bei 10 °C.</p>',
+   alle:'<div class="merke">Der Code ist die <b>Summe der Zahlen aller wahren Aussagen</b>, und zwar die von allen im Team!</div>',
+   frage:"Wie lautet die Summe?",
+   hilfen:["Von jeder Person ist genau eine Aussage wahr.", "Denkt an ein Gewitter: Was kommt zuerst, Blitz oder Donner? Und: Wann gefriert Wasser?", "Wahr sind (1), (2) und (4). Rechnet 1 + 2 + 4."],
+   pruef:a=>zahl(a)===7, code:"7",
+   physik:"Wahr: Im Weltall gibt es keine Luft, also kann sich Schall nicht ausbreiten. Auf dem Mond zieht die Schwerkraft nur etwa ein Sechstel so stark, man springt viel höher. Salz senkt den Gefrierpunkt, deshalb taut das Eis. Falsch: Schneeflocken haben 6 Spitzen, Licht ist fast eine Million Mal schneller als Schall (erst Blitz, dann Donner), und Wasser gefriert bei 0 °C."},
+
+ { id:"schloss", titel:"Das Schlittenschloss",
+   story:"Fast geschafft! Der Schlitten ist mit einem fünfstelligen Zahlenschloss gesichert.",
+   A:'<p>Die <b>Ziffern 1 und 2</b> sind der Code vom „Wunschzettel-Express“.</p>',
+   B:'<p>Die <b>3. Ziffer</b> ist der Code aus „Rudolphs Raketenstart“, die <b>4. Ziffer</b> der Code aus „Schlitten einparken“.</p>',
+   C:'<p>Die <b>5. Ziffer</b> ist der Code aus „Physik oder Weihnachtsmärchen?“.</p>',
+   frage:"Wie lautet die Kombination?",
+   hilfen:["Schaut in euer Notizbuch unten, da stehen alle Codes.", "Ziffern 1–2: Wunschzettel-Express · 3: Raketenstart · 4: Einparken · 5: Weihnachtsmärchen.", "Die Kombination ist 2 0 3 8 ?."],
+   pruef:a=>norm(a)==="20387", code:"20387",
+   physik:"Der Schlitten hebt ab. Ihr habt Weihnachten gerettet! 🎄"}
+];
+
+// ---------- Zustand ----------
+let rolle=null, geloest=[], tipps={}, joker={}, falsch={}, schritt={}, sek=0, strafe=0, bereit=false;
+const STRAFE_PRO_TIPP=30;
+const HILFE_ICON=['💡','🔦','🗝️'], HILFE_NAME=['Denkanstoß','Hinweis','Lösungsweg'];
+function stufen(id){ const v=tipps[id]; return v===true?1:(+v||0); }
+function strafeNeu(){ strafe=Object.keys(tipps).reduce((a,k)=>a+stufen(k),0)*STRAFE_PRO_TIPP; }
+function sterneFuer(id){ if(joker[id]) return 1; const n=stufen(id); return n===0?3:(n===1?2:1); }
+function sterne(){ return geloest.reduce((a,id)=>a+sterneFuer(id),0); }
+
+function aktIndex(){ return geloest.length; }
+function fertig(){ return geloest.length===RAETSEL.length; }
+
+function melde(){ if(bereit && !(LEHRER&&!APP_LEHRER) && window.AppBridge && typeof AppBridge.changed==="function"){ try{AppBridge.changed();}catch(e){} } }
+
+function fmt(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+
+/* ===== aus Operation Polarstern (TGE) übernommen ===== */
+const $=s=>document.querySelector(s);
+const APP_LEHRER=(function(){try{return window.parent!==window&&window.parent.lehrerFreiAktiv===true}catch(e){return false}})();
+let LEHRER=APP_LEHRER;
+let ST={spiele:{}};
+function changed(){melde();}
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+let animId=0;
+function canvasVorbereiten(cv,hoehe){const w=cv.parentElement.clientWidth;const dpr=window.devicePixelRatio||1;cv.width=Math.round(w*dpr);cv.height=Math.round(hoehe*dpr);cv.style.height=hoehe+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h:hoehe}}
+const STERNE=Array.from({length:40},(_,i)=>[(i*97)%100/100,((i*61)%47)/100,(i%3)+1]);
+function himmel(c,w,h,farbe){c.fillStyle=farbe||'#0E2240';c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.8)';STERNE.forEach(s=>{c.fillRect(s[0]*w,s[1]*h,s[2]*.7,s[2]*.7)})}
+function emo(c,t,x,y,size){c.font=size+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y)}
+function txt(c,t,x,y,size,col,al){c.font='700 '+size+'px -apple-system,"Segoe UI",Arial,sans-serif';c.fillStyle=col||'#fff';c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(t,x,y)}
+
+let konfAktiv=false;
+function konfetti(){if(konfAktiv)return;konfAktiv=true;const cv=$('#konfetti');cv.style.display='block';const dpr=window.devicePixelRatio||1;const w=innerWidth,h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const farben=['#E0A800','#22703C','#0B50C4','#B42318','#FFFFFF'];const T=Array.from({length:120},()=>({x:Math.random()*w,y:-20-Math.random()*h*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,f:farben[Math.floor(Math.random()*5)],s:4+Math.random()*5}));
+  let n=0;const lauf=()=>{c.clearRect(0,0,w,h);T.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.f;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});if(++n<240)requestAnimationFrame(lauf);else{c.clearRect(0,0,w,h);cv.style.display='none';konfAktiv=false}};lauf();}
+/* ================= Spielhalle im Tresor ================= */
+const SPIELE=[
+ {id:'flappy',sym:'🦌',titel:'Flappy-Rentier',info:'Tippen = Flügelschlag (bzw. Leertaste). Die Schwerkraft zieht Rudolph nach unten – flieg zwischen Schornsteinen und Eiszapfen durch!'},
+ {id:'regen',sym:'🎁',titel:'Geschenke-Regen',info:'Finger auf dem Spielfeld nach links/rechts ziehen (oder ◀ ▶). Fang die Geschenke, weich der Kohle aus! Die Geschenke fallen mit s = ½·g·t² – darum werden sie unten immer schneller.'},
+ {id:'laby',sym:'🌟',titel:'Rudolphs Labyrinth',info:'Steuern mit den Pfeiltasten unter dem Spielfeld. Sammle alle Glitzersterne, weich den Schneemonstern aus. Ein großer Stern ⭐ bringt die Schneemänner kurz zum Schmelzen 💧 – dann sind sie harmlos und du kannst sie jagen! Blinken sie wieder als ⛄, wird’s gefährlich.'}
+];
+const SPIELZEITEN={flappy:240,regen:120,laby:240}; // Sekunden pro Spiel
+const SPIELZEIT=id=>SPIELZEITEN[id]||240;
+let spielId=0,aktivSpiel=null;
+function SP(id){if(!ST.spiele)ST.spiele={};if(!ST.spiele[id])ST.spiele[id]={best:0,runden:[],zeit:0};const d=ST.spiele[id];if(typeof d.zeit!=='number')d.zeit=0;return d}
+function rest(id){return LEHRER?Infinity:Math.max(0,SPIELZEIT(id)-SP(id).zeit)}
+function restText(id){const r=rest(id);if(r===Infinity)return 'Spielzeit unbegrenzt';if(r<=0)return 'Spielzeit aufgebraucht';const rr_=Math.ceil(r),m=Math.floor(rr_/60),sek=rr_%60;return 'noch '+m+':'+String(sek).padStart(2,'0')+' min'}
+let tickId=null,tickSave=0;
+/* läuft in jedem Spiel-Frame: zieht Spielzeit ab, true = Zeit ist um */
+function tick(dt){if(LEHRER||!tickId)return false;const d=SP(tickId);d.zeit=Math.min(SPIELZEIT(tickId),d.zeit+dt);tickSave+=dt;
+  const si=$('#sinfo');if(si)si.innerHTML=`<b>Rekord: ${d.best}</b> · ${restText(tickId)}`;
+  if(tickSave>15){tickSave=0;changed()}
+  return d.zeit>=SPIELZEIT(tickId)}
+addEventListener('keydown',e=>{if(aktivSpiel&&aktivSpiel.key&&aktivSpiel.key(e))e.preventDefault()});
+addEventListener('keyup',e=>{if(aktivSpiel&&aktivSpiel.keyup)aktivSpiel.keyup(e)});
+
+function viewSpielhalle(){
+  spielId++;aktivSpiel=null;
+  return `<h3 style="margin-top:0">🎮 Als Dankeschön öffnet der Weihnachtsmann seine Spielhalle!</h3>
+  <p class="lead">Flappy-Rentier und Labyrinth je 4 Minuten, Geschenke-Regen 2 Minuten. Spiel so viele Runden, wie reinpassen – dein bester Wert zählt. Vergleicht eure Rekorde!</p>
+  <div class="wahl" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${SPIELE.map(s=>{const d=SP(s.id);return `<button class="ghost spielkarte" data-s="${s.id}" style="text-align:left;padding:14px;min-height:110px"><span style="font-size:34px">${s.sym}</span><br><span style="font-size:19px">${s.titel}</span><br><span class="klein" style="font-weight:600">Rekord: ${d.best} · ${restText(s.id)}</span></button>`}).join('')}</div>`;
+}
+function bindeSpielhalle(){document.querySelectorAll('.spielkarte').forEach(b=>b.onclick=()=>starteSpielAnsicht(b.dataset.s))}
+
+function starteSpielAnsicht(id){
+  const s=SPIELE.find(x=>x.id===id);const d=SP(id);
+  spielId++;aktivSpiel=null;
+  const steuer=id==='regen'?`<div class="btns" style="justify-content:center"><button class="ghost" id="li" style="min-width:110px;font-size:26px">◀</button><button class="ghost" id="re" style="min-width:110px;font-size:26px">▶</button></div>`
+   :id==='laby'?`<div style="display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,60px);gap:8px;justify-content:center;margin-top:10px"><span></span><button class="ghost" data-d="0,-1" style="font-size:26px">▲</button><span></span><button class="ghost" data-d="-1,0" style="font-size:26px">◀</button><button class="ghost" data-d="0,1" style="font-size:26px">▼</button><button class="ghost" data-d="1,0" style="font-size:26px">▶</button></div>`:'';
+  $('#panel').innerHTML=`<div class="karte"><h2>${s.sym} ${s.titel}</h2><p class="lead">${s.info}</p>
+   <div class="btns" style="margin:0 0 6px;align-items:center"><span class="klein" id="sinfo"><b>Rekord: ${d.best}</b> · ${restText(id)}</span></div>
+   <div style="position:relative"><canvas id="gcv" class="szene" style="touch-action:${id==='regen'?'pan-y':'manipulation'};-webkit-user-select:none;user-select:none" role="img" aria-label="Spielfeld ${s.titel}"></canvas>
+   <div id="govl" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"></div></div>
+   ${steuer}
+   <div class="btns"><button id="los">${rest(id)>0?'▶ Spielen':'Spielzeit aufgebraucht'}</button><button class="ghost" id="zur">‹ Zurück zur Spielhalle</button></div></div>`;
+  $('#zur').onclick=()=>{if(tickId){tickId=null;changed()}spielId++;aktivSpiel=null;zeigeEnde();window.scrollTo(0,0)};
+  const los=$('#los');if(rest(id)<=0)los.disabled=true;
+  const ende=(score,zeitUm)=>{tickId=null;const neuRekord=score>0&&score>d.best;d.best=Math.max(d.best,score);if(!LEHRER){d.runden.push(score);changed();}
+    $('#sinfo').innerHTML=`<b>Rekord: ${d.best}</b> · ${restText(id)}`;
+    $('#govl').innerHTML=`<div style="background:rgba(14,34,64,.92);color:#fff;border:2px solid #E0A800;border-radius:14px;padding:16px 22px;text-align:center"><div style="font-size:15px;color:#BFD3EE;font-weight:700;letter-spacing:.08em">ERGEBNIS</div><div style="font-size:48px;font-weight:800;color:#FFE38A">${score}</div>${neuRekord?'<div style="font-weight:700">🏆 Neuer Rekord!</div>':''}${zeitUm?'<div style="margin-top:6px;color:#BFD3EE">⏰ Spielzeit vorbei</div>':''}</div>`;
+    los.disabled=rest(id)<=0;los.textContent=rest(id)>0?'▶ Nochmal':'Spielzeit aufgebraucht';};
+  los.onclick=()=>{if(rest(id)<=0)return;los.disabled=true;$('#govl').innerHTML='';tickId=id;tickSave=0;
+    if(id==='flappy')spielFlappy(ende);else if(id==='regen')spielRegen(ende);else spielLaby(ende);};
+  // Vorschaubild
+  const {c,w,h}=canvasVorbereiten($('#gcv'),spielHoehe(id));himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-24,w,24);emo(c,s.sym,w/2,h/2-10,64);txt(c,'Auf „Spielen“ tippen',w/2,h/2+60,18,'#FFE38A','center');
+}
+function spielHoehe(id){const w=$('#panel').clientWidth-40;if(id==='laby')return Math.round(Math.min(w,540)*15/17)+32;return Math.max(300,Math.min(440,Math.round(innerHeight*.55)))}
+
+/* ---------- 1) Flappy-Rentier ---------- */
+function spielFlappy(ende){
+  const my=++spielId;const cv=$('#gcv');const {c,w,h}=canvasVorbereiten(cv,spielHoehe('flappy'));
+  const boden=h-22,G=h*2.3,JUMP=-h*.6,VMAX=h*1.05,pw=56,GAP0=Math.max(150,h*.43),GAPMIN=Math.max(108,h*.28),x=Math.max(70,w*.22),r=17;
+  /* Schwierigkeit steigt mit jedem Punkt: Lücke kleiner, Tempo höher, Hindernisse dichter */
+  const lueckeBei=sc=>Math.max(GAPMIN,GAP0-sc*h*.007);let meldung=null;
+  let y=h*.45,vy=0,pipes=[],score=0,spawn=.6,last=null,laeuft=false,vorbei=false,tt=0;
+  const flap=()=>{if(vorbei)return;laeuft=true;vy=JUMP};
+  cv.onpointerdown=e=>{if(e.pointerType!=='mouse'||e.button===0)flap()};
+  aktivSpiel={key:e=>{if(e.code==='Space'||e.key==='ArrowUp'){flap();return true}}};
+  function zeichne(){himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,boden,w,h-boden);
+    pipes.forEach(p=>{c.fillStyle='#CFE7FF';c.fillRect(p.x+6,0,pw-12,p.gy);c.beginPath();c.moveTo(p.x+6,p.gy);c.lineTo(p.x+pw/2,p.gy+22);c.lineTo(p.x+pw-6,p.gy);c.closePath();c.fill();
+      const unten=p.gy+p.gap;c.fillStyle='#8A3B2A';c.fillRect(p.x,unten,pw,boden-unten);c.fillStyle='#6E2C1F';for(let yy=unten+12;yy<boden;yy+=14)c.fillRect(p.x,yy,pw,2);c.fillStyle='#F4F8FC';rr(c,p.x-4,unten-8,pw+8,12,5);c.fill()});
+    c.save();c.translate(x,y);c.rotate(Math.max(-.35,Math.min(.6,vy/(h*2.2))));c.scale(-1,1);emo(c,'🦌',0,0,38);c.restore();
+    txt(c,String(score),w/2,52,40,'#FFE38A','center');
+    if(meldung)txt(c,meldung.t,w/2,90,22,'#FFE38A','center');
+    if(!laeuft)txt(c,'Tippen zum Starten!',w/2,h/2+70,20,'#fff','center');}
+  function schritt(now){if(my!==spielId)return;if(last===null)last=now;const dt=Math.min(.033,(now-last)/1000);last=now;
+    if(laeuft&&!vorbei){if(tick(dt)){vorbei=true;zeichne();aktivSpiel=null;ende(score,true);return}tt+=dt;vy=Math.min(VMAX,vy+G*dt);y+=vy*dt;const v=125+Math.min(185,score*7);spawn-=dt;
+      if(spawn<=0){const gp=lueckeBei(score);let min=h*.12,max=boden-gp-h*.1;const vor=pipes.length?pipes[pipes.length-1].gy:null;if(vor!==null){min=Math.max(min,vor-h*.28);max=Math.min(max,vor+h*.28)}pipes.push({x:w+10,gy:min+Math.random()*Math.max(0,max-min),gap:gp,ok:false});spawn=Math.max(1.0,2.1-score*.045)}
+      pipes.forEach(p=>{p.x-=v*dt;if(!p.ok&&p.x+pw<x-r){p.ok=true;score++;if(score%5===0)meldung={t:'Schneller! 💨',l:1.2}}});if(meldung){meldung.l-=dt;if(meldung.l<=0)meldung=null}pipes=pipes.filter(p=>p.x>-pw-10);
+      if(y-r<0){y=r;vy=0}let crash=y+r>boden;pipes.forEach(p=>{if(x+r-7>p.x&&x-r+7<p.x+pw&&(y-r+7<p.gy+8||y+r-7>p.gy+p.gap))crash=true});
+      if(crash){vorbei=true;zeichne();aktivSpiel=null;ende(score);return}}
+    zeichne();requestAnimationFrame(schritt)}
+  requestAnimationFrame(schritt);
+}
+
+/* ---------- 2) Geschenke-Regen ---------- */
+function spielRegen(ende){
+  const my=++spielId;const cv=$('#gcv');const {c,w,h}=canvasVorbereiten(cv,spielHoehe('regen'));
+  const DAUER=60,korbY=h-46,kb=Math.max(76,w*.13);let bx=w/2,ziel=w/2,items=[],score=0,leben=3,tt=0,dropT=.8,last=null,flash=0,links=false,rechts=false,vorbei=false,txts=[];
+  const setze=e=>{const r=cv.getBoundingClientRect();ziel=Math.max(kb/2,Math.min(w-kb/2,e.clientX-r.left))};
+  cv.onpointerdown=setze;cv.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons||e.pressure>0)setze(e)};
+  const li=$('#li'),re=$('#re');
+  li.onpointerdown=()=>links=true;re.onpointerdown=()=>rechts=true;[li,re].forEach(b=>{b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{links=false;rechts=false}});
+  aktivSpiel={key:e=>{if(e.key==='ArrowLeft'){links=true;return true}if(e.key==='ArrowRight'){rechts=true;return true}},keyup:e=>{if(e.key==='ArrowLeft')links=false;if(e.key==='ArrowRight')rechts=false}};
+  function zeichne(sx){himmel(c,w,h);c.fillStyle='#E8F0FA';c.fillRect(0,h-20,w,20);
+    c.save();c.translate(sx,34);c.scale(-1,1);emo(c,'🦌',-38,0,30);emo(c,'🛷',0,2,30);c.restore();emo(c,'🎅',sx+4,26,22);
+    items.forEach(it=>{if(it.k==='kohle'){c.fillStyle='#1A1A1A';c.beginPath();c.arc(it.x,it.y,13,0,7);c.fill();c.fillStyle='#FF6A3D';c.beginPath();c.arc(it.x+3,it.y-3,3,0,7);c.fill()}else emo(c,it.k==='stern'?'⭐':'🎁',it.x,it.y,it.k==='stern'?28:30)});
+    emo(c,'🧝',bx,korbY-26,30);c.fillStyle='#8B5A2B';rr(c,bx-kb/2,korbY-6,kb,22,6);c.fill();c.fillStyle='#A9713B';for(let i=6;i<kb-4;i+=10)c.fillRect(bx-kb/2+i,korbY-4,3,18);
+    txts.forEach(t=>txt(c,t.t,t.x,t.y,18,t.c,'center'));
+    txt(c,'🎁 '+score,14,30,22,'#FFE38A');txt(c,'❤'.repeat(leben),w-14,30,20,'#FF6A6A','right');txt(c,Math.max(0,Math.ceil(DAUER-tt))+' s',w-14,56,16,'#BFD3EE','right');
+    if(flash>0){c.fillStyle='rgba(180,35,24,'+(flash*.5)+')';c.fillRect(0,0,w,h)}}
+  function schritt(now){if(my!==spielId)return;if(last===null)last=now;const dt=Math.min(.033,(now-last)/1000);last=now;tt+=dt;
+    const sx=w/2+(w/2-60)*Math.sin(tt*(.9+tt*.012));
+    if(links)ziel=Math.max(kb/2,ziel-w*1.1*dt);if(rechts)ziel=Math.min(w-kb/2,ziel+w*1.1*dt);bx+=(ziel-bx)*Math.min(1,dt*18);
+    dropT-=dt;if(dropT<=0){const r=Math.random();items.push({x:sx,t:0,k:r<.22+Math.min(.18,tt*.004)?'kohle':r>.93?'stern':'geschenk'});dropT=Math.max(.38,1.0-tt*.012)}
+    const gpx=h*(.55+tt*.012);
+    items.forEach(it=>{it.t+=dt;it.y=50+.5*gpx*it.t*it.t;
+      if(!it.weg&&it.y>korbY-12&&it.y<korbY+16&&Math.abs(it.x-bx)<kb/2+6){it.weg=true;
+        if(it.k==='kohle'){leben--;flash=1;txts.push({t:'Kohle! −❤',x:bx,y:korbY-50,c:'#FF9A8A',l:.8})}
+        else{const p=it.k==='stern'?3:1;score+=p;txts.push({t:'+'+p,x:bx,y:korbY-50,c:'#FFE38A',l:.6})}}});
+    items=items.filter(it=>!it.weg&&it.y<h+20);txts.forEach(t=>{t.l-=dt;t.y-=40*dt});txts=txts.filter(t=>t.l>0);flash=Math.max(0,flash-dt*2.5);
+    const zeitUm=tick(dt);if(!vorbei&&(leben<=0||tt>=DAUER||zeitUm)){vorbei=true;zeichne(sx);aktivSpiel=null;ende(score,zeitUm);return}
+    zeichne(sx);requestAnimationFrame(schritt)}
+  requestAnimationFrame(schritt);
+}
+
+/* ---------- 3) Rudolphs Labyrinth ---------- */
+const LAB=["#################","#o......#......o#","#.##.##.#.##.##.#","#...............#","#.##.#.###.#.##.#","#....#..#..#....#","####.##.#.##.####"," ......M.M...... ","####.#.###.#.####","#....#.....#....#","#.##.###.###.##.#","#o.#....R....#.o#","##.#.#.###.#.#.##","#....#..#..#....#","#################"];
+function spielLaby(ende){
+  const my=++spielId;const cv=$('#gcv');const H=LAB.length,Wd=LAB[0].length;
+  const {c,w,h}=canvasVorbereiten(cv,spielHoehe('laby'));const cs=Math.floor(Math.min(w/Wd,(h-32)/H));const ox=Math.floor((w-cs*Wd)/2),oy=30;
+  const frei=(x,y)=>{if(y<0||y>=H)return false;x=(x+Wd)%Wd;return LAB[y][x]!=='#'};
+  let punkte,score=0,leben=3,level=1,last=null,angst=0,pause=0,vorbei=false,txts=[];
+  const ladePunkte=()=>{punkte={};LAB.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.'||ch==='o')punkte[x+','+y]=ch}))};
+  const start={};LAB.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='R')start.R=[x,y]}));const home=[[7,7],[9,7],[8,9]];
+  let ru,mon;
+  const neu=()=>{ru={x:start.R[0],y:start.R[1],nx:start.R[0],ny:start.R[1],p:0,dx:0,dy:0,wx:0,wy:0};
+    mon=home.map((hp,i)=>({x:hp[0],y:hp[1],nx:hp[0],ny:hp[1],p:0,dx:0,dy:0,weg:0,warte:1.2+i*1.5}));pause=1.2;angst=0};
+  ladePunkte();neu();
+  const setW=(dx,dy)=>{ru.wx=dx;ru.wy=dy;if(dx===-ru.dx&&dy===-ru.dy&&(dx||dy)&&ru.p>0){const tx=ru.x,ty=ru.y;ru.x=ru.nx;ru.y=ru.ny;ru.nx=tx;ru.ny=ty;ru.dx=dx;ru.dy=dy;ru.p=1-ru.p}};
+  document.querySelectorAll('[data-d]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();const [dx,dy]=b.dataset.d.split(',').map(Number);setW(dx,dy)});
+  aktivSpiel={key:e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){setW(m[0],m[1]);return true}}};
+  let sx0=null,sy0=null;const wisch=(x,y)=>{if(sx0===null)return;const dx=x-sx0,dy=y-sy0;sx0=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;if(Math.abs(dx)>Math.abs(dy))setW(Math.sign(dx),0);else setW(0,Math.sign(dy))};
+  cv.onpointerdown=e=>{if(e.pointerType==='mouse'){sx0=e.clientX;sy0=e.clientY}};cv.onpointerup=e=>{if(e.pointerType==='mouse')wisch(e.clientX,e.clientY)};
+  cv.ontouchstart=e=>{const t=e.changedTouches[0];sx0=t.clientX;sy0=t.clientY};cv.ontouchend=e=>{const t=e.changedTouches[0];wisch(t.clientX,t.clientY)};
+  const pos=e=>{let x=e.x+(e.nx-e.x)*e.p;if(Math.abs(e.nx-e.x)>1){const dir=e.x===0?-1:1;x=e.p<.5?e.x+dir*e.p:e.nx-dir*(1-e.p)}return [x,e.y+(e.ny-e.y)*e.p]};
+  function ankommen(e){e.x=(e.nx+Wd)%Wd;e.y=e.ny;e.p=0}
+  function weiterRu(){if(ru.p>0)return;
+    if((ru.wx||ru.wy)&&frei(ru.x+ru.wx,ru.y+ru.wy)){ru.dx=ru.wx;ru.dy=ru.wy}
+    if((ru.dx||ru.dy)&&frei(ru.x+ru.dx,ru.y+ru.dy)){ru.nx=ru.x+ru.dx;ru.ny=ru.y+ru.dy;if(ru.nx<0)ru.nx=Wd-1;if(ru.nx>=Wd)ru.nx=0}else{ru.nx=ru.x;ru.ny=ru.y}}
+  function weiterMon(m){const opt=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>frei(m.x+d[0],m.y+d[1]));let o=opt.filter(d=>!(d[0]===-m.dx&&d[1]===-m.dy));if(!o.length)o=opt;
+    let d;if(angst>0||Math.random()<.28)d=o[Math.floor(Math.random()*o.length)];
+    else{let best=1e9;o.forEach(q=>{const dd=Math.hypot(m.x+q[0]-ru.x,m.y+q[1]-ru.y);if(dd<best){best=dd;d=q}})}
+    m.dx=d[0];m.dy=d[1];m.nx=m.x+d[0];m.ny=m.y+d[1];if(m.nx<0)m.nx=Wd-1;if(m.nx>=Wd)m.nx=0}
+  function bewege(e,v,dt,ist){if(e.nx===e.x&&e.ny===e.y){ist?weiterRu():weiterMon(e);if(e.nx===e.x&&e.ny===e.y)return}
+    e.p+=v*dt;while(e.p>=1){const rest=e.p-1;ankommen(e);if(ist){const k=e.x+','+e.y;if(punkte[k]){if(punkte[k]==='o'){angst=6;score+=5}else score+=1;delete punkte[k]}weiterRu()}else weiterMon(e);
+      if(e.nx===e.x&&e.ny===e.y)break;e.p=rest}}
+  function zeichne(){c.fillStyle='#0E2240';c.fillRect(0,0,w,h);
+    for(let y=0;y<H;y++)for(let x=0;x<Wd;x++)if(LAB[y][x]==='#'){c.fillStyle='#1F4E8C';rr(c,ox+x*cs+1,oy+y*cs+1,cs-2,cs-2,cs*.25);c.fill()}
+    Object.keys(punkte).forEach(k=>{const [x,y]=k.split(',').map(Number);const cx=ox+(x+.5)*cs,cy=oy+(y+.5)*cs;if(punkte[k]==='o'){if(Math.floor(performance.now()/250)%2)emo(c,'⭐',cx,cy,cs*.8)}else{c.fillStyle='#FFE38A';c.beginPath();c.arc(cx,cy,Math.max(2,cs*.1),0,7);c.fill()}});
+    mon.forEach(m=>{if(m.weg>0)return;const [x,y]=pos(m);emo(c,angst>0?(angst<1.5&&Math.floor(performance.now()/150)%2?'⛄':'💧'):'⛄',ox+(x+.5)*cs,oy+(y+.5)*cs,cs*.92)});
+    const [rx,ry]=pos(ru);c.save();c.translate(ox+(rx+.5)*cs,oy+(ry+.5)*cs);if(ru.dx>0)c.scale(-1,1);emo(c,'🦌',0,0,cs*.95);c.restore();
+    txts.forEach(t=>txt(c,t.t,t.x,t.y,16,'#FFE38A','center'));
+        txt(c,'✨ '+score+'   ❤ '+leben+'   Level '+level,ox+4,21,15,'#fff');
+    if(pause>0&&!vorbei)txt(c,'Los geht’s!',w/2,oy+cs*7.7,22,'#FFE38A','center')}
+  function schritt(now){if(my!==spielId)return;if(last===null)last=now;const dt=Math.min(.033,(now-last)/1000);last=now;
+    if(tick(dt)){vorbei=true;zeichne();aktivSpiel=null;ende(score,true);return}
+    if(pause>0){pause-=dt;zeichne();requestAnimationFrame(schritt);return}
+    angst=Math.max(0,angst-dt);const vR=5+level*.4,vM=(angst>0?2.6:3.6+level*.45);
+    bewege(ru,vR,dt,true);
+    mon.forEach(m=>{if(m.weg>0){m.weg-=dt;if(m.weg<=0){m.x=m.nx=8;m.y=m.ny=7;m.p=0}return}if(m.warte>0){m.warte-=dt;return}bewege(m,vM,dt,false)});
+    const [rx,ry]=pos(ru);
+    for(const m of mon){if(m.weg>0)continue;const [mx,my2]=pos(m);if(Math.hypot(mx-rx,my2-ry)<.6){
+      if(angst>0){m.weg=3;score+=20;txts.push({t:'+20',x:ox+(mx+.5)*cs,y:oy+(my2+.5)*cs,l:.8})}
+      else{leben--;if(leben<=0){vorbei=true;zeichne();aktivSpiel=null;ende(score);return}neu();break}}}
+    if(!Object.keys(punkte).length){level++;score+=25;ladePunkte();neu();txts.push({t:'Level geschafft! +25',x:w/2,y:h/2,l:1.5})}
+    txts.forEach(t=>{t.l-=dt;t.y-=30*dt});txts=txts.filter(t=>t.l>0);
+    zeichne();requestAnimationFrame(schritt)}
+  requestAnimationFrame(schritt);
+}
+
+/* ===== Mini-Spiel „Schlitten einparken“ (Station 3) ===== */
+const BREMS={v:[170,240,320], a:260, start:60, mitte:860, wand:955, halb:48};
+let bsId=0, bsAktiv=null;
+function BS(){ if(!ST.brems||typeof ST.brems!=='object') ST.brems={runde:0,erg:[]}; if(!Array.isArray(ST.brems.erg)) ST.brems.erg=[]; ST.brems.runde=Math.max(0,Math.min(3,+ST.brems.runde||0)); return ST.brems; }
+function bsHalb(){ return BREMS.halb+(stufen('bremsen')>=3?38:0); }
+function bremsSpiel(){
+  const box=document.getElementById('bremsspiel'); if(!box) return;
+  const my=++bsId; bsAktiv=null;
+  const B=BS();
+  function liste(){ return B.erg.length?'<table class="codes"><tr><td><b>Runde</b></td><td><b>Tempo</b></td><td><b>Bremsweg</b></td></tr>'+B.erg.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+String(e.v).replace('.',',')+' m/s</td><td>'+String(e.s).replace('.',',')+' m</td></tr>').join('')+'</table>':''; }
+  if(B.runde>=3){
+    box.innerHTML='<div class="geloest" style="margin-top:8px"><div>🎉 Perfekt eingeparkt! Euer Code: <span class="code">8</span></div><p class="neben" style="margin:6px 0 0">Sagt den Code den anderen im Team. Jede gibt ihn auf ihrem Tablet unten ein.</p></div>'+liste();
+    return;
+  }
+  box.innerHTML='<div class="zeile" style="margin:6px 0"><b id="bsrunde">Runde '+(B.runde+1)+' von 3</b><span class="neben" id="bsinfo">'+'🛷'.repeat(B.runde)+'</span></div>'
+   +'<canvas id="bscv" class="szene" role="img" aria-label="Spielfeld: Schlitten fährt auf die Garage zu" style="-webkit-user-select:none;user-select:none"></canvas>'
+   +'<div class="btns"><button class="btn" id="bsbtn" style="min-height:64px;flex:1 1 220px;font-size:1.25rem">▶ Losfahren</button></div>'
+   +'<div class="meldung" id="bsmeld"></div><div id="bsliste">'+liste()+'</div>';
+  const cv=document.getElementById('bscv'), btn=document.getElementById('bsbtn'), meld=document.getElementById('bsmeld');
+  const {c,w,h}=canvasVorbereiten(cv,Math.max(190,Math.min(260,Math.round(cv.parentElement.clientWidth*.34))));
+  const S=w/1000, boden=h-38;
+  let zustand='bereit', x=BREMS.start, v=0, bremsX=null, last=null;
+  const halb=bsHalb(), zL=BREMS.mitte-halb, zR=BREMS.mitte+halb;
+  function zeichne(){
+    const g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#3A1530'); g.addColorStop(1,'#7A2442'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.fillStyle='rgba(255,255,255,.75)'; STERNE.forEach(s=>c.fillRect(s[0]*w,s[1]*boden*.7,s[2]*.7,s[2]*.7));
+    c.fillStyle='#FBF5EE'; c.fillRect(0,boden,w,h-boden);
+    // Garage
+    c.fillStyle='rgba(60,170,95,.55)'; c.fillRect(zL*S,boden-70,(zR-zL)*S,70);
+    c.fillStyle='#22703C'; c.fillRect(zL*S,boden,(zR-zL)*S,8);
+    txt(c,'GARAGE',BREMS.mitte*S,boden-76,Math.max(11,13*S*1.4),'#BDF0CC','center');
+    // Werkstatt-Wand
+    c.fillStyle='#C0562F'; c.fillRect(BREMS.wand*S,boden-95,w-BREMS.wand*S,95);
+    c.fillStyle='#8A3B2A'; for(let yy=boden-90;yy<boden;yy+=14) c.fillRect(BREMS.wand*S,yy,w-BREMS.wand*S,2);
+    // Bremsspur
+    if(bremsX!==null){ c.strokeStyle='#C77B0A'; c.lineWidth=4; c.setLineDash([8,6]); c.beginPath(); c.moveTo(bremsX*S,boden+20); c.lineTo(x*S,boden+20); c.stroke(); c.setLineDash([]);
+      if(zustand==='steht') txt(c,'Bremsweg '+String(Math.round((x-bremsX)/20*10)/10).replace('.',',')+' m',(bremsX+x)/2*S,boden+34,13,'#7A2442','center'); }
+    // Schlitten (x = Vorderkante)
+    const gr=Math.max(30,46*S*1.6);
+    c.save(); c.translate(x*S-gr*.5,boden-gr*.45); c.scale(-1,1); emo(c,'🛷',0,0,gr); c.restore();
+    emo(c,'🎅',x*S-gr*.55,boden-gr*.95,gr*.7);
+  }
+  function fertigRunde(ok,text){
+    zustand='steht'; zeichne(); meld.textContent=text; meld.className='meldung '+(ok?'ja':'nein');
+    if(ok){ B.erg.push({v:Math.round(BREMS.v[B.runde]/20*10)/10, s:Math.round((x-bremsX)/20*10)/10}); B.runde++; melde();
+      if(B.runde>=3){ setTimeout(()=>{ if(my===bsId) bremsSpiel(); },1200); btn.disabled=true; return; }
+      document.getElementById('bsliste').innerHTML=liste();
+      btn.textContent='▶ Runde '+(B.runde+1)+' (schneller!)'; }
+    else{ const r=RAETSEL.find(q=>q.id==='bremsen'); falsch.bremsen=(falsch.bremsen||0)+1;
+      const tb=document.getElementById('tippbtn'); if(tb && falsch.bremsen>=3 && stufen('bremsen')<3) tb.classList.add('blink');
+      btn.textContent='↻ Nochmal'; }
+  }
+  function bremse(){ if(zustand==='faehrt'){ zustand='bremst'; bremsX=x; btn.textContent='… bremst …'; btn.disabled=true; } }
+  function los(){
+    if(zustand==='faehrt'){ bremse(); return; }
+    if(zustand==='bremst') return;
+    if(zustand==='steht' && B.runde>=3) return;
+    document.getElementById('bsrunde').textContent='Runde '+(B.runde+1)+' von 3'; document.getElementById('bsinfo').textContent='🛷'.repeat(B.runde);
+    zustand='faehrt'; x=BREMS.start; v=BREMS.v[B.runde]; bremsX=null; last=null; meld.textContent=''; btn.textContent='🛑 BREMSEN'; btn.disabled=false;
+    requestAnimationFrame(schritt);
+  }
+  function schritt(now){
+    if(my!==bsId) return;
+    if(last===null) last=now; const dt=Math.min(.033,(now-last)/1000); last=now;
+    if(zustand==='bremst'){ v=Math.max(0,v-BREMS.a*dt); }
+    x+=v*dt;
+    if(x>=BREMS.wand){ x=BREMS.wand; btn.disabled=false; fertigRunde(false,'💥 Krach! Zu spät gebremst. Probiert es noch mal!'); return; }
+    if(zustand==='bremst' && v<=0){ btn.disabled=false;
+      if(x<zL) fertigRunde(false,'🐢 Zu früh gebremst! Der Schlitten steht vor der Garage.');
+      else if(x>zR) fertigRunde(false,'😬 Knapp vorbei – zu weit gerollt!');
+      else fertigRunde(true,'✅ Eingeparkt! '+(B.runde<2?'Weiter zur nächsten Runde.':'Das war die letzte Runde!'));
+      return; }
+    zeichne(); requestAnimationFrame(schritt);
+  }
+  btn.onclick=los;
+  cv.onpointerdown=()=>{ if(zustand==='faehrt') bremse(); };
+  bsAktiv={key:e=>{ if(e.code==='Space'&&(zustand==='faehrt'||zustand==='bereit'||zustand==='steht')){ los(); return true; } }};
+  zeichne();
+}
+addEventListener('keydown',e=>{ if(bsAktiv && document.getElementById('bscv') && e.target.tagName!=='INPUT' && bsAktiv.key(e)) e.preventDefault(); });
+
+/* ===== Ende Spielhalle ===== */
+
+// ---------- Darstellung ----------
+const main=document.getElementById("panel");
+
+function kopf(){
+  document.getElementById("zeit").textContent="⏱ "+fmt(sek+strafe);
+  document.getElementById("stand").textContent=geloest.length+" / "+RAETSEL.length+" 🔓  ⭐ "+sterne();
+}
+
+function zeigeStart(){
+  let h='<div class="karte"><h2>Weihnachtsalarm am Nordpol! 🎅</h2>'
+   +'<p>Am Nordpol ist alles durcheinander: Die Post hängt, der Schlitten parkt falsch und das Schlittenschloss klemmt. Nur echte Physik-Profis können Weihnachten noch retten!</p>'
+   +'<div class="merke"><b>So geht\'s:</b> Ihr spielt im Team zu dritt. Jede wählt die Rolle, die auf <b>ihrer Karte</b> steht (A, B oder C) und sieht dadurch andere Hinweise. Allein kommt niemand weiter, also redet miteinander! Den Lösungscode muss jede Person auf ihrem eigenen Tablet eingeben.</div><div class="merke"><b>Sterne:</b> Jedes Rätsel bringt bis zu ⭐⭐⭐. Ohne Hilfe gibt es 3 Sterne, mit einer Hilfe 2, mit mehr Hilfen 1. Ihr könnt bei jedem Rätsel bis zu drei Hilfen holen (💡 → 🔦 → 🗝️), jede kostet 30 Sekunden. Kommt ihr gar nicht weiter, ruft eure Lehrerin.</div>'
+   +'<h3>Wähle deine Rolle</h3><div class="rollen">'
+   +Object.keys(ROLLEN).map(k=>'<button data-rolle="'+k+'" class="'+(rolle===k?'gewaehlt':'')+'"><span style="font-size:2rem">'+ROLLEN[k].icon+'</span><b>'+ROLLEN[k].name+'</b><span class="neben">Karte '+k+'</span></button>').join("")
+   +'</div><p class="neben">Du hast eine Karte <b>D (Verstärkung)</b>? Dann wählst du dieselbe Rolle wie Karte A und ihr arbeitet zusammen. Ihr seid nur zu zweit? Dann übernimmt eine Person zwei Rollen und wechselt zwischendurch.</p>'
+   +(rolle?'<button class="btn" id="startbtn">Los geht\'s! ▶</button>':'')
+   +'</div>';
+  main.innerHTML=h;
+}
+
+function notizbuch(){
+  if(!geloest.length) return "";
+  return '<div class="karte"><h3 style="margin-top:0">📒 Euer Notizbuch</h3><div class="notiz">'
+    + geloest.map(id=>{const r=RAETSEL.find(x=>x.id===id); return '<span>'+r.titel+': <b>'+r.code+'</b></span>';}).join("")
+    + '</div></div>';
+}
+
+function zeigeRaetsel(){
+  const i=aktIndex(), r=RAETSEL[i];
+  let h='<div class="fortschritt">'+RAETSEL.map((x,k)=>'<span class="'+(k<i?'ok':k===i?'jetzt':'')+'"></span>').join("")+'</div>';
+  h+='<div class="karte"><div class="zeile"><h2>Rätsel '+(i+1)+': '+r.titel+'</h2>'
+    +'<button class="btn hell klein" id="rollewechsel">'+ROLLEN[rolle].icon+' '+ROLLEN[rolle].name+'</button></div>'
+    +'<p class="story">'+r.story+'</p>';
+  if(r.alle) h+=r.alle;
+  if(LEHRER){ Object.keys(ROLLEN).forEach(k=>{ h+='<div class="rolle-box"><div class="kopf">'+ROLLEN[k].icon+' Nur für '+ROLLEN[k].name+' (Rolle '+k+'):</div>'+r[k]+'</div>'; }); }
+  else h+='<div class="rolle-box"><div class="kopf">'+ROLLEN[rolle].icon+' Nur für '+ROLLEN[rolle].name+':</div>'+r[rolle]+'</div>';
+  h+='<p><b>'+r.frage+'</b></p>';
+  if(r.schritte){
+    const k=schritt[r.id]||0;
+    r.schritte.forEach((st,j)=>{ if(j<k) h+='<p class="schritt-ok">✅ '+st.t+' <b>'+st.l+' '+st.e+'</b></p>'; });
+    if(k<r.schritte.length){ const st=r.schritte[k];
+      h+='<p><b>'+st.t+'</b></p><div class="eingabe"><input id="antwort" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Zahl in '+st.e+'"><button class="btn" id="pruefen">Prüfen</button></div>'; }
+  } else {
+    h+='<div class="eingabe"><input id="antwort" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code eingeben"><button class="btn" id="pruefen">Prüfen 🔓</button></div>';
+  }
+  h+='<div class="meldung" id="meldung"></div>';
+  const n=stufen(r.id), hs=r.hilfen||[r.tipp];
+  h+='<div class="tipp">';
+  for(let j=0;j<n&&j<hs.length;j++) h+='<div class="tipptext">'+HILFE_ICON[j]+' <b>'+HILFE_NAME[j]+':</b> '+hs[j]+'</div>';
+  if(n<hs.length) h+='<button class="btn hell klein'+((falsch[r.id]||0)>=3?' blink':'')+'" id="tippbtn">'+HILFE_ICON[n]+' '+HILFE_NAME[n]+' holen (+30 s)</button> ';
+  h+='<button class="btn hell klein" id="jokerbtn">🔑 Lehrer-Joker</button><div id="jokerbox"></div></div>';
+  if(LEHRER) h+='<div class="merke" style="margin-top:12px"><b>Lehreransicht:</b> Lösung <b>'+r.code+'</b><br>'+r.physik+'<div style="margin-top:8px"><button class="btn klein" id="lehrerLoesen">Code einsetzen &amp; weiter</button> <button class="btn hell klein" id="lehrerZiel">Direkt zum Ziel &amp; zur Spielhalle</button></div></div>';
+  h+='</div>'+notizbuch();
+  main.innerHTML=h;
+  if(r.spiel) bremsSpiel();
+}
+
+function zeigeGeloest(r){
+  const box=document.createElement("div");
+  box.className="geloest";
+  box.innerHTML='<div>✅ '+(joker[r.id]?'Freigeschaltet':'Richtig')+'! Code: <span class="code">'+r.code+'</span> &nbsp; '+'⭐'.repeat(sterneFuer(r.id))+'</div>'
+    +'<div class="merke" style="margin-bottom:6px"><b>Die Physik dahinter:</b> '+r.physik+'</div>'
+    +'<button class="btn" id="weiter">'+(fertig()?'Zum Ziel 🎉':'Nächstes Rätsel ▶')+'</button>';
+  const pb=document.getElementById("pruefen"), ab=document.getElementById("antwort");
+  if(pb) pb.disabled=true; if(ab) ab.disabled=true;
+  document.querySelectorAll('#tippbtn,#jokerbtn').forEach(b=>b.remove()); const jb=document.getElementById('jokerbox'); if(jb) jb.innerHTML='';
+  const t=document.querySelector(".tipp"); if(t) t.after(box); else main.querySelector(".karte").appendChild(box);
+}
+
+function zeigeEnde(){
+  main.innerHTML='<div class="karte ende"><h2>🎄 Weihnachten ist gerettet! 🎄</h2>'
+   +'<p>Der Schlitten ist gestartet – ihr habt es geschafft!</p><div class="zeit">⭐ '+sterne()+' von '+(RAETSEL.length*3)+'</div>'
+   +'<p class="neben">Eure Zeit (mit Hilfen): '+fmt(sek+strafe)+'</p>'
+   +'<div class="merke" style="text-align:left">Zeigt eure Sterne eurer Lehrerin. Jedes Team, das hier ankommt, hat Weihnachten gerettet!<br><b>Frohe Weihnachten und schöne Ferien! ⭐</b></div>'
+   +'</div><div class="karte">'+viewSpielhalle()+'</div>'+notizbuch();
+  bindeSpielhalle();
+  if(!ST.konfettiGesehen){ST.konfettiGesehen=true;konfetti();melde();}
+}
+
+function render(){
+  if(typeof tickId!=='undefined' && tickId){tickId=null;} spielId++; aktivSpiel=null; bsId++; bsAktiv=null;
+  kopf();
+  if(!rolle || !gestartet) zeigeStart();
+  else if(fertig()) zeigeEnde();
+  else zeigeRaetsel();
+}
+
+let gestartet=false;
+
+// ---------- Ereignisse ----------
+main.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.rolle){ rolle=t.dataset.rolle; zeigeStart(); melde(); return; }
+  if(t.id==="startbtn"){ gestartet=true; render(); melde(); window.scrollTo(0,0); return; }
+  if(t.id==="rollewechsel"){ gestartet=false; render(); return; }
+  if(t.id==="tippbtn"){ const r=RAETSEL[aktIndex()]; const mx=(r.hilfen||[r.tipp]).length; tipps[r.id]=Math.min(mx,stufen(r.id)+1); strafeNeu(); kopf(); zeigeRaetsel(); melde(); return; }
+  if(t.id==="jokerbtn"){ const jb=document.getElementById('jokerbox'); jb.innerHTML='<div class="eingabe"><input id="jokercode" type="password" inputmode="numeric" autocomplete="off" placeholder="Code der Lehrerin"><button class="btn" id="jokerok">Freischalten</button></div><div class="meldung" id="jokermeld"></div>'; const ji=document.getElementById('jokercode'); if(ji) ji.focus(); return; }
+  if(t.id==="jokerok"){ jokerPruefen(); return; }
+  if(t.id==="pruefen"){ pruefe(); return; }
+  if(t.id==="lehrerLoesen"){ const r=RAETSEL[aktIndex()]; if(r.schritte){ schritt[r.id]=r.schritte.length; zeigeRaetsel(); geloest.push(r.id); kopf(); zeigeGeloest(r); melde(); return; } const inp=document.getElementById("antwort"); if(inp){ inp.value=r.code; pruefe(); } return; }
+  if(t.id==="lehrerZiel"){ geloest=RAETSEL.map(x=>x.id); render(); window.scrollTo(0,0); return; }
+  if(t.id==="weiter"){ render(); window.scrollTo(0,0); return; }
+});
+main.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.id==="antwort") pruefe(); if(e.key==="Enter" && e.target.id==="jokercode") jokerPruefen(); });
+function lehrerHash(s){ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0,c;i<s.length;i++){ c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677);} h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); }
+let jokerFehl=0, jokerWarten=0;
+function jokerPruefen(){
+  const ji=document.getElementById('jokercode'), m=document.getElementById('jokermeld'); if(!ji) return;
+  if(Date.now()<jokerWarten){ m.textContent='Bitte kurz warten.'; m.className='meldung nein'; return; }
+  if(lehrerHash('physik-lehrer:'+ji.value.trim())===8593057088301367){
+    const r=RAETSEL[aktIndex()]; joker[r.id]=true; geloest.push(r.id); kopf(); zeigeGeloest(r); melde();
+  } else { jokerFehl++; ji.value=''; m.textContent='Falscher Code.'; m.className='meldung nein'; if(jokerFehl>=3) jokerWarten=Date.now()+Math.min(30000,jokerFehl*3000); }
+}
+
+function pruefe(){
+  const inp=document.getElementById("antwort"), m=document.getElementById("meldung");
+  if(!inp || inp.disabled) return;
+  const r=RAETSEL[aktIndex()];
+  if(!inp.value.trim()){ m.textContent="Erst einen Code eingeben."; m.className="meldung nein"; return; }
+  if(r.schritte){
+    const k=schritt[r.id]||0, st=r.schritte[k];
+    if(st.pruef(inp.value)){
+      schritt[r.id]=k+1; falsch[r.id]=0;
+      if(k+1>=r.schritte.length){ zeigeRaetsel(); geloest.push(r.id); kopf(); zeigeGeloest(r); melde(); return; }
+      zeigeRaetsel(); melde(); const ni=document.getElementById("antwort"); if(ni) ni.focus(); return;
+    }
+    falsch[r.id]=(falsch[r.id]||0)+1;
+    m.textContent=(falsch[r.id]>=3&&stufen(r.id)<3)?"❄️ Noch nicht. Holt euch die nächste Hilfe!":"❄️ Noch nicht richtig. Rechnet noch mal nach!";
+    m.className="meldung nein"; if(falsch[r.id]===3){ zeigeRaetsel(); const mm=document.getElementById("meldung"); mm.textContent="❄️ Noch nicht. Holt euch die nächste Hilfe!"; mm.className="meldung nein"; }
+    return;
+  }
+  if(r.pruef(inp.value)){
+    geloest.push(r.id); m.textContent=""; kopf(); zeigeGeloest(r); melde();
+  }else{
+    falsch[r.id]=(falsch[r.id]||0)+1;
+    if(falsch[r.id]===3 && stufen(r.id)<3){ zeigeRaetsel(); }
+    const mm=document.getElementById("meldung");
+    mm.textContent=(falsch[r.id]>=3&&stufen(r.id)<3)?"❄️ Das Schloss bleibt zu. Holt euch die nächste Hilfe!":"❄️ Leider falsch, das Schloss bleibt zu. Redet noch mal miteinander!";
+    mm.className="meldung nein";
+    const ii=document.getElementById("antwort"); if(ii){ ii.classList.remove("wackeln"); void ii.offsetWidth; ii.classList.add("wackeln"); }
+  }
+}
+
+// Uhr läuft, solange gespielt wird
+setInterval(()=>{ if(gestartet && rolle && !fertig() && !document.hidden){ sek++; kopf(); } },1000);
+
+// ---------- App-Anbindung ----------
+function getState(){
+  const details={sterne:sterne()+' / '+(RAETSEL.length*3), zeit:fmt(sek+strafe), hilfen:Object.keys(tipps).reduce((a,k)=>a+stufen(k),0), joker:Object.keys(joker).length};
+  Object.keys(ST.spiele||{}).forEach(k=>{details['rekord_'+k]=ST.spiele[k].best;});
+  return {
+    punkte: geloest.length,
+    stationen: RAETSEL.map(r=>r.id),
+    erledigt: geloest.slice(),
+    details: details,
+    daten: {rolle:rolle, geloest:geloest.slice(), tipps:Object.assign({},tipps), joker:Object.assign({},joker), schritt:Object.assign({},schritt), sek:sek, strafe:strafe, gestartet:gestartet, spiele:ST.spiele, brems:ST.brems||null, konfettiGesehen:!!ST.konfettiGesehen}
+  };
+}
+function setState(s){
+  try{
+    const d=s&&s.daten;
+    if(d){
+      rolle = ROLLEN[d.rolle]?d.rolle:null;
+      geloest=[];
+      if(Array.isArray(d.geloest)){ for(const r of RAETSEL){ if(d.geloest.indexOf(r.id)>=0) geloest.push(r.id); else break; } }
+      tipps={}; if(d.tipps) RAETSEL.forEach(r=>{ const v=d.tipps[r.id]; if(v) tipps[r.id]=(v===true?1:Math.min(3,+v||0)); });
+      joker={}; if(d.joker) RAETSEL.forEach(r=>{ if(d.joker[r.id]) joker[r.id]=true; });
+      schritt={}; if(d.schritt) RAETSEL.forEach(r=>{ if(r.schritte&&+d.schritt[r.id]>0) schritt[r.id]=Math.min(r.schritte.length,+d.schritt[r.id]); });
+      sek = +d.sek>0 ? Math.floor(+d.sek) : 0;
+      strafeNeu();
+      gestartet = !!d.gestartet && !!rolle;
+      ST.spiele = (d.spiele && typeof d.spiele==='object') ? d.spiele : {};
+      ST.konfettiGesehen = !!d.konfettiGesehen;
+      ST.brems = (d.brems && typeof d.brems==='object') ? d.brems : {runde:0,erg:[]};
+    }
+  }catch(e){}
+  render(); bereit=true;
+}
+
+/* ===== Lehreransicht: nur mit #lehrer (Auswertung) oder Lehrer-Testansicht der App ===== */
+function lehrerBanner(){ if(document.getElementById('lehrerBanner')) return; const b=document.createElement('div'); b.id='lehrerBanner';
+  b.textContent=APP_LEHRER?'LEHRER-TESTANSICHT – alle Hinweise und Lösungen sichtbar':'LEHRERANSICHT – alle Hinweise und Lösungen sichtbar · nichts wird gespeichert';
+  b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:60;background:#13305A;color:#fff;text-align:center;font:600 12px -apple-system,Segoe UI,Arial,sans-serif;letter-spacing:.06em;padding:6px 10px;pointer-events:none'; document.body.appendChild(b); }
+function lehrerStart(){ if(!rolle) rolle=Object.keys(ROLLEN)[0]; gestartet=true; }
+if(LEHRER){ lehrerBanner(); lehrerStart(); }
+(function(){
+  const LKEY='physik-lehreransicht';
+  function an(){ LEHRER=true; lehrerBanner(); lehrerStart(); render(); }
+  function pruefen(){
+    if(!/lehrer/i.test(location.hash)||LEHRER) return;
+    if(window.parent!==window) return;
+    try{ const t=+localStorage.getItem(LKEY); if(t&&Date.now()-t<12*3600*1000){ an(); return; } }catch(e){}
+    const H=8593057088301367;
+    const hx=(s)=>{ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0,c;i<s.length;i++){ c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677);} h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); };
+    const g=document.createElement('div');
+    g.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(11,22,38,.92);display:flex;align-items:center;justify-content:center';
+    g.innerHTML='<form class="karte" style="width:min(92vw,340px);text-align:center;padding:24px"><h2 style="margin:0 0 12px">Lehreransicht</h2><input type="password" inputmode="numeric" autocomplete="off" aria-label="Lehrer-Code" style="width:100%;font-size:22px;text-align:center;letter-spacing:6px;padding:10px;border:2px solid #A7B7CA;border-radius:10px"><p class="fb" style="min-height:20px;color:#9B2C2C"></p><div style="display:flex;gap:10px;justify-content:center"><button type="button" class="btn hell">Abbrechen</button><button class="btn">Öffnen</button></div></form>';
+    document.body.appendChild(g);
+    const f=g.querySelector('form'),inp=g.querySelector('input'),err=g.querySelector('.fb'); let fails=0,warten=0;
+    setTimeout(()=>{ try{inp.focus()}catch(e){} },50);
+    g.querySelector('button[type=button]').onclick=()=>{ g.remove(); history.replaceState(null,'',location.pathname+location.search); };
+    f.onsubmit=e=>{ e.preventDefault(); if(Date.now()<warten) return;
+      if(hx('physik-lehrer:'+inp.value.trim())===H){ try{localStorage.setItem(LKEY,String(Date.now()))}catch(x){} g.remove(); an(); }
+      else{ fails++; inp.value=''; err.textContent=fails>=3?'Falscher Code. Bitte kurz warten.':'Falscher Code.'; if(fails>=3) warten=Date.now()+Math.min(30000,fails*3000); } };
+  }
+  addEventListener('hashchange',pruefen);
+  pruefen();
+})();
+render();
+if(!(LEHRER&&!APP_LEHRER) && !/lehrer/i.test(location.hash) && window.AppBridge && typeof AppBridge.register==="function"){
+  try{ AppBridge.register({getState:getState,setState:setState}); }catch(e){}
+}
+setTimeout(()=>{ bereit=true; },1500);
+})();
+</script>
+</body>
+</html>
