@@ -76,7 +76,7 @@
 <body>
 <header>
   <h1>🛷 Weihnachtsalarm am Nordpol</h1>
-  <div class="info"><span class="pill" id="zeit">⏱ 0:00</span><span class="pill" id="stand">0 / 6 🔓</span></div>
+  <div class="info"><span class="pill" id="zeit">⏱ 0:00</span><span class="pill" id="stand">0 / 8 🔓</span></div>
 </header>
 <main id="panel"></main>
 <canvas class="konfetti" id="konfetti" width="10" height="10" style="display:none"></canvas>
@@ -97,38 +97,68 @@ function zahl(s){ const n=parseFloat(String(s||"").replace(/\s/g,"").replace(/\.
 
 const BRUCH=(o,u)=>'<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px"><span style="padding:0 4px">'+o+'</span><span style="border-top:2px solid currentColor;padding:0 4px">'+u+'</span></span>';
 
-const DIAGRAMM='<svg style="max-width:440px" viewBox="0 0 340 230" aria-label="s-t-Diagramm der Schlittenfahrt">'
- +'<g stroke="#D9B8A8" stroke-width="1">'+[0,1,2,3,4,5,6,7,8].map(i=>'<line x1="'+(40+i*35)+'" y1="20" x2="'+(40+i*35)+'" y2="200"/>').join('')+[0,1,2,3,4,5,6,7,8,9].map(i=>'<line x1="40" y1="'+(200-i*20)+'" x2="320" y2="'+(200-i*20)+'"/>').join('')+'</g>'
- +'<g stroke="#2A1A1F" stroke-width="2.5" fill="none"><line x1="40" y1="205" x2="40" y2="12"/><line x1="35" y1="200" x2="330" y2="200"/><path d="M34 20 L40 8 L46 20"/><path d="M318 194 L332 200 L318 206"/></g>'
- +'<polyline points="40,200 110,80 180,80 320,20" fill="none" stroke="#C0562F" stroke-width="5" stroke-linejoin="round"/>'
- +'<g font-family="Arial" font-size="15" font-weight="700" fill="#7A2442"><text x="58" y="125">①</text><text x="137" y="70">②</text><text x="240" y="40">③</text></g>'
- +'<g font-family="Arial" font-size="13" fill="#2A1A1F"><text x="8" y="16">s</text><text x="318" y="222">t</text></g>'
- +'</svg>';
+function DIAG(o){
+  const X0=52,Y0=212,W=286,H=184, sx=W/o.xmax, sy=H/o.ymax;
+  let g='<svg style="max-width:460px" viewBox="0 0 360 252" aria-label="'+o.titel+'"><g stroke="#E6CFC3" stroke-width="1">';
+  for(let t=0;t<=o.xmax;t+=o.xs) g+='<line x1="'+(X0+t*sx)+'" y1="'+(Y0-H)+'" x2="'+(X0+t*sx)+'" y2="'+Y0+'"/>';
+  for(let y=0;y<=o.ymax;y+=o.ys) g+='<line x1="'+X0+'" y1="'+(Y0-y*sy)+'" x2="'+(X0+W)+'" y2="'+(Y0-y*sy)+'"/>';
+  g+='</g><g font-family="Arial" font-size="11" fill="#5A4448">';
+  for(let t=0;t<=o.xmax;t+=o.xl) g+='<text x="'+(X0+t*sx)+'" y="'+(Y0+15)+'" text-anchor="middle">'+t+'</text>';
+  for(let y=0;y<=o.ymax;y+=o.yl) g+='<text x="'+(X0-6)+'" y="'+(Y0-y*sy+4)+'" text-anchor="end">'+y+'</text>';
+  g+='</g><g stroke="#2A1A1F" stroke-width="2.5" fill="none"><line x1="'+X0+'" y1="'+(Y0+4)+'" x2="'+X0+'" y2="'+(Y0-H-14)+'"/><line x1="'+(X0-4)+'" y1="'+Y0+'" x2="'+(X0+W+14)+'" y2="'+Y0+'"/><path d="M'+(X0-5)+' '+(Y0-H-6)+' L'+X0+' '+(Y0-H-16)+' L'+(X0+5)+' '+(Y0-H-6)+'"/><path d="M'+(X0+W+6)+' '+(Y0-5)+' L'+(X0+W+16)+' '+Y0+' L'+(X0+W+6)+' '+(Y0+5)+'"/></g>';
+  g+='<polyline points="'+o.pts.map(p=>(X0+p[0]*sx)+','+(Y0-p[1]*sy)).join(' ')+'" fill="none" stroke="#C0562F" stroke-width="4.5" stroke-linejoin="round"/>';
+  (o.marken||[]).forEach(m=>{ g+='<text x="'+(X0+m[0]*sx)+'" y="'+(Y0-m[1]*sy)+'" font-family="Arial" font-size="15" font-weight="700" fill="#7A2442" text-anchor="middle">'+m[2]+'</text>'; });
+  g+='<g font-family="Arial" font-size="12" fill="#2A1A1F"><text x="'+(X0+8)+'" y="'+(Y0-H-6)+'">'+o.yt+'</text><text x="'+(X0+W+16)+'" y="'+(Y0+28)+'" text-anchor="end">'+o.xt+'</text></g></svg>';
+  return g;
+}
 
 const RAETSEL = [
  { id:"express", titel:"Der Wunschzettel-Express",
-   story:"Die Wunschzettel-Post ist unterwegs zum Nordpol. Die Zentrale will wissen, wie schnell sie ist – aber in m/s!",
-   A:'<p>Auf dem Tacho der Post steht:</p><p style="font-size:1.5rem"><b>72 km/h</b></p>',
-   B:'<p>Im Handbuch steht:</p><div class="merke"><b>Merke:</b> 1 m/s = 3,6 km/h<br>Von km/h nach m/s: <b>durch 3,6 teilen</b>.</div>',
-   C:'<p>Die Zentrale sagt:<br><b>„Der Code ist die Geschwindigkeit in m/s, ohne Einheit.“</b></p>',
-   frage:"Wie lautet der Code?",
-   hilfen:["Ihr habt eine Geschwindigkeit in km/h und wollt m/s. Wer hat die Umrechnungsregel?", "Von km/h nach m/s teilt man durch 3,6.", "Rechnet 72 : 3,6 = ?"],
-   pruef:a=>zahl(a)===20, code:"20",
-   physik:"72 km/h : 3,6 = 20 m/s. Die Post legt also in jeder Sekunde 20 Meter zurück."},
+   story:"Die Wunschzettel-Post rast zum Nordpol. Die Zentrale braucht ihre Geschwindigkeit in m/s.",
+   A:'<p>Der Fahrtenschreiber meldet: Die Post hat <b>1,8 km</b> geschafft.</p>',
+   B:'<p>Die Stoppuhr zeigt: Dafür hat sie <b>2 Minuten</b> gebraucht.</p>',
+   C:'<p>Die Zentrale sagt:<br><b>„Code = Geschwindigkeit in m/s, ohne Einheit.“</b></p><p class="neben">Achtung: Erst in Meter und Sekunden umrechnen!</p>',
+   frage:"Wie schnell ist die Post in m/s?",
+   hilfen:["Ihr braucht v = s / t. Wer hat die Strecke, wer die Zeit?", "1,8 km = 1800 m und 2 min = 120 s.", "v = 1800 m : 120 s = ?"],
+   pruef:a=>zahl(a)===15, code:"15",
+   schritte:[
+     {t:"Schritt 1: Strecke in Metern?", e:"m", pruef:a=>zahl(a)===1800, l:"1800"},
+     {t:"Schritt 2: Zeit in Sekunden?", e:"s", pruef:a=>zahl(a)===120, l:"120"},
+     {t:"Schritt 3: v = s / t = ?", e:"m/s", pruef:a=>zahl(a)===15, l:"15"}],
+   physik:"v = 1800 m : 120 s = 15 m/s. Das sind 15 · 3,6 = 54 km/h."},
 
- { id:"diagramm", titel:"Die Schlittenfahrt im Diagramm",
-   story:"Der Fahrtenschreiber vom Schlitten hat ein s-t-Diagramm aufgezeichnet. Daraus ergibt sich das Passwort für die Backstube.",
-   alle:DIAGRAMM,
-   A:'<p>Code-Tabelle aus der Backstube:</p><table class="codes"><tr><td>Schlitten fährt <b>schnell</b></td><td><b>LEB</b></td></tr><tr><td>Schlitten <b>steht</b></td><td><b>KU</b></td></tr><tr><td>Schlitten fährt <b>langsam</b></td><td><b>CHEN</b></td></tr><tr><td>Schlitten fährt <b>rückwärts</b></td><td><b>PLÄTZ</b></td></tr></table>',
-   B:'<p>Lest das Diagramm <b>Abschnitt für Abschnitt</b>: erst ①, dann ②, dann ③. Für jeden Abschnitt gibt es eine Silbe.</p>',
-   C:'<div class="merke"><b>Merke:</b> Im s-t-Diagramm gilt:<br>Linie <b>waagrecht</b> → der Körper <b>steht</b>.<br>Linie <b>steiler</b> → der Körper ist <b>schneller</b>.</div>',
-   frage:"Wie heißt das Passwort?",
-   hilfen:["Wer hat die Regel, wie man das Diagramm liest? Und wer hat die Silben?", "① ist am steilsten, ② ist waagrecht, ③ steigt flacher als ①.", "① schnell = LEB, ② steht = KU, ③ langsam = ?"],
-   pruef:a=>norm(a)==="LEBKUCHEN", code:"LEBKUCHEN",
-   physik:"Im s-t-Diagramm ist die Steigung die Geschwindigkeit. ① steil = schnell, ② waagrecht = die Strecke ändert sich nicht, der Schlitten steht, ③ flacher = langsamer. Rückwärts würde die Linie nach unten gehen."},
+ { id:"stdiagramm", titel:"Der Fahrtenschreiber (s-t)",
+   story:"Der Fahrtenschreiber vom Schlitten hat ein s-t-Diagramm aufgezeichnet. Die Werkstatt will wissen, wie schnell der Schlitten im letzten Abschnitt war.",
+   alle:DIAG({titel:'s-t-Diagramm der Schlittenfahrt',xmax:8,ymax:100,xs:1,ys:10,xl:1,yl:20,xt:'t in s',yt:'s in m',pts:[[0,0],[2,60],[4,60],[8,100]],marken:[[0.7,45,'①'],[3,70,'②'],[6.3,74,'③']]}),
+   A:'<div class="merke"><b>Merke:</b> Im s-t-Diagramm ist die <b>Steigung</b> die Geschwindigkeit:<br>v = '+BRUCH('Δs','Δt')+'</div>',
+   B:'<p>Die Werkstatt fragt nach <b>Abschnitt ③</b>. Lest dafür ab, wo ③ anfängt und wo es aufhört (s und t).</p>',
+   C:'<p>Zur Kontrolle: In Abschnitt ① war der Schlitten <b>30 m/s</b> schnell. In ③ war er langsamer.</p><p>Code = v in ③ in m/s.</p>',
+   frage:"Wie schnell war der Schlitten in Abschnitt ③?",
+   hilfen:["Wer hat die Formel, wer weiß, welcher Abschnitt gesucht ist?", "③ geht von t = 4 s bis t = 8 s und von s = 60 m bis s = 100 m.", "Δs = 40 m, Δt = 4 s. v = 40 m : 4 s = ?"],
+   pruef:a=>zahl(a)===10, code:"10",
+   schritte:[
+     {t:"Schritt 1: Δs in Abschnitt ③?", e:"m", pruef:a=>zahl(a)===40, l:"40"},
+     {t:"Schritt 2: Δt in Abschnitt ③?", e:"s", pruef:a=>zahl(a)===4, l:"4"},
+     {t:"Schritt 3: v = Δs / Δt = ?", e:"m/s", pruef:a=>zahl(a)===10, l:"10"}],
+   physik:"In ③: v = 40 m : 4 s = 10 m/s. In ② ist die Linie waagrecht, der Schlitten steht. In ① ist sie am steilsten: 60 m : 2 s = 30 m/s."},
+
+ { id:"vtdiagramm", titel:"Rudolphs Trainingslauf (v-t)",
+   story:"Rudolph trainiert für das Rentier-Rennen. Sein Trainer hat ein v-t-Diagramm aufgezeichnet und will wissen, wie weit Rudolph insgesamt gelaufen ist.",
+   alle:DIAG({titel:'v-t-Diagramm von Rudolph',xmax:10,ymax:10,xs:1,ys:1,xl:2,yl:2,xt:'t in s',yt:'v in m/s',pts:[[0,0],[4,8],[10,8]],marken:[[2.6,7,'①'],[7,8.8,'②']]}),
+   A:'<div class="merke"><b>Merke:</b> Im v-t-Diagramm ist die <b>Fläche unter der Linie</b> die zurückgelegte Strecke.</div>',
+   B:'<p>Teilt die Fläche in zwei Stücke: Abschnitt ① ist ein <b>Dreieck</b>, Abschnitt ② ein <b>Rechteck</b>.</p><p class="neben">Dreieck: ½ · Breite · Höhe</p>',
+   C:'<p>Der Trainer will die <b>gesamte Strecke in m</b>. Die Zahl ist der Code.</p>',
+   frage:"Wie weit ist Rudolph insgesamt gelaufen?",
+   hilfen:["Welche Fläche gehört zu ①, welche zu ②?", "① Dreieck: ½ · 4 s · 8 m/s. ② Rechteck: 6 s · 8 m/s.", "16 m + 48 m = ?"],
+   pruef:a=>zahl(a)===64, code:"64",
+   schritte:[
+     {t:"Schritt 1: Strecke in ① (Dreieck)?", e:"m", pruef:a=>zahl(a)===16, l:"16"},
+     {t:"Schritt 2: Strecke in ② (Rechteck)?", e:"m", pruef:a=>zahl(a)===48, l:"48"},
+     {t:"Schritt 3: Gesamte Strecke?", e:"m", pruef:a=>zahl(a)===64, l:"64"}],
+   physik:"① Rudolph beschleunigt gleichmäßig: s = ½ · 4 s · 8 m/s = 16 m. ② Er läuft gleichförmig: s = 6 s · 8 m/s = 48 m. Zusammen 64 m."},
 
  { id:"bremsen", titel:"Schlitten einparken", spiel:true,
-   story:"Der Schlitten muss genau in der Garage landen. Bremst zu spät, und er kracht in die Werkstatt!",
+   story:"Pause vom Rechnen! Der Schlitten muss genau in der Garage landen. Bremst zu spät, und er kracht in die Werkstatt!",
    alle:'<div class="merke"><b>Spielregel:</b> Eine von euch spielt, die anderen feuern an! Tippt auf <b>BREMSEN</b>, damit der Schlitten <b>in der grünen Garage</b> stehen bleibt. Schafft das <b>3-mal</b>, jede Runde wird schneller. Dann erscheint der Code.</div><div id="bremsspiel"></div>',
    A:'<p>Du bist die <b>Pilotin</b>, wenn du Lust hast. Du kannst aber auch die Spielerin anfeuern und den Code weitersagen.</p>',
    B:'<p>Technik-Tipp: Der Schlitten bremst immer <b>gleich stark</b>. Ist er schneller, braucht er <b>viel mehr</b> Platz zum Bremsen.</p>',
@@ -139,38 +169,52 @@ const RAETSEL = [
    physik:"Der Schlitten bremst mit gleicher Verzögerung. Der Bremsweg wächst aber mit dem <b>Quadrat</b> der Geschwindigkeit: doppelt so schnell → 4-facher Bremsweg. Deshalb ist Rasen im Schnee so gefährlich."},
 
  { id:"rudolph", titel:"Rudolphs Raketenstart",
-   story:"Rudolph will beim Rentier-Rennen gewinnen. Sein Trainer will wissen, wie stark er beschleunigt.",
-   A:'<p>Rudolph startet <b>aus dem Stand</b>.</p><p>Nach <b>4 s</b> ist er <b>12 m/s</b> schnell.</p>',
-   B:'<p>Die Formel für die Beschleunigung:</p><p style="font-size:1.3rem"><b>a = '+BRUCH('Δv','Δt')+'</b></p><p class="neben">Δv heißt: Änderung der Geschwindigkeit.</p>',
-   C:'<p>Der Trainer will das Ergebnis in <b>m/s²</b>. Die Zahl davor ist der Code.</p>',
-   frage:"Wie groß ist Rudolphs Beschleunigung?",
-   hilfen:["Wer hat die Formel? Wer hat die Werte?", "Δv = 12 m/s − 0 m/s, Δt = 4 s.", "a = 12 m/s geteilt durch 4 s = ?"],
-   pruef:a=>zahl(a)===3, code:"3",
+   story:"Beim Rennen startet Rudolph wie eine Rakete. Der Trainer will wissen, wie weit er nach dem Start gekommen ist.",
+   A:'<p>Rudolph startet <b>aus dem Stand</b> und beschleunigt gleichmäßig mit <b>a = 3 m/s²</b>.</p>',
+   B:'<p>Er beschleunigt <b>6 Sekunden</b> lang.</p>',
+   C:'<p>Die Formeln für die gleichmäßig beschleunigte Bewegung aus dem Stand:</p><p style="font-size:1.2rem"><b>v = a · t</b> &nbsp;&nbsp; <b>s = '+BRUCH('1','2')+' · a · t²</b></p><p>Code = Strecke nach 6 s in m.</p>',
+   frage:"Wie weit ist Rudolph nach 6 s gekommen?",
+   hilfen:["Wer hat a, wer hat t, wer hat die Formeln?", "v = 3 m/s² · 6 s. Für die Strecke: t² = 36 s².", "s = ½ · 3 · 36 = ?"],
+   pruef:a=>zahl(a)===54, code:"54",
    schritte:[
-     {t:"Schritt 1: Um wie viel ändert sich die Geschwindigkeit? Δv = ?", e:"m/s", pruef:a=>zahl(a)===12, l:"12"},
-     {t:"Schritt 2: Wie lange dauert das? Δt = ?", e:"s", pruef:a=>zahl(a)===4, l:"4"},
-     {t:"Schritt 3: a = Δv / Δt = ?", e:"m/s²", pruef:a=>zahl(a)===3, l:"3"}],
-   physik:"a = 12 m/s : 4 s = 3 m/s². Rudolph wird also jede Sekunde um 3 m/s schneller: nach 1 s 3 m/s, nach 2 s 6 m/s, nach 4 s 12 m/s."},
+     {t:"Schritt 1: Wie schnell ist Rudolph nach 6 s?", e:"m/s", pruef:a=>zahl(a)===18, l:"18"},
+     {t:"Schritt 2: t² = ?", e:"s²", pruef:a=>zahl(a)===36, l:"36"},
+     {t:"Schritt 3: s = ½ · a · t² = ?", e:"m", pruef:a=>zahl(a)===54, l:"54"}],
+   physik:"v = 3 m/s² · 6 s = 18 m/s (das sind fast 65 km/h!). s = ½ · 3 m/s² · 36 s² = 54 m. Zur Kontrolle: Die Durchschnittsgeschwindigkeit ist 9 m/s, und 9 m/s · 6 s = 54 m."},
+
+ { id:"oma", titel:"Der Besuch bei Oma Frost",
+   story:"Der Weihnachtsmann besucht Oma Frost. Hin geht's flott, zurück hat er Gegenwind. Das Navi will die Durchschnittsgeschwindigkeit wissen.",
+   A:'<p><b>Hinweg:</b> 60 km mit 60 km/h.</p>',
+   B:'<p><b>Rückweg:</b> dieselben 60 km, wegen Gegenwind nur mit 30 km/h.</p>',
+   C:'<div class="merke"><b>Merke:</b> v<sub>Durchschnitt</sub> = '+BRUCH('gesamte Strecke','gesamte Zeit')+'</div><p class="neben">Achtung, Falle! Nicht einfach den Mittelwert von 60 und 30 nehmen.</p>',
+   frage:"Wie groß ist die Durchschnittsgeschwindigkeit in km/h?",
+   hilfen:["Rechnet erst aus, wie lange Hin- und Rückweg jeweils dauern.", "Hinweg: 60 km mit 60 km/h → 1 h. Rückweg: 60 km mit 30 km/h → 2 h.", "Gesamt: 120 km in 3 h. v = 120 km : 3 h = ?"],
+   pruef:a=>zahl(a)===40, code:"40",
+   schritte:[
+     {t:"Schritt 1: Gesamte Strecke?", e:"km", pruef:a=>zahl(a)===120, l:"120"},
+     {t:"Schritt 2: Gesamte Zeit?", e:"h", pruef:a=>zahl(a)===3, l:"3"},
+     {t:"Schritt 3: Durchschnittsgeschwindigkeit?", e:"km/h", pruef:a=>zahl(a)===40, l:"40"}],
+   physik:"120 km in 3 h ergibt 40 km/h, nicht 45 km/h! Auf dem langsamen Rückweg ist der Weihnachtsmann doppelt so lange unterwegs. Deshalb zählt die langsame Geschwindigkeit stärker."},
 
  { id:"maerchen", titel:"Physik oder Weihnachtsmärchen?",
    story:"Der Weihnachtsmann testet, ob ihr echte Nordpol-Profis seid. Jede Aussage hat eine Zahl. Wahr oder nicht?",
-   A:'<p><b>(1)</b> Im Weltall kann man eine Glocke nicht klingen hören.</p><p><b>(6)</b> Eine Schneeflocke hat meistens 8 Spitzen.</p>',
-   B:'<p><b>(2)</b> Auf dem Mond könnte der Weihnachtsmann viel höher springen als auf der Erde.</p><p><b>(8)</b> Licht ist langsamer als Schall.</p>',
-   C:'<p><b>(4)</b> Salz auf dem Gehweg bringt Eis zum Schmelzen.</p><p><b>(9)</b> Wasser gefriert schon bei 10 °C.</p>',
+   A:'<p><b>(1)</b> Ein Auto mit 100 km/h ist schneller als ein Sprinter mit 10 m/s.</p><p><b>(6)</b> 1 kg Federn ist leichter als 1 kg Eisen.</p>',
+   B:'<p><b>(2)</b> Ohne Luft (im Vakuum) fallen eine Feder und eine Kugel gleich schnell.</p><p><b>(8)</b> Der Mond leuchtet selbst, so wie die Sonne.</p>',
+   C:'<p><b>(4)</b> Der Donner braucht für 1 km ungefähr 3 Sekunden.</p><p><b>(9)</b> Auf dem Mond hat ein Astronaut eine kleinere Masse als auf der Erde.</p>',
    alle:'<div class="merke">Der Code ist die <b>Summe der Zahlen aller wahren Aussagen</b>, und zwar die von allen im Team!</div>',
    frage:"Wie lautet die Summe?",
-   hilfen:["Von jeder Person ist genau eine Aussage wahr.", "Denkt an ein Gewitter: Was kommt zuerst, Blitz oder Donner? Und: Wann gefriert Wasser?", "Wahr sind (1), (2) und (4). Rechnet 1 + 2 + 4."],
+   hilfen:["Von jeder Person ist genau eine Aussage wahr.", "Rechnet 100 km/h in m/s um. Schall ist etwa 340 m/s schnell. Und: Masse ist nicht dasselbe wie Gewicht!", "Wahr sind (1), (2) und (4). Rechnet 1 + 2 + 4."],
    pruef:a=>zahl(a)===7, code:"7",
-   physik:"Wahr: Im Weltall gibt es keine Luft, also kann sich Schall nicht ausbreiten. Auf dem Mond zieht die Schwerkraft nur etwa ein Sechstel so stark, man springt viel höher. Salz senkt den Gefrierpunkt, deshalb taut das Eis. Falsch: Schneeflocken haben 6 Spitzen, Licht ist fast eine Million Mal schneller als Schall (erst Blitz, dann Donner), und Wasser gefriert bei 0 °C."},
+   physik:"Wahr: 100 km/h sind knapp 28 m/s. Ohne Luftwiderstand fallen alle Körper gleich schnell. Schall schafft etwa 340 m pro Sekunde, für 1 km also rund 3 s. Falsch: 1 kg ist 1 kg. Der Mond wird von der Sonne angestrahlt. Auf dem Mond ist das <b>Gewicht</b> kleiner, die <b>Masse</b> bleibt gleich."},
 
  { id:"schloss", titel:"Das Schlittenschloss",
-   story:"Fast geschafft! Der Schlitten ist mit einem fünfstelligen Zahlenschloss gesichert.",
+   story:"Fast geschafft! Der Schlitten ist mit einem sechsstelligen Zahlenschloss gesichert.",
    A:'<p>Die <b>Ziffern 1 und 2</b> sind der Code vom „Wunschzettel-Express“.</p>',
-   B:'<p>Die <b>3. Ziffer</b> ist der Code aus „Rudolphs Raketenstart“, die <b>4. Ziffer</b> der Code aus „Schlitten einparken“.</p>',
-   C:'<p>Die <b>5. Ziffer</b> ist der Code aus „Physik oder Weihnachtsmärchen?“.</p>',
+   B:'<p>Die <b>Ziffern 3 und 4</b> sind der Code aus „Rudolphs Raketenstart“.</p>',
+   C:'<p>Die <b>5. Ziffer</b> ist der Code aus „Schlitten einparken“, die <b>6. Ziffer</b> der Code aus „Physik oder Weihnachtsmärchen?“.</p>',
    frage:"Wie lautet die Kombination?",
-   hilfen:["Schaut in euer Notizbuch unten, da stehen alle Codes.", "Ziffern 1–2: Wunschzettel-Express · 3: Raketenstart · 4: Einparken · 5: Weihnachtsmärchen.", "Die Kombination ist 2 0 3 8 ?."],
-   pruef:a=>norm(a)==="20387", code:"20387",
+   hilfen:["Schaut in euer Notizbuch unten, da stehen alle Codes.", "Ziffern 1–2: Wunschzettel-Express · 3–4: Raketenstart · 5: Einparken · 6: Weihnachtsmärchen.", "Die Kombination ist 1 5 5 4 8 ?."],
+   pruef:a=>norm(a)==="155487", code:"155487",
    physik:"Der Schlitten hebt ab. Ihr habt Weihnachten gerettet! 🎄"}
 ];
 
@@ -376,7 +420,7 @@ function spielLaby(ende){
 }
 
 /* ===== Mini-Spiel „Schlitten einparken“ (Station 3) ===== */
-const BREMS={v:[170,240,320], a:260, start:60, mitte:860, wand:955, halb:48};
+const BREMS={v:[170,240,320], a:260, start:60, mitte:860, wand:955, halb:42};
 let bsId=0, bsAktiv=null;
 function BS(){ if(!ST.brems||typeof ST.brems!=='object') ST.brems={runde:0,erg:[]}; if(!Array.isArray(ST.brems.erg)) ST.brems.erg=[]; ST.brems.runde=Math.max(0,Math.min(3,+ST.brems.runde||0)); return ST.brems; }
 function bsHalb(){ return BREMS.halb+(stufen('bremsen')>=3?38:0); }
