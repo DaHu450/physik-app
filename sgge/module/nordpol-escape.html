@@ -191,16 +191,16 @@ const RAETSEL = [
      {t:"Schritt 3: Was kostet das?", e:"ct", pruef:a=>zahl(a)===120, l:"120"}],
    physik:"E = 20 W · 150 h = 3000 Wh = 3 kWh. 3 kWh · 40 ct = 120 ct = 1,20 €. Mit alten Glühlämpchen (ca. 200 W) wären es zehnmal so viel gewesen, 12 €!"},
 
- { id:"regen", titel:"Geschenkeregen", spiel:"regen",
-   story:"Noch mal Pause vom Rechnen! Ein Sturm hat die Geschenke vom Schlitten geweht. Jetzt regnen sie vom Himmel. Fangt sie auf!",
-   alle:'<div class="merke"><b>Spielregel:</b> Eine von euch spielt! Schiebt den Schlitten mit dem Finger (oder mit ◀ ▶) hin und her. Fangt <b>12 Geschenke</b> 🎁. Vorsicht vor <b>Kohle</b> ⚫: die kostet 2 Geschenke! Dann erscheint der Code.</div><div id="regenspiel"></div>',
-   A:'<p>Diesmal darf eine <b>andere</b> spielen als beim Einparken. Wer ist dran?</p>',
-   B:'<p>Beobachtet: Die Geschenke werden beim Fallen <b>immer schneller</b>. Das ist eine <b>beschleunigte Bewegung</b>!</p>',
-   C:'<p>Zählt laut mit, wie viele Geschenke schon gefangen sind, und warnt bei Kohle!</p>',
-   frage:"Wie lautet der Code aus dem Geschenkeregen?",
-   hilfen:["Bleibt eher in der Mitte, dann kommt ihr schneller überall hin.", "Schaut nach oben, nicht auf den Schlitten. Dann seht ihr früher, wo das Geschenk landet.", "Der Schlitten ist jetzt extra breit und es kommt weniger Kohle. Viel Glück!"],
+ { id:"wurf", titel:"Schneeball in den Schornstein", spiel:"wurf",
+   story:"Noch mal Pause vom Rechnen! Die Wichtel verschicken Wunschzettel als Schneebälle direkt in die Schornsteine. Trefft ihr?",
+   alle:'<div class="merke"><b>Spielregel:</b> Eine von euch spielt (diesmal eine andere als beim Einparken)! Stellt <b>Winkel</b> und <b>Tempo</b> ein und tippt auf <b>Werfen</b>. Trefft <b>3 Schornsteine</b> nacheinander. Der letzte Wurf bleibt als Linie stehen. Dann erscheint der Code.</div><div id="wurfspiel"></div>',
+   A:'<p>Du gibst die <b>Kommandos</b>: „Mehr Tempo!“ oder „Flacher werfen!“. Schaut euch dazu die Linie vom letzten Wurf an.</p>',
+   B:'<p>Technik-Tipp: Ändert immer nur <b>eine</b> Sache auf einmal, also entweder den Winkel oder das Tempo. So findet ihr schneller den Treffer.</p>',
+   C:'<p>Beobachtet: Bei welchem Winkel fliegt der Schneeball am <b>weitesten</b>? Ihr werdet es in der Erklärung danach sehen.</p>',
+   frage:"Wie lautet der Code aus dem Schneeball-Spiel?",
+   hilfen:["Fliegt der Ball zu kurz: mehr Tempo. Zu weit: weniger Tempo. Lasst den Winkel erst mal gleich.", "Ein Winkel um 45° ist ein guter Start. Dann nur noch das Tempo in kleinen Schritten ändern.", "Die Schornsteine sind jetzt extra breit. Probiert es noch mal!"],
    pruef:a=>norm(a)==="SCHNEE", code:"SCHNEE",
-   physik:"Fallende Körper werden ohne Luftwiderstand jede Sekunde um etwa 10 m/s schneller (g ≈ 9,81 m/s²). Das ist eine gleichmäßig beschleunigte Bewegung, genau wie bei Rudolphs Raketenstart."},
+   physik:"Der Schneeball fliegt auf einer <b>Wurfparabel</b>: Nach vorne fliegt er gleichmäßig weiter, nach unten zieht ihn die Schwerkraft immer schneller. Ohne Luftwiderstand fliegt er bei <b>45°</b> am weitesten. 30° und 60° ergeben übrigens die gleiche Weite!"},
 
  { id:"maerchen", titel:"Physik oder Weihnachtsmärchen?",
    story:"Der Weihnachtsmann testet, ob ihr echte Nordpol-Profis seid. Jede Aussage hat eine Zahl. Wahr oder nicht?",
@@ -506,65 +506,78 @@ function bremsSpiel(){
 }
 addEventListener('keydown',e=>{ if(bsAktiv && document.getElementById('bscv') && e.target.tagName!=='INPUT' && bsAktiv.key(e)) e.preventDefault(); });
 
-/* ===== Mini-Spiel „Geschenkeregen“ ===== */
-let rgId=0, rgAktiv=null;
-function RG(){ if(!ST.regen||typeof ST.regen!=='object') ST.regen={fertig:false,best:0}; return ST.regen; }
-function regenSpiel(){
-  const box=document.getElementById('regenspiel'); if(!box) return;
-  const my=++rgId; rgAktiv=null; const R=RG(), ZIEL=12, leicht=stufen('regen')>=3;
-  if(R.fertig){ box.innerHTML='<div class="geloest" style="margin-top:8px"><div>🎉 Alle Geschenke gerettet! Euer Code: <span class="code">SCHNEE</span></div><p class="neben" style="margin:6px 0 0">Sagt den Code den anderen im Team. Jede gibt ihn auf ihrem Tablet unten ein.</p></div>'; return; }
-  box.innerHTML='<div class="zeile" style="margin:6px 0"><b id="rgstand">🎁 0 / '+ZIEL+'</b><span class="neben">Rekord: '+R.best+'</span></div>'
-   +'<canvas id="rgcv" class="szene" role="img" aria-label="Spielfeld: Geschenke fallen vom Himmel" style="touch-action:pan-y;-webkit-user-select:none;user-select:none"></canvas>'
-   +'<div class="btns" style="flex-wrap:nowrap"><button class="btn hell" id="rgl" style="min-height:60px;flex:1 1 0;font-size:1.4rem;margin:0" aria-label="nach links">◀</button><button class="btn" id="rgbtn" style="min-height:60px;flex:1.4 1 0;font-size:1.1rem;margin:0;padding:8px">Start</button><button class="btn hell" id="rgr" style="min-height:60px;flex:1 1 0;font-size:1.4rem;margin:0" aria-label="nach rechts">▶</button></div>'
-   +'<div class="meldung" id="rgmeld"></div>';
-  const cv=document.getElementById('rgcv'), btn=document.getElementById('rgbtn'), meld=document.getElementById('rgmeld');
-  const {c,w,h}=canvasVorbereiten(cv,Math.max(260,Math.min(380,Math.round(cv.parentElement.clientWidth*.6))));
-  const S=w/1000, H=h/S, boden=H-40, breite=leicht?230:150;
-  let laeuft=false, sx=500, ziel=null, dir=0, dinge=[], punkte=0, last=null, bisNeu=0.6, zeit=0, rechtsGedr=false, linksGedr=false;
-  function neu(){ const kohle=Math.random()<(leicht?0.12:0.25); dinge.push({x:60+Math.random()*880,y:-30,v:40+Math.random()*30,k:kohle}); }
+/* ===== Mini-Spiel „Schneeball in den Schornstein“ ===== */
+const WURF={g:400, x0:70, y0:60, ziele:[[520,120],[700,190],[860,110]], halb:30};
+let wfId=0;
+function WF(){ if(!ST.wurf||typeof ST.wurf!=='object') ST.wurf={runde:0,wuerfe:0,w:30,v:350}; ST.wurf.runde=Math.max(0,Math.min(3,+ST.wurf.runde||0)); return ST.wurf; }
+function wurfSpiel(){
+  const box=document.getElementById('wurfspiel'); if(!box) return;
+  const my=++wfId; const Wd=WF();
+  if(Wd.runde>=3){ box.innerHTML='<div class="geloest" style="margin-top:8px"><div>🎉 Drei Volltreffer! Euer Code: <span class="code">SCHNEE</span></div><p class="neben" style="margin:6px 0 0">Sagt den Code den anderen im Team. Jede gibt ihn auf ihrem Tablet unten ein.</p></div>'; return; }
+  const halb=WURF.halb+(stufen('wurf')>=3?25:0);
+  box.innerHTML='<div class="zeile" style="margin:6px 0"><b id="wfrunde">Schornstein '+(Wd.runde+1)+' von 3</b><span class="neben">Würfe bisher: <span id="wfanz">'+Wd.wuerfe+'</span></span></div>'
+   +'<canvas id="wfcv" class="szene" role="img" aria-label="Spielfeld: Wichtel wirft Schneeball auf ein Haus mit Schornstein"></canvas>'
+   +'<div class="zeile" style="margin:10px 0 2px"><b>Winkel: <span id="wfwt">'+Wd.w+'</span>°</b><span><button class="btn hell klein" data-wf="w,-1" aria-label="Winkel kleiner">−</button><button class="btn hell klein" data-wf="w,1" aria-label="Winkel größer">+</button></span></div><input id="wfw" type="range" min="10" max="80" step="1" value="'+Wd.w+'" style="width:100%;height:44px;accent-color:#9B2F52">'
+   +'<div class="zeile" style="margin:6px 0 2px"><b>Tempo: <span id="wfvt">'+Wd.v+'</span></b><span><button class="btn hell klein" data-wf="v,-5" aria-label="Tempo kleiner">−</button><button class="btn hell klein" data-wf="v,5" aria-label="Tempo größer">+</button></span></div><input id="wfv" type="range" min="200" max="750" step="5" value="'+Wd.v+'" style="width:100%;height:44px;accent-color:#9B2F52">'
+   +'<div class="btns"><button class="btn" id="wfbtn" style="min-height:60px;flex:1 1 200px;font-size:1.2rem">❄️ Werfen</button></div><div class="meldung" id="wfmeld"></div>';
+  const cv=document.getElementById('wfcv'), btn=document.getElementById('wfbtn'), meld=document.getElementById('wfmeld');
+  const wi=document.getElementById('wfw'), vi=document.getElementById('wfv');
+  const {c,w,h}=canvasVorbereiten(cv,Math.max(220,Math.min(330,Math.round(cv.parentElement.clientWidth*.5))));
+  const S=w/1000, YMAX=h/S, boden=30;
+  const Y=y=>h-(boden+y)*S, X=x=>x*S;
+  let spur=[], alt=[], ball=null, fliegt=false, last=null;
+  const [zx,zh]=WURF.ziele[Wd.runde];
   function zeichne(){
     const g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#3A1530'); g.addColorStop(1,'#7A2442'); c.fillStyle=g; c.fillRect(0,0,w,h);
-    c.fillStyle='rgba(255,255,255,.75)'; STERNE.forEach(s=>c.fillRect(s[0]*w,s[1]*h*.7,s[2]*.7,s[2]*.7));
-    c.fillStyle='#FBF5EE'; c.fillRect(0,(boden+18)*S,w,h);
-    dinge.forEach(d=>{ if(d.k){ c.fillStyle='#1A1A1A'; c.beginPath(); c.arc(d.x*S,d.y*S,20*S*1.3,0,7); c.fill(); } else emo(c,'🎁',d.x*S,d.y*S,Math.max(24,48*S*1.3)); });
-    const gr=Math.max(52,breite*S*0.9);
-    c.fillStyle='rgba(199,123,10,.35)'; c.fillRect((sx-breite/2)*S,(boden-6)*S,breite*S,10*S);
-    c.save(); c.translate(sx*S,boden*S-gr*.2); c.scale(-1,1); emo(c,'🛷',0,0,gr); c.restore();
-    if(!laeuft && punkte===0) txt(c,'Tippt auf Start!',w/2,h/2,Math.max(16,22*S*1.5),'#FBF5EE','center');
+    c.fillStyle='rgba(255,255,255,.75)'; STERNE.forEach(s=>c.fillRect(s[0]*w,s[1]*h*.6,s[2]*.7,s[2]*.7));
+    c.fillStyle='#FBF5EE'; c.fillRect(0,Y(0),w,h-Y(0));
+    // Haus
+    const hl=zx-110, hr=zx+60, dach=zh-60;
+    c.fillStyle='#C0562F'; c.fillRect(X(hl),Y(dach),X(hr-hl),Y(0)-Y(dach));
+    c.fillStyle='#EBDDD3'; c.beginPath(); c.moveTo(X(hl-20),Y(dach)); c.lineTo(X((hl+hr)/2),Y(dach+50)); c.lineTo(X(hr+20),Y(dach)); c.closePath(); c.fill();
+    c.fillStyle='#FFD36B'; c.fillRect(X(hl+30),Y(dach-25),X(36),X(30)); c.fillRect(X(hr-66),Y(dach-25),X(36),X(30));
+    // Schornstein
+    c.fillStyle='#8A3B2A'; c.fillRect(X(zx-halb),Y(zh),X(2*halb),Y(dach+10)-Y(zh));
+    c.fillStyle='#22703C'; c.fillRect(X(zx-halb-6),Y(zh)-4,X(2*halb+12),6);
+    // Wichtel
+    emo(c,'🧝',X(WURF.x0-25),Y(28),Math.max(28,50*S*1.5));
+    // alte Spur
+    c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=2; c.setLineDash([5,6]); c.beginPath(); alt.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))); c.stroke(); c.setLineDash([]);
+    c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=2; c.beginPath(); spur.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))); c.stroke();
+    // Zielpfeil (Winkel)
+    if(!fliegt){ const a=(+wi.value)*Math.PI/180, L=40+(+vi.value)/8; c.strokeStyle='#FFD36B'; c.lineWidth=3; c.beginPath(); c.moveTo(X(WURF.x0),Y(WURF.y0)); c.lineTo(X(WURF.x0+L*Math.cos(a)),Y(WURF.y0+L*Math.sin(a))); c.stroke(); }
+    if(ball){ c.fillStyle='#FFFFFF'; c.beginPath(); c.arc(X(ball.x),Y(ball.y),Math.max(5,9*S*1.4),0,7); c.fill(); }
   }
-  function ende(ok){
-    laeuft=false; R.best=Math.max(R.best,punkte);
-    if(ok){ R.fertig=true; melde(); meld.textContent='✅ Geschafft!'; meld.className='meldung ja'; setTimeout(()=>{ if(my===rgId) regenSpiel(); },1000); }
+  function aus(ok,text){
+    fliegt=false; ball=null; alt=spur; spur=[]; btn.disabled=false; wi.disabled=vi.disabled=false;
+    meld.textContent=text; meld.className='meldung '+(ok?'ja':'nein');
+    if(ok){ Wd.runde++; melde();
+      if(Wd.runde>=3){ btn.disabled=true; zeichne(); setTimeout(()=>{ if(my===wfId) wurfSpiel(); },1200); return; }
+      setTimeout(()=>{ if(my===wfId) wurfSpiel(); },1100); }
+    else{ falsch.wurf=(falsch.wurf||0)+1; const tb=document.getElementById('tippbtn'); if(tb&&falsch.wurf>=4&&stufen('wurf')<3) tb.classList.add('blink'); }
+    zeichne();
   }
   function schritt(now){
-    if(my!==rgId || !laeuft) return;
-    if(last===null) last=now; const dt=Math.min(.033,(now-last)/1000); last=now; zeit+=dt;
-    const tempo=900; if(ziel!==null){ const d=ziel-sx; sx+=Math.sign(d)*Math.min(Math.abs(d),tempo*1.6*dt); }
-    dir=(rechtsGedr?1:0)-(linksGedr?1:0); if(dir) { sx+=dir*tempo*dt; ziel=null; }
-    sx=Math.max(breite/2,Math.min(1000-breite/2,sx));
-    bisNeu-=dt; if(bisNeu<=0){ neu(); bisNeu=Math.max(0.55,1.05-zeit*0.012); }
-    const gBes=leicht?260:330;
-    for(const d of dinge){ d.v+=gBes*dt; d.y+=d.v*dt;
-      if(!d.weg && d.y>=boden-20 && d.y<=boden+20 && Math.abs(d.x-sx)<=breite/2+18){ d.weg=true;
-        if(d.k){ punkte=Math.max(0,punkte-2); meld.textContent='⚫ Kohle erwischt! −2'; meld.className='meldung nein'; falsch.regen=(falsch.regen||0)+1; const tb=document.getElementById('tippbtn'); if(tb&&falsch.regen>=3&&stufen('regen')<3) tb.classList.add('blink'); }
-        else { punkte++; meld.textContent=''; meld.className='meldung'; } } }
-    dinge=dinge.filter(d=>!d.weg && d.y<H+40);
-    document.getElementById('rgstand').textContent='🎁 '+punkte+' / '+ZIEL;
-    zeichne();
-    if(punkte>=ZIEL){ ende(true); return; }
-    requestAnimationFrame(schritt);
+    if(my!==wfId||!fliegt) return;
+    if(last===null) last=now; let dt=Math.min(.033,(now-last)/1000); last=now;
+    for(let k=0;k<4;k++){ const d=dt/4, yAlt=ball.y;
+      ball.vy-=WURF.g*d; ball.x+=ball.vx*d; ball.y+=ball.vy*d; spur.push([ball.x,ball.y]);
+      const hl=zx-110, hr=zx+60, dach=zh-60;
+      if(ball.vy<0 && yAlt>=zh && ball.y<zh && Math.abs(ball.x-zx)<=halb){ aus(true,'🎯 Volltreffer! Der Wunschzettel ist angekommen.'); return; }
+      if(ball.x>=zx-halb-6 && ball.x<=zx+halb+6 && ball.y<zh && ball.y>dach){ aus(false,'🧱 Gegen den Schornstein! '+(ball.x<zx?'Etwas weiter werfen.':'Etwas kürzer.')); return; }
+      if(ball.x>=hl-20 && ball.x<=hr+20 && ball.y<=dach+50*(1-Math.abs(ball.x-(hl+hr)/2)/((hr-hl)/2+20))){ aus(false,'🏠 Aufs Dach! '+(ball.x<zx?'Ein bisschen weiter.':'Ein bisschen kürzer.')); return; }
+      if(ball.y<=0){ aus(false, ball.x<hl?'❄️ Zu kurz! Mehr Tempo oder steiler.':'❄️ Zu weit! Weniger Tempo.'); return; }
+      if(ball.x>1060){ aus(false,'❄️ Viel zu weit, über das Haus drüber!'); return; }
+    }
+    zeichne(); requestAnimationFrame(schritt);
   }
-  function start(){ if(laeuft) return; laeuft=true; punkte=0; dinge=[]; zeit=0; bisNeu=0.4; last=null; meld.textContent=''; btn.textContent='läuft …'; btn.disabled=true; requestAnimationFrame(schritt); }
-  btn.onclick=start;
-  function posVon(e){ const r=cv.getBoundingClientRect(); return (e.clientX-r.left)/S; }
-  cv.onpointerdown=e=>{ ziel=posVon(e); }; cv.onpointermove=e=>{ if(e.pointerType==='mouse'||e.buttons) ziel=posVon(e); };
-  const halten=(el,setz)=>{ el.onpointerdown=e=>{e.preventDefault(); setz(true);}; el.onpointerup=el.onpointerleave=el.onpointercancel=()=>setz(false); };
-  halten(document.getElementById('rgl'),v=>linksGedr=v); halten(document.getElementById('rgr'),v=>rechtsGedr=v);
-  rgAktiv={key:(e,unten)=>{ if(e.key==='ArrowLeft'){ linksGedr=unten; return true; } if(e.key==='ArrowRight'){ rechtsGedr=unten; return true; } if(unten&&e.code==='Space'&&!laeuft){ start(); return true; } }};
+  wi.oninput=()=>{ Wd.w=+wi.value; document.getElementById('wfwt').textContent=wi.value; zeichne(); };
+  vi.oninput=()=>{ Wd.v=+vi.value; document.getElementById('wfvt').textContent=vi.value; zeichne(); };
+  wi.onchange=vi.onchange=()=>melde();
+  box.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{ if(fliegt) return; const [k,d]=b.dataset.wf.split(','); const el=k==='w'?wi:vi; el.value=Math.max(+el.min,Math.min(+el.max,+el.value+ +d)); el.dispatchEvent(new Event('input')); melde(); });
+  btn.onclick=()=>{ if(fliegt) return; const a=Wd.w*Math.PI/180; ball={x:WURF.x0,y:WURF.y0,vx:Wd.v*Math.cos(a),vy:Wd.v*Math.sin(a)}; spur=[[ball.x,ball.y]]; fliegt=true; last=null; Wd.wuerfe++; document.getElementById('wfanz').textContent=Wd.wuerfe; btn.disabled=true; wi.disabled=vi.disabled=true; meld.textContent=''; meld.className='meldung'; requestAnimationFrame(schritt); };
   zeichne();
 }
-addEventListener('keydown',e=>{ if(rgAktiv && document.getElementById('rgcv') && e.target.tagName!=='INPUT' && rgAktiv.key(e,true)) e.preventDefault(); });
-addEventListener('keyup',e=>{ if(rgAktiv && document.getElementById('rgcv')) rgAktiv.key(e,false); });
 
 /* ===== Ende Spielhalle ===== */
 
@@ -622,7 +635,7 @@ function zeigeRaetsel(){
   if(LEHRER) h+='<div class="merke" style="margin-top:12px"><b>Lehreransicht:</b> Lösung <b>'+r.code+'</b><br>'+r.physik+'<div style="margin-top:8px"><button class="btn klein" id="lehrerLoesen">Code einsetzen &amp; weiter</button> <button class="btn hell klein" id="lehrerZiel">Direkt zum Ziel &amp; zur Spielhalle</button></div></div>';
   h+='</div>'+notizbuch();
   main.innerHTML=h;
-  if(r.spiel==='regen') regenSpiel(); else if(r.spiel) bremsSpiel();
+  if(r.spiel==='wurf') wurfSpiel(); else if(r.spiel) bremsSpiel();
 }
 
 function zeigeGeloest(r){
@@ -648,7 +661,7 @@ function zeigeEnde(){
 }
 
 function render(){
-  if(typeof tickId!=='undefined' && tickId){tickId=null;} spielId++; aktivSpiel=null; bsId++; bsAktiv=null; rgId++; rgAktiv=null;
+  if(typeof tickId!=='undefined' && tickId){tickId=null;} spielId++; aktivSpiel=null; bsId++; bsAktiv=null; wfId++;
   kopf();
   if(!rolle || !gestartet) zeigeStart();
   else if(fertig()) zeigeEnde();
@@ -723,7 +736,7 @@ function getState(){
     stationen: RAETSEL.map(r=>r.id),
     erledigt: geloest.slice(),
     details: details,
-    daten: {rolle:rolle, geloest:geloest.slice(), tipps:Object.assign({},tipps), joker:Object.assign({},joker), schritt:Object.assign({},schritt), sek:sek, strafe:strafe, gestartet:gestartet, spiele:ST.spiele, brems:ST.brems||null, regen:ST.regen||null, konfettiGesehen:!!ST.konfettiGesehen}
+    daten: {rolle:rolle, geloest:geloest.slice(), tipps:Object.assign({},tipps), joker:Object.assign({},joker), schritt:Object.assign({},schritt), sek:sek, strafe:strafe, gestartet:gestartet, spiele:ST.spiele, brems:ST.brems||null, wurf:ST.wurf||null, konfettiGesehen:!!ST.konfettiGesehen}
   };
 }
 function setState(s){
@@ -742,7 +755,7 @@ function setState(s){
       ST.spiele = (d.spiele && typeof d.spiele==='object') ? d.spiele : {};
       ST.konfettiGesehen = !!d.konfettiGesehen;
       ST.brems = (d.brems && typeof d.brems==='object') ? d.brems : {runde:0,erg:[]};
-      ST.regen = (d.regen && typeof d.regen==='object') ? d.regen : {fertig:false,best:0};
+      ST.wurf = (d.wurf && typeof d.wurf==='object') ? d.wurf : null;
     }
   }catch(e){}
   render(); bereit=true;
