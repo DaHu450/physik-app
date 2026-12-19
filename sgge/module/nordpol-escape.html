@@ -76,7 +76,7 @@
 <body>
 <header>
   <h1>🛷 Weihnachtsalarm am Nordpol</h1>
-  <div class="info"><span class="pill" id="zeit">⏱ 0:00</span><span class="pill" id="stand">0 / 8 🔓</span></div>
+  <div class="info"><span class="pill" id="zeit">⏱ 0:00</span><span class="pill" id="stand">0 / 9 🔓</span></div>
 </header>
 <main id="panel"></main>
 <canvas class="konfetti" id="konfetti" width="10" height="10" style="display:none"></canvas>
@@ -142,20 +142,15 @@ const RAETSEL = [
      {t:"Schritt 3: v = Δs / Δt = ?", e:"m/s", pruef:a=>zahl(a)===10, l:"10"}],
    physik:"In ③: v = 40 m : 4 s = 10 m/s. In ② ist die Linie waagrecht, der Schlitten steht. In ① ist sie am steilsten: 60 m : 2 s = 30 m/s."},
 
- { id:"vtdiagramm", titel:"Rudolphs Trainingslauf (v-t)",
-   story:"Rudolph trainiert für das Rentier-Rennen. Sein Trainer hat ein v-t-Diagramm aufgezeichnet und will wissen, wie weit Rudolph insgesamt gelaufen ist.",
-   alle:DIAG({titel:'v-t-Diagramm von Rudolph',xmax:10,ymax:10,xs:1,ys:1,xl:2,yl:2,xt:'t in s',yt:'v in m/s',pts:[[0,0],[4,8],[10,8]],marken:[[2.6,7,'①'],[7,8.8,'②']]}),
-   A:'<div class="merke"><b>Merke:</b> Im v-t-Diagramm ist die <b>Fläche unter der Linie</b> die zurückgelegte Strecke.</div>',
-   B:'<p>Teilt die Fläche in zwei Stücke: Abschnitt ① ist ein <b>Dreieck</b>, Abschnitt ② ein <b>Rechteck</b>.</p><p class="neben">Dreieck: ½ · Breite · Höhe</p>',
-   C:'<p>Der Trainer will die <b>gesamte Strecke in m</b>. Die Zahl ist der Code.</p>',
-   frage:"Wie weit ist Rudolph insgesamt gelaufen?",
-   hilfen:["Welche Fläche gehört zu ①, welche zu ②?", "① Dreieck: ½ · 4 s · 8 m/s. ② Rechteck: 6 s · 8 m/s.", "16 m + 48 m = ?"],
-   pruef:a=>zahl(a)===64, code:"64",
-   schritte:[
-     {t:"Schritt 1: Strecke in ① (Dreieck)?", e:"m", pruef:a=>zahl(a)===16, l:"16"},
-     {t:"Schritt 2: Strecke in ② (Rechteck)?", e:"m", pruef:a=>zahl(a)===48, l:"48"},
-     {t:"Schritt 3: Gesamte Strecke?", e:"m", pruef:a=>zahl(a)===64, l:"64"}],
-   physik:"① Rudolph beschleunigt gleichmäßig: s = ½ · 4 s · 8 m/s = 16 m. ② Er läuft gleichförmig: s = 6 s · 8 m/s = 48 m. Zusammen 64 m."},
+ { id:"dichte", titel:"Geschenke im Eissee",
+   story:"Oje! Beim Start sind vier Geschenke in den Eissee gefallen. Die Elfen wollen wissen, welche oben schwimmen und welche untergehen.",
+   A:'<p>Die Waage vom Packtisch zeigt:</p><table class="codes"><tr><td>Paket ①</td><td><b>600 g</b></td></tr><tr><td>Paket ②</td><td><b>900 g</b></td></tr><tr><td>Paket ③</td><td><b>450 g</b></td></tr><tr><td>Paket ④</td><td><b>1200 g</b></td></tr></table>',
+   B:'<p>Auf den Paketen steht das Volumen:</p><table class="codes"><tr><td>Paket ①</td><td><b>800 cm³</b></td></tr><tr><td>Paket ②</td><td><b>600 cm³</b></td></tr><tr><td>Paket ③</td><td><b>500 cm³</b></td></tr><tr><td>Paket ④</td><td><b>1000 cm³</b></td></tr></table>',
+   C:'<div class="merke"><b>Merke:</b> Dichte ρ = '+BRUCH('m','V')+'<br>Wasser hat die Dichte <b>1 g/cm³</b>.<br>Ein Körper <b>schwimmt</b>, wenn seine Dichte <b>kleiner</b> ist als die von Wasser.</div><p>Code = <b>Summe der Nummern</b> aller Pakete, die schwimmen.</p>',
+   frage:"Wie lautet der Code?",
+   hilfen:["Berechnet für jedes Paket die Dichte: Masse geteilt durch Volumen.", "Paket ①: 600 g : 800 cm³ = 0,75 g/cm³ → schwimmt. Jetzt die anderen drei!", "Es schwimmen die Pakete ① und ③. Rechnet 1 + 3."],
+   pruef:a=>zahl(a)===4, code:"4",
+   physik:"① 0,75 g/cm³ und ③ 0,9 g/cm³ sind leichter als Wasser, sie schwimmen. ② 1,5 g/cm³ und ④ 1,2 g/cm³ gehen unter. Das ist auch der Grund, warum Eisberge schwimmen: Eis hat nur etwa 0,92 g/cm³."},
 
  { id:"bremsen", titel:"Schlitten einparken", spiel:true,
    story:"Pause vom Rechnen! Der Schlitten muss genau in der Garage landen. Bremst zu spät, und er kracht in die Werkstatt!",
@@ -182,19 +177,30 @@ const RAETSEL = [
      {t:"Schritt 3: s = ½ · a · t² = ?", e:"m", pruef:a=>zahl(a)===54, l:"54"}],
    physik:"v = 3 m/s² · 6 s = 18 m/s (das sind fast 65 km/h!). s = ½ · 3 m/s² · 36 s² = 54 m. Zur Kontrolle: Die Durchschnittsgeschwindigkeit ist 9 m/s, und 9 m/s · 6 s = 54 m."},
 
- { id:"oma", titel:"Der Besuch bei Oma Frost",
-   story:"Der Weihnachtsmann besucht Oma Frost. Hin geht's flott, zurück hat er Gegenwind. Das Navi will die Durchschnittsgeschwindigkeit wissen.",
-   A:'<p><b>Hinweg:</b> 60 km mit 60 km/h.</p>',
-   B:'<p><b>Rückweg:</b> dieselben 60 km, wegen Gegenwind nur mit 30 km/h.</p>',
-   C:'<div class="merke"><b>Merke:</b> v<sub>Durchschnitt</sub> = '+BRUCH('gesamte Strecke','gesamte Zeit')+'</div><p class="neben">Achtung, Falle! Nicht einfach den Mittelwert von 60 und 30 nehmen.</p>',
-   frage:"Wie groß ist die Durchschnittsgeschwindigkeit in km/h?",
-   hilfen:["Rechnet erst aus, wie lange Hin- und Rückweg jeweils dauern.", "Hinweg: 60 km mit 60 km/h → 1 h. Rückweg: 60 km mit 30 km/h → 2 h.", "Gesamt: 120 km in 3 h. v = 120 km : 3 h = ?"],
-   pruef:a=>zahl(a)===40, code:"40",
+ { id:"strom", titel:"Die Stromrechnung vom Nordpol",
+   story:"Der Weihnachtsmann ist geschockt: Die Lichterkette am Rentierstall hat den ganzen Dezember geleuchtet. Was hat das gekostet?",
+   A:'<p>Auf der Lichterkette steht: <b>20 W</b>.<br>Sie leuchtet jeden Tag <b>5 Stunden</b>.</p>',
+   B:'<p>Sie war <b>30 Tage</b> lang an.<br>1 kWh Strom kostet am Nordpol <b>40 Cent</b>.</p>',
+   C:'<div class="merke"><b>Merke:</b> Energie = Leistung · Zeit &nbsp; (E = P · t)<br>1 kWh = 1000 Wh</div><p>Code = Kosten <b>in Cent</b>.</p>',
+   frage:"Was hat die Lichterkette gekostet (in Cent)?",
+   hilfen:["Wie viele Stunden hat die Lichterkette insgesamt geleuchtet?", "30 · 5 h = 150 h. E = 20 W · 150 h = 3000 Wh.", "3000 Wh = 3 kWh. Jede kWh kostet 40 ct, also 3 · 40 ct = ?"],
+   pruef:a=>zahl(a)===120, code:"120",
    schritte:[
-     {t:"Schritt 1: Gesamte Strecke?", e:"km", pruef:a=>zahl(a)===120, l:"120"},
-     {t:"Schritt 2: Gesamte Zeit?", e:"h", pruef:a=>zahl(a)===3, l:"3"},
-     {t:"Schritt 3: Durchschnittsgeschwindigkeit?", e:"km/h", pruef:a=>zahl(a)===40, l:"40"}],
-   physik:"120 km in 3 h ergibt 40 km/h, nicht 45 km/h! Auf dem langsamen Rückweg ist der Weihnachtsmann doppelt so lange unterwegs. Deshalb zählt die langsame Geschwindigkeit stärker."},
+     {t:"Schritt 1: Wie viele Stunden leuchtet sie insgesamt?", e:"h", pruef:a=>zahl(a)===150, l:"150"},
+     {t:"Schritt 2: Wie viel Energie braucht sie? (in kWh)", e:"kWh", pruef:a=>zahl(a)===3, l:"3"},
+     {t:"Schritt 3: Was kostet das?", e:"ct", pruef:a=>zahl(a)===120, l:"120"}],
+   physik:"E = 20 W · 150 h = 3000 Wh = 3 kWh. 3 kWh · 40 ct = 120 ct = 1,20 €. Mit alten Glühlämpchen (ca. 200 W) wären es zehnmal so viel gewesen, 12 €!"},
+
+ { id:"regen", titel:"Geschenkeregen", spiel:"regen",
+   story:"Noch mal Pause vom Rechnen! Ein Sturm hat die Geschenke vom Schlitten geweht. Jetzt regnen sie vom Himmel. Fangt sie auf!",
+   alle:'<div class="merke"><b>Spielregel:</b> Eine von euch spielt! Schiebt den Schlitten mit dem Finger (oder mit ◀ ▶) hin und her. Fangt <b>12 Geschenke</b> 🎁. Vorsicht vor <b>Kohle</b> ⚫: die kostet 2 Geschenke! Dann erscheint der Code.</div><div id="regenspiel"></div>',
+   A:'<p>Diesmal darf eine <b>andere</b> spielen als beim Einparken. Wer ist dran?</p>',
+   B:'<p>Beobachtet: Die Geschenke werden beim Fallen <b>immer schneller</b>. Das ist eine <b>beschleunigte Bewegung</b>!</p>',
+   C:'<p>Zählt laut mit, wie viele Geschenke schon gefangen sind, und warnt bei Kohle!</p>',
+   frage:"Wie lautet der Code aus dem Geschenkeregen?",
+   hilfen:["Bleibt eher in der Mitte, dann kommt ihr schneller überall hin.", "Schaut nach oben, nicht auf den Schlitten. Dann seht ihr früher, wo das Geschenk landet.", "Der Schlitten ist jetzt extra breit und es kommt weniger Kohle. Viel Glück!"],
+   pruef:a=>norm(a)==="SCHNEE", code:"SCHNEE",
+   physik:"Fallende Körper werden ohne Luftwiderstand jede Sekunde um etwa 10 m/s schneller (g ≈ 9,81 m/s²). Das ist eine gleichmäßig beschleunigte Bewegung, genau wie bei Rudolphs Raketenstart."},
 
  { id:"maerchen", titel:"Physik oder Weihnachtsmärchen?",
    story:"Der Weihnachtsmann testet, ob ihr echte Nordpol-Profis seid. Jede Aussage hat eine Zahl. Wahr oder nicht?",
@@ -500,6 +506,66 @@ function bremsSpiel(){
 }
 addEventListener('keydown',e=>{ if(bsAktiv && document.getElementById('bscv') && e.target.tagName!=='INPUT' && bsAktiv.key(e)) e.preventDefault(); });
 
+/* ===== Mini-Spiel „Geschenkeregen“ ===== */
+let rgId=0, rgAktiv=null;
+function RG(){ if(!ST.regen||typeof ST.regen!=='object') ST.regen={fertig:false,best:0}; return ST.regen; }
+function regenSpiel(){
+  const box=document.getElementById('regenspiel'); if(!box) return;
+  const my=++rgId; rgAktiv=null; const R=RG(), ZIEL=12, leicht=stufen('regen')>=3;
+  if(R.fertig){ box.innerHTML='<div class="geloest" style="margin-top:8px"><div>🎉 Alle Geschenke gerettet! Euer Code: <span class="code">SCHNEE</span></div><p class="neben" style="margin:6px 0 0">Sagt den Code den anderen im Team. Jede gibt ihn auf ihrem Tablet unten ein.</p></div>'; return; }
+  box.innerHTML='<div class="zeile" style="margin:6px 0"><b id="rgstand">🎁 0 / '+ZIEL+'</b><span class="neben">Rekord: '+R.best+'</span></div>'
+   +'<canvas id="rgcv" class="szene" role="img" aria-label="Spielfeld: Geschenke fallen vom Himmel" style="touch-action:pan-y;-webkit-user-select:none;user-select:none"></canvas>'
+   +'<div class="btns" style="flex-wrap:nowrap"><button class="btn hell" id="rgl" style="min-height:60px;flex:1 1 0;font-size:1.4rem;margin:0" aria-label="nach links">◀</button><button class="btn" id="rgbtn" style="min-height:60px;flex:1.4 1 0;font-size:1.1rem;margin:0;padding:8px">Start</button><button class="btn hell" id="rgr" style="min-height:60px;flex:1 1 0;font-size:1.4rem;margin:0" aria-label="nach rechts">▶</button></div>'
+   +'<div class="meldung" id="rgmeld"></div>';
+  const cv=document.getElementById('rgcv'), btn=document.getElementById('rgbtn'), meld=document.getElementById('rgmeld');
+  const {c,w,h}=canvasVorbereiten(cv,Math.max(260,Math.min(380,Math.round(cv.parentElement.clientWidth*.6))));
+  const S=w/1000, H=h/S, boden=H-40, breite=leicht?230:150;
+  let laeuft=false, sx=500, ziel=null, dir=0, dinge=[], punkte=0, last=null, bisNeu=0.6, zeit=0, rechtsGedr=false, linksGedr=false;
+  function neu(){ const kohle=Math.random()<(leicht?0.12:0.25); dinge.push({x:60+Math.random()*880,y:-30,v:40+Math.random()*30,k:kohle}); }
+  function zeichne(){
+    const g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#3A1530'); g.addColorStop(1,'#7A2442'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.fillStyle='rgba(255,255,255,.75)'; STERNE.forEach(s=>c.fillRect(s[0]*w,s[1]*h*.7,s[2]*.7,s[2]*.7));
+    c.fillStyle='#FBF5EE'; c.fillRect(0,(boden+18)*S,w,h);
+    dinge.forEach(d=>{ if(d.k){ c.fillStyle='#1A1A1A'; c.beginPath(); c.arc(d.x*S,d.y*S,20*S*1.3,0,7); c.fill(); } else emo(c,'🎁',d.x*S,d.y*S,Math.max(24,48*S*1.3)); });
+    const gr=Math.max(52,breite*S*0.9);
+    c.fillStyle='rgba(199,123,10,.35)'; c.fillRect((sx-breite/2)*S,(boden-6)*S,breite*S,10*S);
+    c.save(); c.translate(sx*S,boden*S-gr*.2); c.scale(-1,1); emo(c,'🛷',0,0,gr); c.restore();
+    if(!laeuft && punkte===0) txt(c,'Tippt auf Start!',w/2,h/2,Math.max(16,22*S*1.5),'#FBF5EE','center');
+  }
+  function ende(ok){
+    laeuft=false; R.best=Math.max(R.best,punkte);
+    if(ok){ R.fertig=true; melde(); meld.textContent='✅ Geschafft!'; meld.className='meldung ja'; setTimeout(()=>{ if(my===rgId) regenSpiel(); },1000); }
+  }
+  function schritt(now){
+    if(my!==rgId || !laeuft) return;
+    if(last===null) last=now; const dt=Math.min(.033,(now-last)/1000); last=now; zeit+=dt;
+    const tempo=900; if(ziel!==null){ const d=ziel-sx; sx+=Math.sign(d)*Math.min(Math.abs(d),tempo*1.6*dt); }
+    dir=(rechtsGedr?1:0)-(linksGedr?1:0); if(dir) { sx+=dir*tempo*dt; ziel=null; }
+    sx=Math.max(breite/2,Math.min(1000-breite/2,sx));
+    bisNeu-=dt; if(bisNeu<=0){ neu(); bisNeu=Math.max(0.55,1.05-zeit*0.012); }
+    const gBes=leicht?260:330;
+    for(const d of dinge){ d.v+=gBes*dt; d.y+=d.v*dt;
+      if(!d.weg && d.y>=boden-20 && d.y<=boden+20 && Math.abs(d.x-sx)<=breite/2+18){ d.weg=true;
+        if(d.k){ punkte=Math.max(0,punkte-2); meld.textContent='⚫ Kohle erwischt! −2'; meld.className='meldung nein'; falsch.regen=(falsch.regen||0)+1; const tb=document.getElementById('tippbtn'); if(tb&&falsch.regen>=3&&stufen('regen')<3) tb.classList.add('blink'); }
+        else { punkte++; meld.textContent=''; meld.className='meldung'; } } }
+    dinge=dinge.filter(d=>!d.weg && d.y<H+40);
+    document.getElementById('rgstand').textContent='🎁 '+punkte+' / '+ZIEL;
+    zeichne();
+    if(punkte>=ZIEL){ ende(true); return; }
+    requestAnimationFrame(schritt);
+  }
+  function start(){ if(laeuft) return; laeuft=true; punkte=0; dinge=[]; zeit=0; bisNeu=0.4; last=null; meld.textContent=''; btn.textContent='läuft …'; btn.disabled=true; requestAnimationFrame(schritt); }
+  btn.onclick=start;
+  function posVon(e){ const r=cv.getBoundingClientRect(); return (e.clientX-r.left)/S; }
+  cv.onpointerdown=e=>{ ziel=posVon(e); }; cv.onpointermove=e=>{ if(e.pointerType==='mouse'||e.buttons) ziel=posVon(e); };
+  const halten=(el,setz)=>{ el.onpointerdown=e=>{e.preventDefault(); setz(true);}; el.onpointerup=el.onpointerleave=el.onpointercancel=()=>setz(false); };
+  halten(document.getElementById('rgl'),v=>linksGedr=v); halten(document.getElementById('rgr'),v=>rechtsGedr=v);
+  rgAktiv={key:(e,unten)=>{ if(e.key==='ArrowLeft'){ linksGedr=unten; return true; } if(e.key==='ArrowRight'){ rechtsGedr=unten; return true; } if(unten&&e.code==='Space'&&!laeuft){ start(); return true; } }};
+  zeichne();
+}
+addEventListener('keydown',e=>{ if(rgAktiv && document.getElementById('rgcv') && e.target.tagName!=='INPUT' && rgAktiv.key(e,true)) e.preventDefault(); });
+addEventListener('keyup',e=>{ if(rgAktiv && document.getElementById('rgcv')) rgAktiv.key(e,false); });
+
 /* ===== Ende Spielhalle ===== */
 
 // ---------- Darstellung ----------
@@ -556,7 +622,7 @@ function zeigeRaetsel(){
   if(LEHRER) h+='<div class="merke" style="margin-top:12px"><b>Lehreransicht:</b> Lösung <b>'+r.code+'</b><br>'+r.physik+'<div style="margin-top:8px"><button class="btn klein" id="lehrerLoesen">Code einsetzen &amp; weiter</button> <button class="btn hell klein" id="lehrerZiel">Direkt zum Ziel &amp; zur Spielhalle</button></div></div>';
   h+='</div>'+notizbuch();
   main.innerHTML=h;
-  if(r.spiel) bremsSpiel();
+  if(r.spiel==='regen') regenSpiel(); else if(r.spiel) bremsSpiel();
 }
 
 function zeigeGeloest(r){
@@ -582,7 +648,7 @@ function zeigeEnde(){
 }
 
 function render(){
-  if(typeof tickId!=='undefined' && tickId){tickId=null;} spielId++; aktivSpiel=null; bsId++; bsAktiv=null;
+  if(typeof tickId!=='undefined' && tickId){tickId=null;} spielId++; aktivSpiel=null; bsId++; bsAktiv=null; rgId++; rgAktiv=null;
   kopf();
   if(!rolle || !gestartet) zeigeStart();
   else if(fertig()) zeigeEnde();
@@ -657,7 +723,7 @@ function getState(){
     stationen: RAETSEL.map(r=>r.id),
     erledigt: geloest.slice(),
     details: details,
-    daten: {rolle:rolle, geloest:geloest.slice(), tipps:Object.assign({},tipps), joker:Object.assign({},joker), schritt:Object.assign({},schritt), sek:sek, strafe:strafe, gestartet:gestartet, spiele:ST.spiele, brems:ST.brems||null, konfettiGesehen:!!ST.konfettiGesehen}
+    daten: {rolle:rolle, geloest:geloest.slice(), tipps:Object.assign({},tipps), joker:Object.assign({},joker), schritt:Object.assign({},schritt), sek:sek, strafe:strafe, gestartet:gestartet, spiele:ST.spiele, brems:ST.brems||null, regen:ST.regen||null, konfettiGesehen:!!ST.konfettiGesehen}
   };
 }
 function setState(s){
@@ -676,6 +742,7 @@ function setState(s){
       ST.spiele = (d.spiele && typeof d.spiele==='object') ? d.spiele : {};
       ST.konfettiGesehen = !!d.konfettiGesehen;
       ST.brems = (d.brems && typeof d.brems==='object') ? d.brems : {runde:0,erg:[]};
+      ST.regen = (d.regen && typeof d.regen==='object') ? d.regen : {fertig:false,best:0};
     }
   }catch(e){}
   render(); bereit=true;
