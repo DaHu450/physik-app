@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lichterkette reparieren</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Arial,sans-serif;background:#FBF5EE;color:#2A1A1F;-webkit-text-size-adjust:100%}
+header{background:#7A2442;color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:1.3rem}
+main{max-width:760px;margin:0 auto;padding:14px}
+.karte{background:#fff;border:2px solid #D9B8A8;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.merke{border-left:5px solid #E0A800;background:#FFF6CC;color:#7A5C00;padding:10px 14px;border-radius:0;margin:10px 0;line-height:1.5}
+.zeile{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{min-height:48px;font:inherit;font-weight:600;border-radius:10px;padding:10px 16px;cursor:pointer;border:2px solid #7A2442;background:#7A2442;color:#fff;touch-action:manipulation}
+button.hell{background:#fff;color:#7A2442}
+button[aria-pressed="true"]{background:#7A2442;color:#fff}
+canvas{width:100%;display:block;border-radius:12px;cursor:pointer}
+canvas,button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.meldung{min-height:1.6em;font-weight:600;margin:8px 0}
+.ja{color:#22703C}.nein{color:#B42318}
+.neben{color:#5A4448}
+</style>
+</head>
+<body>
+<header><h1>💡 Lichterkette reparieren</h1></header>
+<main>
+<div class="karte">
+  <div class="merke"><b>Spielregel:</b> Tippe auf ein Leitungsstück, um es zu drehen. Der Strom muss von <b>Plus (+)</b> durch <b>alle Lampen</b> bis zu <b>Minus (−)</b> fließen. Leitungen mit Strom leuchten gelb. <b>Keine Leitung darf ins Leere führen</b> (roter Punkt).</div>
+  <div class="btns" role="group" aria-label="Level wählen">
+    <button class="hell" data-l="0" aria-pressed="true">Level 1</button>
+    <button class="hell" data-l="1" aria-pressed="false">Level 2</button>
+    <button class="hell" data-l="2" aria-pressed="false">Level 3</button>
+    <button class="hell" id="neu">↻ Neu mischen</button>
+  </div>
+</div>
+<div class="karte">
+  <div class="zeile"><b id="lv">Level 1 von 3</b><span class="neben" id="info"></span></div>
+  <canvas id="cv" role="img" aria-label="Spielfeld der Lichterkette"></canvas>
+  <div class="meldung" id="msg" aria-live="polite" aria-atomic="true"></div>
+  <div class="zeile"><span class="neben">Züge: <b id="zuege">0</b></span><span class="neben">Bester Wert: <b id="best">–</b></span></div>
+</div>
+<div class="karte neben" style="font-size:.95rem;line-height:1.5"><b>Physik dahinter:</b> Strom fließt nur in einem <b>geschlossenen Stromkreis</b>, vom Pluspol durch die Geräte zurück zum Minuspol. Hier sind alle Lampen in <b>Reihe</b> geschaltet. Fällt eine aus, ist der Kreis unterbrochen und alle gehen aus.</div>
+</main>
+<script>
+(function(){
+const LV=[
+{cols:5,rows:4,pfad:[[0,0],[1,0],[2,0],[2,1],[1,1],[1,2],[2,2],[3,2],[3,1],[3,0],[4,0],[4,1],[4,2],[4,3],[3,3],[2,3],[1,3],[0,3]],lampen:[4,9,15],batt:[[0,1],[0,2]],deko:[]},
+{cols:6,rows:5,pfad:[[0,0],[1,0],[1,1],[2,1],[2,0],[3,0],[4,0],[5,0],[5,1],[4,1],[3,1],[3,2],[4,2],[5,2],[5,3],[5,4],[4,4],[4,3],[3,3],[2,3],[2,2],[1,2],[1,3],[1,4],[0,4]],lampen:[3,9,15,21],batt:[[0,1],[0,2],[0,3]],deko:[[2,4,7],[3,4,3]]},
+{cols:7,rows:6,pfad:[[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[1,1],[1,2],[2,2],[3,2],[4,2],[4,1],[4,0],[5,0],[6,0],[6,1],[5,1],[5,2],[6,2],[6,3],[6,4],[6,5],[5,5],[5,4],[5,3],[4,3],[3,3],[2,3],[1,3],[1,4],[2,4],[3,4],[4,4],[4,5],[3,5],[2,5],[1,5],[0,5]],lampen:[6,13,20,27,33],batt:[[0,1],[0,2],[0,3],[0,4]],deko:[]}];
+const R=[[1,0,-1,4],[2,1,0,8],[4,0,1,1],[8,-1,0,2]], dreh=m=>((m<<1)|(m>>3))&15;
+const cv=document.getElementById('cv'), msg=document.getElementById('msg');
+let L=0,G,lv,Z,ox,oy,fertig,zuege=0;
+const BKEY='lichterkette-best-v1';
+function bestLaden(){ try{ return JSON.parse(localStorage.getItem(BKEY)||'{}'); }catch(e){ return {}; } }
+function bestZeigen(){ const b=bestLaden()[L]; document.getElementById('best').textContent=b?b+' Züge':'–'; }
+function bit(a,b){ return R.find(r=>r[1]===b[0]-a[0]&&r[2]===b[1]-a[1])[0]; }
+function baue(){
+  lv=LV[L]; fertig=false; zuege=0; document.getElementById('zuege').textContent='0'; G=[];
+  for(let y=0;y<lv.rows;y++) G.push(Array(lv.cols).fill(null));
+  lv.pfad.forEach((p,i)=>{ let m=0; if(i>0) m|=bit(p,lv.pfad[i-1]); if(i<lv.pfad.length-1) m|=bit(p,lv.pfad[i+1]);
+    G[p[1]][p[0]]={m,soll:m,lampe:lv.lampen.includes(i),term:i===0?'+':(i===lv.pfad.length-1?'−':null)}; });
+  lv.batt.forEach(b=>G[b[1]][b[0]]={batt:true});
+  lv.deko.forEach(d=>G[d[1]][d[0]]={m:d[2],soll:null,deko:true});
+  G.forEach(r=>r.forEach(z=>{ if(z&&!z.batt&&!z.term){ const n=1+Math.floor(Math.random()*3); for(let k=0;k<n;k++) z.m=dreh(z.m); if(!z.deko&&z.m===z.soll) z.m=dreh(z.m); } }));
+  document.getElementById('lv').textContent='Level '+(L+1)+' von 3';
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===L)));
+  msg.textContent=''; msg.className='meldung'; bestZeigen(); zeichne();
+}
+function strom(){ const s=lv.pfad[0], an=new Set([s+'']), q=[s];
+  while(q.length){ const [x,y]=q.shift(), z=G[y][x];
+    R.forEach(([b,dx,dy,gb])=>{ if(!(z.m&b)) return; const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=lv.cols||ny>=lv.rows) return; const n=G[ny][nx]; if(!n||n.batt||!(n.m&gb)) return; const k=nx+','+ny; if(!an.has(k)){ an.add(k); q.push([nx,ny]); } }); }
+  return an; }
+function zeichne(){
+  const w=cv.parentElement.clientWidth, dpr=window.devicePixelRatio||1;
+  Z=Math.floor(Math.min(84,(w-8)/lv.cols)); const h=Z*lv.rows+8;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+'px';
+  const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); ox=Math.round((w-Z*lv.cols)/2); oy=4;
+  const an=strom(), offen=[];
+  an.forEach(k=>{ const [x,y]=k.split(',').map(Number), z=G[y][x];
+    R.forEach(([b,dx,dy,gb])=>{ if(!(z.m&b)) return; const nx=x+dx, ny=y+dy, n=(nx<0||ny<0||nx>=lv.cols||ny>=lv.rows)?null:G[ny][nx]; if(!n||n.batt||!(n.m&gb)) offen.push([x,y,dx,dy]); }); });
+  c.fillStyle='#2A1A1F'; c.fillRect(0,0,w,h); let lit=0;
+  for(let y=0;y<lv.rows;y++) for(let x=0;x<lv.cols;x++){
+    const z=G[y][x], px=ox+x*Z, py=oy+y*Z, mx=px+Z/2, my=py+Z/2;
+    c.fillStyle='#3A2530'; c.fillRect(px+2,py+2,Z-4,Z-4); if(!z) continue;
+    if(z.batt){ c.fillStyle='#6B7B8C'; c.fillRect(px+Z*.3,py+2,Z*.4,Z-4); c.fillStyle='#9FD38C'; c.fillRect(px+Z*.38,py+Z*.3,Z*.24,Z*.4); continue; }
+    const on=an.has(x+','+y);
+    c.strokeStyle=on?'#FFD36B':'#8A7A80'; c.lineWidth=Math.max(5,Z*.14); c.lineCap='round';
+    R.forEach(([b,dx,dy])=>{ if(z.m&b){ c.beginPath(); c.moveTo(mx,my); c.lineTo(mx+dx*Z/2,my+dy*Z/2); c.stroke(); } });
+    if(z.lampe){ if(on) lit++; c.fillStyle=on?'#FFE680':'#4A3A40'; c.beginPath(); c.arc(mx,my,Z*.22,0,7); c.fill(); if(on){ c.fillStyle='rgba(255,230,128,.25)'; c.beginPath(); c.arc(mx,my,Z*.4,0,7); c.fill(); } c.strokeStyle='#2A1A1F'; c.lineWidth=2; c.beginPath(); c.arc(mx,my,Z*.22,0,7); c.stroke(); }
+    if(z.term){ c.fillStyle=z.term==='+'?'#C0392B':'#2E5EAA'; c.beginPath(); c.arc(mx,my,Z*.24,0,7); c.fill(); c.fillStyle='#fff'; c.font='700 '+Math.round(Z*.34)+'px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(z.term,mx,my+1); }
+  }
+  offen.forEach(([x,y,dx,dy])=>{ c.fillStyle='#FF4D4D'; c.beginPath(); c.arc(ox+x*Z+Z/2+dx*Z*.42, oy+y*Z+Z/2+dy*Z*.42, Math.max(5,Z*.1),0,7); c.fill(); });
+  document.getElementById('info').textContent='💡 '+lit+' / '+lv.lampen.length+(offen.length?'  ·  ⚡ offene Enden: '+offen.length:'');
+  cv.setAttribute('aria-label','Level '+(L+1)+': '+lit+' von '+lv.lampen.length+' Lampen leuchten, '+offen.length+' offene Enden');
+  const m=lv.pfad[lv.pfad.length-1], ok=lit===lv.lampen.length && an.has(m+'');
+  if(ok && !offen.length){
+    if(!fertig){ fertig=true; const b=bestLaden(); if(!b[L]||zuege<b[L]){ b[L]=zuege; try{ localStorage.setItem(BKEY,JSON.stringify(b)); }catch(e){} }
+      bestZeigen(); msg.className='meldung ja'; msg.textContent=(L<2?'✅ Strom fließt! In '+zuege+' Zügen. Weiter mit Level '+(L+2)+'.':'🎉 Alle Lichter brennen! In '+zuege+' Zügen.'); }
+  } else if(ok){ msg.className='meldung nein'; msg.textContent='⚡ Fast! Eine Leitung endet im Leeren (roter Punkt). Dreht sie zu!'; }
+  else { msg.className='meldung'; msg.textContent=''; }
+}
+cv.addEventListener('click',e=>{ if(fertig) return; const r=cv.getBoundingClientRect(), x=Math.floor((e.clientX-r.left-ox)/Z), y=Math.floor((e.clientY-r.top-oy)/Z);
+  if(x<0||y<0||x>=lv.cols||y>=lv.rows) return; const z=G[y][x]; if(!z||z.batt||z.term) return;
+  z.m=dreh(z.m); zuege++; document.getElementById('zuege').textContent=zuege; zeichne(); });
+['contextmenu','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target.closest('canvas,button')) e.preventDefault(); }));
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ L=+b.dataset.l; baue(); });
+document.getElementById('neu').onclick=baue;
+let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(zeichne,100); });
+baue();
+})();
+</script>
+</body>
+</html>
