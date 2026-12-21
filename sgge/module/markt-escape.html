@@ -290,7 +290,7 @@ const SPIELE=[
  {id:'laby',sym:'🌟',titel:'Rudolphs Labyrinth',info:'Steuern mit den Pfeiltasten unter dem Spielfeld. Sammle alle Glitzersterne, weich den Schneemonstern aus. Ein großer Stern ⭐ bringt die Schneemänner kurz zum Schmelzen 💧 – dann sind sie harmlos und du kannst sie jagen! Blinken sie wieder als ⛄, wird’s gefährlich.'}
 ];
 const SPIELZEITEN={flappy:240,regen:120,laby:240}; // Sekunden pro Spiel
-const SPIELZEIT=id=>SPIELZEITEN[id]||240;
+const SPIELZEIT=id=>Infinity; // keine Zeitbegrenzung mehr
 let spielId=0,aktivSpiel=null;
 function SP(id){if(!ST.spiele)ST.spiele={};if(!ST.spiele[id])ST.spiele[id]={best:0,runden:[],zeit:0};const d=ST.spiele[id];if(typeof d.zeit!=='number')d.zeit=0;return d}
 function rest(id){return LEHRER?Infinity:Math.max(0,SPIELZEIT(id)-SP(id).zeit)}
@@ -307,7 +307,7 @@ addEventListener('keyup',e=>{if(aktivSpiel&&aktivSpiel.keyup)aktivSpiel.keyup(e)
 function viewSpielhalle(){
   spielId++;aktivSpiel=null;
   return `<h3 style="margin-top:0">🎮 Als Dankeschön öffnet der Weihnachtsmann seine Spielhalle!</h3>
-  <p class="lead">Flappy-Rentier und Labyrinth je 4 Minuten, Geschenke-Regen 2 Minuten. Spiel so viele Runden, wie reinpassen – dein bester Wert zählt. Vergleicht eure Rekorde!</p>
+  <p class="lead">Spiel so viele Runden, wie du magst – dein bester Wert zählt. Vergleicht eure Rekorde!</p>
   <div class="wahl" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${SPIELE.map(s=>{const d=SP(s.id);return `<button class="ghost spielkarte" data-s="${s.id}" style="text-align:left;padding:14px;min-height:110px"><span style="font-size:34px">${s.sym}</span><br><span style="font-size:19px">${s.titel}</span><br><span class="klein" style="font-weight:600">Rekord: ${d.best} · ${restText(s.id)}</span></button>`}).join('')}</div>`;
 }
 function bindeSpielhalle(){document.querySelectorAll('.spielkarte').forEach(b=>b.onclick=()=>starteSpielAnsicht(b.dataset.s))}
