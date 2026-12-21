@@ -71,6 +71,9 @@
   .wahl{display:grid;gap:10px;margin:10px 0}
   .szene{width:100%;border-radius:12px;border:2px solid var(--rand);display:block;background:#0E2240;margin:8px 0}
   .konfetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+canvas,button,.btn,.szene,#bremsspiel,#wurfspiel,#fahrspiel,#lichtspiel,.rollen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,.btn{touch-action:manipulation}
+.sternregel{font-size:.9rem;color:var(--neben);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -285,9 +288,9 @@ function konfetti(){if(konfAktiv)return;konfAktiv=true;const cv=$('#konfetti');c
   let n=0;const lauf=()=>{c.clearRect(0,0,w,h);T.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.f;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});if(++n<240)requestAnimationFrame(lauf);else{c.clearRect(0,0,w,h);cv.style.display='none';konfAktiv=false}};lauf();}
 /* ================= Spielhalle im Tresor ================= */
 const SPIELE=[
- {id:'flappy',sym:'🦌',titel:'Flappy-Rentier',info:'Tippen = Flügelschlag (bzw. Leertaste). Die Schwerkraft zieht Rudolph nach unten – flieg zwischen Schornsteinen und Eiszapfen durch!'},
- {id:'regen',sym:'🎁',titel:'Geschenke-Regen',info:'Finger auf dem Spielfeld nach links/rechts ziehen (oder ◀ ▶). Fang die Geschenke, weich der Kohle aus! Die Geschenke fallen mit s = ½·g·t² – darum werden sie unten immer schneller.'},
- {id:'laby',sym:'🌟',titel:'Rudolphs Labyrinth',info:'Steuern mit den Pfeiltasten unter dem Spielfeld. Sammle alle Glitzersterne, weich den Schneemonstern aus. Ein großer Stern ⭐ bringt die Schneemänner kurz zum Schmelzen 💧 – dann sind sie harmlos und du kannst sie jagen! Blinken sie wieder als ⛄, wird’s gefährlich.'}
+ {id:'flappy',sym:'🦌',titel:'Flappy-Rentier',info:'Tippen = Flügelschlag (bzw. Leertaste). Die Schwerkraft zieht Rudolph nach unten – flieg zwischen Schornsteinen und Eiszapfen durch!<br><b>Punkte:</b> +1 für jeden Durchflug. Einmal anstoßen, und die Runde ist vorbei.'},
+ {id:'regen',sym:'🎁',titel:'Geschenke-Regen',info:'Finger auf dem Spielfeld nach links/rechts ziehen (oder ◀ ▶). Fang die Geschenke, weich der Kohle aus! Die Geschenke fallen mit s = ½·g·t² – darum werden sie unten immer schneller.<br><b>Punkte:</b> 🎁 Geschenk +1, ⭐ Stern +3. Kohle kostet ein Leben (du hast 3). Eine Runde dauert 60 s.'},
+ {id:'laby',sym:'🌟',titel:'Rudolphs Labyrinth',info:'Steuern mit den Pfeiltasten unter dem Spielfeld. Sammle alle Glitzersterne, weich den Schneemonstern aus. Ein großer Stern ⭐ bringt die Schneemänner kurz zum Schmelzen 💧 – dann sind sie harmlos und du kannst sie jagen! Blinken sie wieder als ⛄, wird’s gefährlich.<br><b>Punkte:</b> Glitzerstern +1, großer Stern +5, geschmolzenen Schneemann fangen +20, Level geschafft +25. Du hast 3 Leben.'}
 ];
 const SPIELZEITEN={flappy:240,regen:120,laby:240}; // Sekunden pro Spiel
 const SPIELZEIT=id=>Infinity; // keine Zeitbegrenzung mehr
@@ -503,7 +506,7 @@ function fahrSpiel(){
   st.onclick=start;
   const halten=(el,setz)=>{ el.onpointerdown=e=>{ e.preventDefault(); try{el.setPointerCapture(e.pointerId)}catch(x){} setz(true); }; el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>setz(false); el.oncontextmenu=e=>e.preventDefault(); };
   halten(document.getElementById('fhg'),x=>gas=x); halten(document.getElementById('fhb'),x=>brems=x);
-  fhAktiv={key:(e,unten)=>{ if(e.key==='ArrowUp'||e.key==='ArrowRight'){ gas=unten; return true; } if(e.key==='ArrowDown'||e.key==='ArrowLeft'){ brems=unten; return true; } if(unten&&e.code==='Space'&&!laeuft){ start(); return true; } }};
+  fhAktiv={loslassen:()=>{ gas=false; brems=false; }, key:(e,unten)=>{ if(e.key==='ArrowUp'||e.key==='ArrowRight'){ gas=unten; return true; } if(e.key==='ArrowDown'||e.key==='ArrowLeft'){ brems=unten; return true; } if(unten&&e.code==='Space'&&!laeuft){ start(); return true; } }};
   zeichne();
 }
 addEventListener('keydown',e=>{ if(fhAktiv && document.getElementById('fhcv') && e.target.tagName!=='INPUT' && fhAktiv.key(e,true)) e.preventDefault(); });
@@ -629,6 +632,7 @@ function zeigeRaetsel(){
   for(let j=0;j<n&&j<hs.length;j++) h+='<div class="tipptext">'+HILFE_ICON[j]+' <b>'+HILFE_NAME[j]+':</b> '+hs[j]+'</div>';
   if(n<hs.length) h+='<button class="btn hell klein'+((falsch[r.id]||0)>=3?' blink':'')+'" id="tippbtn">'+HILFE_ICON[n]+' '+HILFE_NAME[n]+' holen (+30 s)</button> ';
   h+='<button class="btn hell klein" id="jokerbtn">🔑 Lehrer-Joker</button><div id="jokerbox"></div></div>';
+  if(!geloest.includes(r.id)) h+='<p class="sternregel">Sterne für diese Station: <b>'+'⭐'.repeat(joker[r.id]?1:Math.max(1,3-stufen(r.id)))+'</b> &nbsp;·&nbsp; ohne Hilfe 3, mit 1 Hilfe 2, sonst 1 Stern. Falsche Versuche kosten nichts.</p>';
   if(LEHRER) h+='<div class="merke" style="margin-top:12px"><b>Lehreransicht:</b> Lösung <b>'+r.code+'</b><br>'+r.physik+'<div style="margin-top:8px"><button class="btn klein" id="lehrerLoesen">Code einsetzen &amp; weiter</button> <button class="btn hell klein" id="lehrerZiel">Direkt zum Ziel &amp; zur Spielhalle</button></div></div>';
   h+='</div>'+notizbuch();
   main.innerHTML=h;
@@ -787,6 +791,9 @@ if(LEHRER){ lehrerBanner(); lehrerStart(); }
   addEventListener('hashchange',pruefen);
   pruefen();
 })();
+['contextmenu','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target.closest && e.target.closest('canvas,button,.szene,#bremsspiel,#wurfspiel,#fahrspiel,#lichtspiel')) e.preventDefault(); }));
+['blur','pagehide'].forEach(ev=>addEventListener(ev,()=>{ try{ if(typeof fhAktiv!=='undefined'&&fhAktiv&&fhAktiv.loslassen) fhAktiv.loslassen(); }catch(e){} }));
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ if(typeof fhAktiv!=='undefined'&&fhAktiv&&fhAktiv.loslassen) fhAktiv.loslassen(); }catch(e){} } });
 render();
 if(!(LEHRER&&!APP_LEHRER) && !/lehrer/i.test(location.hash) && window.AppBridge && typeof AppBridge.register==="function"){
   try{ AppBridge.register({getState:getState,setState:setState}); }catch(e){}
