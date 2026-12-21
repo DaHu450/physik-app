@@ -46,6 +46,22 @@
       "lehreransicht": true
     },
     {
+      "id": "markt-escape",
+      "art": "mission",
+      "titel": "Chaos auf dem Weihnachtsmarkt",
+      "untertitel": "Team-Escape-Room · 9 Stationen · kniffliger",
+      "datei": "markt-escape.html",
+      "klassen": [
+        "51"
+      ],
+      "freigegeben": true,
+      "gesperrt": true,
+      "gesperrtText": "Kommt bald 🎪",
+      "farbe": "#7A2442",
+      "icon": "spiel",
+      "lehreransicht": true
+    },
+    {
       "id": "bad-einstein",
       "titel": "1:0 für Bad Einstein",
       "untertitel": "Wie schnell war Opa wirklich?",
